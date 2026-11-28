@@ -6,7 +6,7 @@
 
 A new session starts with this one message:
 
-> Read docs/plans/2026-11-28-sleek-round-2-build.md in the design repository and execute it from Task 1 in its order. Read the work list it names for every decision, and the project's CLAUDE.md for the flow: a worktree per task group, commits per task, the pull request opened as the controller and merged as Sebastian once CI is green, the infra policy pushed in the order each task states. Stop only at each batch of pinned texts and at the six blind plans, and run everything else. Regenerate the agent context map at the end and report what landed, what the battery measured, and what is not verified.
+> Read docs/plans/2026-11-28-sleek-round-2-build.md in the design repository and execute it from Task 1 in its order. Read the work list it names for every decision, and the project's CLAUDE.md for the flow: a worktree per task group, commits per task, the pull request opened as the controller and merged as Sebastian once CI is green, the infra policy pushed in the order each task states. Stop only at each batch of pinned texts and at the six blind plans, and run everything else. Regenerate the agent context map at the end and report what landed, what the battery measured, and what is not verified. A trim pass over the existing model-facing texts may still be open as a pull request on the code repository when you start: take every worktree from the current main, and if that pull request merges while you work, rebase onto it before your next commit.
 
 The executor keeps a ledger as the earlier rounds did, in the gitignored directory the project's CLAUDE.md names, and reads it first after any compaction.
 
