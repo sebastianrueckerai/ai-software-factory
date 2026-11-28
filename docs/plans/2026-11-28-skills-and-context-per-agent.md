@@ -157,10 +157,10 @@ Default: the `guide` tool, one line on the wire: "Read a skill of your job befor
 
 ### 2.9 Four faults the sweep found
 
-- **The brief form and the `delegate` door disagree.** The form's example heads the checks "Check:", the door demands "Acceptance:", as `ready.go`, the planner and the imager write it everywhere else. Default: `delegate` takes an `acceptance` list field, as the planner's cards already do, so the brief needs no heading and the form's text stays as it is. Veto line: the form's example says "Acceptance:", one word in a pinned text of Sebastian's.
+- **The brief form and the `delegate` door disagree.** The form's example heads the checks "Check:", the door demands "Acceptance:", as `ready.go`, the planner and the imager write it everywhere else. Settled by Sebastian on 2026-11-28, who does not care which word: `delegate` takes an `acceptance` list field, as the planner's cards already do, so the brief needs no heading and the form's text stays as it is.
 - **The `escalate` reason field** carried "the reason this work exists", copied from `delegate`. Fixed on code main 97fb718bd: "why the question comes up now and what waiting for the answer costs". The chat tools of the console reuse one `WhyLine` sentence in several tools, and whether it fits each is not yet checked.
 - **The audit routine's card says "Run the skill audit."** Sessions deny `skill`, and no audit skill body exists, so no session can follow the line. Default: the routine's card text says what to do, or an audit skill joins that card's `guide` enum.
-- **"Changes to this guide need the user's OK"** is the guide's first line. It is right in Sebastian's own skill and wrong in an agent's context. Default: the code copy drops that one line, and the test that keeps the copy byte for byte allows this one named difference. Veto line: keep it.
+- **"Changes to this guide need the user's OK"** is the guide's first line. It is right in Sebastian's own skill and wrong in an agent's context. Settled by Sebastian on 2026-11-28: the line goes, and so does the whole guide from every agent's context. No step carries the full guide, each writer carries only the forms of its job, and the chat form takes the guide's rules a chat reply can break. The guide's code copy and its byte-for-byte test go, since no agent reads it.
 
 ### 2.10 The harness's own skills
 
@@ -222,7 +222,7 @@ After 2.12's fixes: each agent's whole context, the standing text with its skill
 
 ### 2.14 The egress list admits more than Go modules
 
-Found by the battery: a coding session on `small` fetched Chrome for Testing from storage.googleapis.com, a host the sandbox's egress list admits for Go module downloads. The host serves any file, so the admission is wider than its purpose. The run was in the workstation's sandbox, not the gVisor pod, and the pod's egress rules may differ, so the first step is to check them. Default: the sandbox reaches Go modules through the factory's own module proxy or mirror, and storage.googleapis.com leaves the list. Veto line: keep the host and let the gates catch a foreign binary in the diff.
+Found by the battery: a coding session on `small` fetched Chrome for Testing from storage.googleapis.com, a host the sandbox's egress list admits for Go module downloads. The host serves any file, so the admission is wider than its purpose. The run was in the workstation's sandbox, not the gVisor pod, and the pod's egress rules may differ, so the first step is to check them. Settled by Sebastian on 2026-11-28: a Go module proxy of the factory's own, Athens in the cluster with its cache in the S3 bucket, serves the sandboxes and the CI runner, and `proxy.golang.org`, `sum.golang.org` and `storage.googleapis.com` leave every egress list. The module proxy redirects downloads to the Google host, so dropping the host alone breaks Go builds.
 
 ### 2.15 A `typed` model class for schema-shaped answers
 
