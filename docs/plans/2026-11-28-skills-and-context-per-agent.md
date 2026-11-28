@@ -259,6 +259,15 @@ Two rules, Sebastian's (2026-11-28). A description is short and names the situat
 The texts are model-facing, so articles go where the meaning holds and a hyphen joins two halves (Sebastian, 2026-11-28).
 
 Decided by Sebastian on 2026-11-28: the eleven texts land as written. The battery's Part E ran each against today's text on `small`, three runs per text in a scenario where the tool is plainly the right move, 60 runs, 1.47 EUR. The new texts did not change behaviour: seven tools scored the same with both texts, and four moved by one run each, which three runs cannot tell from chance. The texts stay for their brevity, 177 words against 227, not for usage. What the scenarios showed beyond the texts: with an image as the issue's only content `small` called `analyze_image` in 6 of 6 runs, and with a library change the module proxy could not answer it used the web tools in 11 of 12, so the earlier misses in Part B were the scenario's, where the issue already held the fact. `request_info` stayed at 0 of 6: given a bare symptom, `small` investigates to the cap and never asks the author. `delegate` reached 3 of 6: `small` finishes the follow-up itself or ends without filing it. `request_tool` was missed in 3 of 6 because the session fetched Chrome for Testing from storage.googleapis.com, the host item 2.14 names, which the production egress list admits. The `digest` scenario failed: no repository holds a text file over 3,000 lines and under 128 KiB. The refusals that take the limits: `digest` over 128 KiB or not UTF-8, `analyze_image` wrong type or over 8 MiB, `web_search` and `web_scrape` at the card's cap, `delegate` without an acceptance list, `escalate` with fewer than 2 or more than 5 choices. 
+### 2.17 Four cuts proposed in Sebastian's forms, not applied
+
+The trim pass over the model-facing texts left the forms alone, since they are Sebastian's, and proposes four cuts that keep every rule. Each is a yes or a no.
+
+- `ask.md` says "dropped in cold" twice and "The reader forgot the process" beside it. Proposed: one sentence, "Write for a reader who dropped in cold and must answer from this text alone."
+- `finding.md` says "what it causes" twice. Proposed: once, "what it causes, with its numbers".
+- `summary.md`: "…how it is checked. After a session, it says what was built, what it changes and how it was checked." Proposed: "…how it is checked, in the past tense after a session."
+- The guide's Questions section and its line on answering an assertion carry two typos and a doubled thought. With the guide leaving every agent's context, this only matters for the chat form that takes the guide's chat rules, where the executor writes them clean.
+
 ## 3. The skills to write, with their sources
 
 ### The catalogue
@@ -322,7 +331,7 @@ Narration: terse, like a smart caveman. Write nothing before a routine call. Oth
 
 ## 6. The walk-through
 
-The order Sebastian and Claude go through: section 1's tables agent by agent, then items 2.1 to 2.16, then section 3 for the skills to write. Open questions the proposal leaves to the walk-through:
+The order Sebastian and Claude go through: section 1's tables agent by agent, then items 2.1 to 2.17, then section 3 for the skills to write. Open questions the proposal leaves to the walk-through:
 
 1. Test writing: settled by item 2.11, standing text in the coding guide, since `small` never fetched it before the fix.
 2. The responder answering a human: the 948-word guide for a one-line reply, or the chat form's three rules.
