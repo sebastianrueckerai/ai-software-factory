@@ -83,6 +83,7 @@ Decided (Sebastian, 2026-11-28): the eleven descriptions of work list item 2.16 
 
 - The eleven texts land byte for byte from the work list's table. The descriptions test (`internal/gateway/descriptions_test.go`, the 45-word cap) pins each one.
 - The refusals: `digest` over 128 KiB or not UTF-8 ("digest: <path> is <n> KiB, at most 128 KiB: read a part with grep"), `analyze_image` of the wrong type or over 8 MiB, `web_search` and `web_scrape` at the card's cap with the count ("web_scrape: 30 of 30 calls used on this card"), `delegate` without an acceptance list, `escalate` with fewer than 2 or more than 5 choices. Each refusal names the state and the fitting action, and each has a test with the exact text.
+- The digest's file cap follows the small model's window instead of a guess. `policy.MaxDigestBytes` is 128 KiB, about 40,000 tokens, chosen as what one `small` call takes beside the ask. The window behind `small` is several times that, so the cap rises to the window less the ask and a margin, read from the gateway's window answer for the alias, and the refusal above it says so. A bigger model buys no bigger window here, since `small` and `big` share the family. Test: a 300 KiB file digests, a file over the window is refused with the read tool's offset and limit named.
 - The agent map's pages and the index regenerate with the new texts.
 - The battery's Part E measured old against new on `small`: no change in behaviour within three runs per text. The texts land for their brevity, and the commit message says so.
 
