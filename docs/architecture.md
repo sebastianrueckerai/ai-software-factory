@@ -839,10 +839,11 @@ or refuses after its retries hands the call to its twin, and the audit
 row's deployment names which answered, so a weaker model never serves
 without a trace.
 
-Since 2026-10-29 a third class, `premium`, is OpenAI's `gpt-6.1-sol` at
-`reasoning_effort: max`. Every premium call goes through OpenAI's
+Since 2026-10-29 a third class, `premium`, is OpenAI's Sol line at
+`reasoning_effort: max` (`gpt-6.2-sol` since 2026-11-29; `gpt-6.1-sol`
+before it, at the same rates). Every premium call goes through OpenAI's
 Responses API (`openai/responses/`), since the chat completions API refuses
-`max` for this model and takes `low` to `xhigh` only. LiteLLM merges no price
+`max` for this line and takes `low` to `xhigh` only. LiteLLM merges no price
 entry for that route, so the release pins Sol's per-token rates in
 `model_info` for the price book, and LiteLLM bills from its own entry. The GLM plan is a flat fee, so its
 spend in the ledger is modelled. Premium is paid per token, so its spend is
@@ -2179,7 +2180,9 @@ call reaches are left out: the service tiers and the batch API, the 12-hour
 cache, web search, and the regional uplift of a deployment without
 `data_residency`. The gateway refuses the request options that reach them
 (`service_tier`, `prompt_cache_retention`, `web_search_options`). LiteLLM's
-entry for `gpt-6.1-sol` carries all of them, and on the `openai/` route the
+entry for `gpt-6.1-sol` carried all of them; `gpt-6.2-sol`, since 2026-11-29,
+is pinned in the release instead, LiteLLM 1.108.17 listing no entry for it,
+and on the `openai/` route the
 uplift multiplier and the per-query search price would otherwise leave the
 alias unpriced. The OpenAI
 project must stay on the default service tier, since a project whose default
