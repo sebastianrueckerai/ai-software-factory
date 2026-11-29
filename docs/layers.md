@@ -55,7 +55,7 @@ Verified in the code on 2026-10-13:
 
 - Skills as data: carried by the project's repository, installed by the worker from a factory default pack, or both. The adapter contract must say how a pack maps onto a harness's own skill mechanism, so a harness swap (roadmap 28) keeps the pack working.
 - The sourcing of product rules: a directive card ("here are rules, give them tests") or the planner extracting candidates while planning. Either lands as tests in the repository. The agent must understand that a check never calls a model per execution.
-- Periodic cards: closed by the routines of 2026-10-15 ([routines.md](routines.md)). An audit at a checkpoint is a routine that files a card to run a skill.
+- Periodic cards: closed by the routines of 2026-10-15 ([routines.md](routines.md)). An audit at a checkpoint is a routine that files a card to run its brief.
 - The drift view: closed cards grouped by changed path, weighted by revert marks. A query, not a stage. It rides roadmap 198's recording, needs the changed-path list on the task (the plan records counts only), and feeds roadmap 37's runbooks.
 - Risk classes per project: global only today. Possibly right, possibly a tightening a project should be allowed. Not discussed.
 

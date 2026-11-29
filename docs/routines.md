@@ -17,7 +17,7 @@ More runs on a clock without filing cards: the hourly reconcile, the daily rever
 
 ## What the baseline rules
 
-- [layers.md](layers.md): "Everything whole-repository or model-driven is its own card at a checkpoint: scheduled, triggered by a signal, or started by hand. Never per card." And: "Periodic cards: the missing primitive for checkpoints. An audit at a checkpoint is a card that runs a skill, and the clock is process config." Primitives are code, compositions are data.
+- [layers.md](layers.md): "Everything whole-repository or model-driven is its own card at a checkpoint: scheduled, triggered by a signal, or started by hand. Never per card." And: "Periodic cards: the missing primitive for checkpoints. An audit at a checkpoint is a routine that files a card to run its brief, and the clock is process config." Primitives are code, compositions are data.
 - Roadmap 225: chat shapes work, the roadmap holds intentions, the board shows commitments. A queue holds work waiting for capacity, never for a decision. Whoever files a card sets its track.
 - Roadmap 205: the roadmap is never a scheduler input.
 - The autonomy plan, decision 2: the agent never invents tasks. A routine is the factory's, not the agent's. A member writes it through the chat.
@@ -47,7 +47,7 @@ routines:
     schedule:
       - merges: 20
     files: agent
-    skill: audit
+    brief: routines/audit.md
     while_open: hold
     tell: inbox
 ```
@@ -61,7 +61,7 @@ The schedule is a list of triggers, any mix of three kinds:
 The kinds of work a routine files:
 
 - **human**: a card in Needs you, as the weekly bump is today. An agent's sandbox reaches no registry or release page, so a person bumps.
-- **agent**: a direct-track card that runs a skill, such as the audit pair of the prompt pack after twenty merges or a weekly dependency update. It queues under the WIP bound and the budget like any card, and the autonomy level decides who starts it.
+- **agent**: a direct-track card that runs the routine's brief, such as the audit after twenty merges or a weekly dependency update. It queues under the WIP bound and the budget like any card, and the autonomy level decides who starts it.
 - **pull-request**: a pass that files a card only when something differs, as the template pass does. Most runs end as "no change".
 - **report**: a poke or a document, no card. The weekly cost line, the drift view.
 
