@@ -183,7 +183,7 @@ test("week 1's report reads its ten story cards and the week's quiet work agains
   assert.deepEqual(figure(r.review_acceptance), [297 / 309, 0, true, false]);
   // big: the story's 7.51; small: the story's 5.31 and the quiet 6.00
   assert.deepEqual(r.model_spend.map((m) => [m.alias, pct(m.share)]), [["small", pct((100 * 11.31) / 18.82)], ["big", pct((100 * 7.51) / 18.82)]]);
-  assert.deepEqual(r.served_by.map((m) => m.alias), ["zai/glm-5.3-flash", "zai/glm-5.3"]);
+  assert.deepEqual(r.served_by.map((m) => m.alias), ["zai/glm-5.3-flash", "zai/glm-5.4"]);
   // the story's 21 acts over 310 cards
   assert.deepEqual(figure(r.interventions), [0.1, 0, true, false]);
 });

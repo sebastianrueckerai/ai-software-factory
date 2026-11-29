@@ -1402,7 +1402,7 @@ const weekEnd = (week) => date(week, "sun", "20:00");
 // class; the chat runs on big. Of every day it books 2 % on tools.
 const REVIEW = 0.12;
 const TOOLS = 0.02;
-const SERVED = { big: "zai/glm-5.3", small: "zai/glm-5.3-flash" };
+const SERVED = { big: "zai/glm-5.4", small: "zai/glm-5.3-flash" };
 const TOOL_MIX = [{ alias: "web_search", share: 64 }, { alias: "web_scrape", share: 36 }];
 // TOKENS are the tokens a euro of the cards' calls moves, blended over the classes, the cheap model's price among them;
 // the chat makes CALLS tool calls and spends MINUTES minutes on them a euro of its spend.

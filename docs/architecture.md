@@ -822,7 +822,8 @@ the factory should run on the providers its owner actually uses daily. OpenAI
 came in on 2026-10-29 for the premium class below.
 
 Since 2026-10-20 LiteLLM holds two model classes, `small` and `big`, one
-alias each. `big` is the z.ai model `glm-5.3` and `small` is `glm-5.3-flash`,
+alias each. `big` is the z.ai model `glm-5.4` (since 2026-11-29; `glm-5.3`
+before it) and `small` is `glm-5.3-flash`,
 and behind each stands its Alibaba twin, `qwen3.8-max` and `qwen3.8-flash`,
 for the plan's quota limit. The twins are paid per token, so a class's spend
 is modelled while the z.ai model answers and real while the twin does.
