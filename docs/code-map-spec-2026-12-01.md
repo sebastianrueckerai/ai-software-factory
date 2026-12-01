@@ -105,6 +105,8 @@ A directory:
 internal/console/: 41 files (41 Go), 12310 lines, 612 declarations (tests left out)
 dirs: forms/ 6 files
 files: access.go 9, answer.go 14, chat.go 71, chat_reads.go 38, ...
+links:
+  forms/ -> internal/console/
 imports: internal/policy/, internal/prompts/, internal/textutil/
 imported by: cmd/factoryd/
 most used, 1-38 of 498:
@@ -115,7 +117,13 @@ Next: outline path "internal/console", from 39.
 A body: read the file with offset at a range's first line.
 ```
 
-`imports` and `imported by` are the dependency tree at directory level. They name the directories of the tree that the subtree's files import, and those that import it. An import that stays inside the subtree is left out.
+Three parts are the dependency map at directory level:
+
+- `links` holds one line per direct subdirectory that imports another part of this directory: the subdirectory, `->`, and the direct subdirectories it imports. Files directly in the directory count as the directory itself. The outline of the root is therefore the map of the repository's top level, and the outline of a subdirectory is the map one level down.
+- `imports` names the directories outside the subtree that its files import.
+- `imported by` names the directories outside the subtree that import it.
+
+`links` holds at most 20 lines, the subdirectories with the most links first, and then `  and N more: outline a subdirectory.` A part with nothing to show is left out.
 
 Lines carry no column padding. The last line is the caller's footer, and it names the caller's own read tool.
 
@@ -342,6 +350,7 @@ The same table decides three smaller questions: whether `code` is called and fol
 | A cache per commit | A parse of the code repository takes 3.4 s on one core | A `uses` call over 5 s at the 95th percentile |
 | Type-checked references | Needs a build per language | `~` lines over 30% of `uses` lines in the measure |
 | More languages | One row each | A project in that language |
+| A dedicated map tool with the whole graph at every depth | The directory outline gives one level per call, in the call a planner makes first | Sessions that outline three or more directories in a row, or a chat that must explain the whole structure |
 | The card map built from `outline` | The card map works | The measure passes for the coder |
 
 ## 10. Not verified
