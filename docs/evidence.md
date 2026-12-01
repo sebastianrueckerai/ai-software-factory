@@ -123,7 +123,7 @@ The process is a file with a floor, the prompts are the project's own, and the h
 |---|---|---|---|
 | The process is a YAML file with a floor, and two processes ship | `internal/policy/process.go`, `infra:factory/processes/maintenance.yaml`, `infra:factory/processes/spec.yaml` | `internal/policy/process_test.go` (its testdata holds both files) | Stage 11 ran the spec process end to end |
 | AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/factoryd/register_test.go` | not yet |
-| The writing guide ships as a file compiled into the binaries | `internal/writingguide/writing-guide.md`, embedded by `internal/writingguide/writingguide.go` | No dedicated test. The build fails if the file is absent | Every CI build of the binaries |
+| The writing forms ship as files compiled into the binaries | `internal/writingguide/forms`, embedded by `internal/writingguide/forms.go` | `internal/writingguide/forms_test.go` | Every CI build of the binaries |
 | The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/factoryd/opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/factoryd/opencode_test.go` | Every session runs through the adapter |
 
 ## 12. The numbers

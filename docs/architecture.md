@@ -906,6 +906,27 @@ calls within a minute rests a minute in cooldown while the twin serves its
 class. `premium` has one deployment and nothing behind it, so a call OpenAI
 fails fails.
 
+One model does not go through LiteLLM: the label model, alias `label`, which
+is Jev, TypeSafe AI's model. It is the one exception to the rule that only
+LiteLLM names a model. Jev answers a yes or no or a choice about a state, each
+with a calibrated probability, and writes no text and no tool call. So it is
+no chat model, and LiteLLM's map cannot serve it. The gateway calls it through
+one client (`internal/gateway/label.go`), pinned to the release whose bounds
+were measured. factoryd reaches it through the gateway's tool door on a card's
+account. The call is booked at 0.042 USD per million input tokens, and the
+output is free. The policy names the alias in `labels` for the steps whose
+answer is a label alone: the sizing, the answer screener and the thin-issue
+check. Each has a bound of 0.7. A label that skips a safeguard stands only at
+0.9: a `small` size, which skips the planner, and the screener's yes, which
+lets an outsider's answer reach the agent without a human. A label below its
+bound, or a failed call, sends the same question to the class's chat model, so
+a doubtful label never stands alone. The exception has a reason. A label
+step's answer is a closed choice that code acts on, and Jev gives it in a
+fifth of a second for a hundredth of a cent, with a probability the policy can
+bound. A chat model takes seconds and writes reasons that nobody reads at
+those steps. A new Jev release is a code change, made after the use-case test
+runs again on it.
+
 Replicate, Firecrawl and fal.ai are not chat models for our loop: they are paid
 capabilities. They enter as connectors on the capability gateway with per-task
 request and euro caps, the exact spend-limited SaaS case from the baseline
