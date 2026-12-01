@@ -3608,7 +3608,9 @@ it, a human's words or a pressed choice, since a poke or a wake's row
 answers nothing. A poke with choices, the failed card's "Try the failed
 card again" or "Not now", settles the same way, by a press or by its card
 moving on, never by the seen marker that settles an inform (Sebastian, 2026-11-04:
-out-of-date buttons vanish, a live one stays). A database check,
+out-of-date buttons vanish, a live one stays). A card with a parent,
+a plan's part, its proof writing or a successor, also moves on when its
+parent ends. A database check,
 `chat_conversations_inbox_never_current`, forbids an inbox that is
 current, and a read of the inbox never makes it current, so a human
 lands on a thread of their own and opens the inbox from the switcher.

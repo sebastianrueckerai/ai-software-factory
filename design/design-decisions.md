@@ -563,3 +563,13 @@ Sebastian asked for this in words on 2026-11-25, with no round. The entry amends
 **No Reset.** LiteLLM's backstop keeps its row without a Reset. It is the limit under every cap, and LiteLLM counts it. Its row stands last, under the escalation pool: Sebastian asked for this in words on 2026-11-25, since it is the one limit no human resets. Before that day it stood between the premium row and the judgment budget.
 
 Why: on 2026-11-25 a card asked Sebastian to add money to the chat's budget of November, and the status panel showed no figure for that budget. The pool showed as one line of words with no press.
+
+## C53. The chat shows no pool control (2026-12-01, Sebastian)
+
+Sebastian decided this in words on 2026-12-01, with no round, after he found a form between the chat's log and its input box: "Set the pool to, EUR", a Reason field and a "Set the pool…" button. The form stood in every project chat for an approver, at any draw. It never named the escalation pool or said what the pool pays for.
+
+**What goes.** The form, its draw line and its note. The chat's input box follows the log directly.
+
+**What stays.** The pool's row and its Reset in the Spend section (C52). The `set_pool` tool: a human who types "raise the escalation pool to 90 EUR" gets the proposal with its Do it, as before.
+
+Why: the form was the chat's sending of a typed sentence, wrapped in fields. It showed a figure the Spend section already shows, at every turn, to a human with nothing to decide.
