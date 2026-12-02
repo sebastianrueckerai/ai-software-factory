@@ -1,20 +1,23 @@
-# The gate: what the model sees, old and new
+# The manual and the gate: what the model sees, old and new
 
 **Status:** built on the branch `gate` of the code repository, not merged (2026-12-02). The texts marked "proposed" are not built. They wait for your OK.
 
 ## The model in three points
 
-1. **Every tool has one line** that says when to use it. These lines do not change.
+1. **Every tool has one line** that says when to use it.
 2. **A complex tool cannot be called directly.** Its first call in a session does nothing and answers with a longer text: how to use this tool well. The second call runs. So the longer text costs tokens only in a session that needs the tool.
-3. **A read tool gives more information on request.** Today there are two: `manual` holds facts about the factory, and `guide` holds how-to texts. With point 2, `guide` loses most of its texts. Section "One read tool" proposes to remove it.
+3. **One tool, `manual`, gives more information on request.** A call with no topic answers with the list of topics. A call with a topic answers with that topic's text.
 
-## What the `guide` tool is
+## Old: two read tools, and a menu in the context
 
-`guide` is a tool like `read` or `escalate`. The model calls it with one field, `name`, and gets one how-to text back. Such a text is a "skill": a markdown file in the code repository under `internal/prompts/skills/`.
+The coding agent had `manual` and `guide`. The project agent had `system` and `guide`.
 
-Like every tool, `guide` has a description that the model sees in its tool list. This description is the menu: one head line, then one line per skill. The first line of each skill file is that skill's line in the menu.
-
-Today the coding agent sees this tool:
+```
+name:        manual                      (project agent: system)
+fields:      none
+description: The factory, card states, the gates your pull request passes - read here.
+answer:      the factory's manual
+```
 
 ```
 name:        guide
@@ -24,21 +27,78 @@ description: Read a skill of your job before you act on it.
              delegate-card: before delegate
              ask-human: before escalate or request_info
              request-tool: when a command needs a program the sandbox lacks
+answer:      the text of that name
 ```
 
-A call `guide(name: "debugging")` answers with the text of `debugging`, 510 words. The appendix holds the two texts that stay in `guide`.
+Two faults:
 
-The fault of today's design: three of the four lines point at another tool ("before delegate"). The model must remember to call `guide` first, and nothing makes it. Two tests showed that it mostly does not.
+- The menu of `guide` was in the context of every session, used or not.
+- Three of its four lines point at another tool ("before delegate"). The model must remember to call `guide` first, and nothing makes it. Two tests showed that it mostly does not.
 
-## What the `manual` tool is
+## New: one `manual` tool
 
-`manual` takes no field and answers with one text: the factory's manual, with the card states and the gates a pull request passes. Its line for the coding agent: "The factory, card states, the gates your pull request passes - read here." The project agent has the same text behind the tool `system`.
+`guide` and `system` are deleted. Both agents have the one tool `manual`:
+
+```
+name:        manual
+field:       topic, optional
+description: How the factory works, and how to do parts of your job. Call with no topic for the list of topics.
+```
+
+The context holds this one line. The list of topics enters the context only when the model asks for it.
+
+**`manual()` for the coding agent, in a session with the gate:**
+
+```
+Call manual with one of these topics:
+factory: how the factory works: the card states, the gates, the process
+debugging: when an error does not show its cause, or a reported fault does not happen
+```
+
+**`manual()` for the coding agent, in a session without the gate.** The measure needs this variant. It lists the three texts that the gate would hand out:
+
+```
+Call manual with one of these topics:
+factory: how the factory works: the card states, the gates, the process
+debugging: when an error does not show its cause, or a reported fault does not happen
+delegate-card: before delegate
+ask-human: before escalate or request_info
+request-tool: when a command needs a program the sandbox lacks
+```
+
+**`manual()` for the project agent, in a thread with the gate:**
+
+```
+Call manual with one of these topics:
+factory: how the factory works: the card states, the gates, the process
+tables: before a reply with a table
+```
+
+Without the gate the list also holds `card-text: before new_card or edit` and `ask: before escalate or ask`.
+
+**`manual(topic: "debugging")`** answers with the text of `debugging`. The appendix holds every topic's text. `manual(topic: "factory")` answers with the factory's manual, which was the whole answer of the old `manual` and `system`.
+
+A step with no how-to text, such as the planner or the screening, has the one topic. Its `manual` takes no field and answers with the factory's manual, as before.
 
 Facts about the project itself are not behind a tool. The repository's `AGENTS.md` is in the coding agent's prompt from the start.
 
+## Proposed: a line per topic that says what the text holds
+
+Each topic's line is the first line of its skill file, written for the old menu ("before delegate"). In a list of topics it must say what the text holds. These files are pinned, so the lines below are not built.
+
+| Topic | Line today | Proposed line |
+|---|---|---|
+| `debugging` | when an error does not show its cause, or a reported fault does not happen | how to find the cause of an error that does not show it, or of a reported fault that does not happen |
+| `delegate-card` | before delegate | how to write the card that `delegate` files |
+| `ask-human` | before escalate or request_info | how to ask a human with `escalate` or `request_info` |
+| `request-tool` | when a command needs a program the sandbox lacks | how to request a program the sandbox lacks |
+| `card-text` | before new_card or edit | how to write a card's text for `new_card` or `edit` |
+| `ask` | before escalate or ask | how to ask a human with `escalate` or `ask` |
+| `tables` | before a reply with a table | how to build a table in a reply |
+
 ## Coding agent: the tools
 
-Old and new sessions show the same line for every tool. The difference is what the first call does.
+Old and new sessions show the same line for every tool but `manual`. The difference is what the first call does.
 
 **Complex tools: the first call answers with the how-to text**
 
@@ -57,7 +117,7 @@ The answer of a first call is the text and one closing line:
 Now call escalate again, written this way.
 ```
 
-`escalate` and `request_info` share one text. After the first call of one, the other runs at once.
+`escalate` and `request_info` share one text. After the first call of one, the other runs at once. A session that read the text through `manual` before is not stopped.
 
 **Simple tools: one line, every call runs**
 
@@ -72,50 +132,9 @@ Now call escalate again, written this way.
 
 The harness's own tools `bash`, `check`, `edit`, `glob`, `grep`, `outline`, `read`, `todowrite` and `uses` are also simple. Their texts do not change.
 
-**Read tools: more information on request**
+**The read tool:** `manual`, as above.
 
-| Tool | Its line | Answers with |
-|---|---|---|
-| `manual` | The factory, card states, the gates your pull request passes - read here. | The factory's manual |
-| `guide` | See the next section | One how-to text |
-
-## Coding agent: the `guide` tool, old, built and proposed
-
-Old, which is also a session without the gate:
-
-```
-Read a skill of your job before you act on it.
-debugging: when an error does not show its cause, or a reported fault does not happen
-delegate-card: before delegate
-ask-human: before escalate or request_info
-request-tool: when a command needs a program the sandbox lacks
-```
-
-Built for a session with the gate. The three texts that belong to a tool are gone from the menu, because their tool hands them out:
-
-```
-Stuck? Read how to go on before you try more.
-debugging: when an error does not show its cause, or a reported fault does not happen
-```
-
-Proposed for a session with the gate, with your head line. Each skill's line says what the text holds:
-
-```
-Read one of these skills if you need it for your task:
-debugging: how to find the cause of an error that does not show it, or of a reported fault that does not happen
-```
-
-Proposed for a session without the gate, the same head line:
-
-```
-Read one of these skills if you need it for your task:
-debugging: how to find the cause of an error that does not show it, or of a reported fault that does not happen
-delegate-card: how to write the card that delegate files
-ask-human: how to ask a human with escalate or request_info
-request-tool: how to request a program the sandbox lacks
-```
-
-The prompt's sentence "The guide tool lists skills. Read one when its line fits your case." stays in a session without the gate and leaves a session with it.
+**The prompt.** The sentence "The guide tool lists skills. Read one when its line fits your case." becomes "The manual tool lists skills. Read one when its line fits your case." A session with the gate leaves it out.
 
 ## Project agent: the tools
 
@@ -130,51 +149,9 @@ The prompt's sentence "The guide tool lists skills. Read one when its line fits 
 
 **Simple tools:** the other 76 tools of the chat. One line each, every call runs.
 
-**Read tools:** `system` answers with the factory's manual. `guide` answers with one how-to text.
+**The read tool:** `manual`, as above. Its topic `factory` answers with what `system` answered: the states, the gates, how the tools work, autonomy, the process and its limits, with the project's own settings.
 
-## Project agent: the `guide` tool, old, built and proposed
-
-Old:
-
-```
-Read a skill of your job before you act on it.
-card-text: before new_card or edit
-ask: before escalate or ask
-tables: before a reply with a table
-```
-
-Built for a thread with the gate:
-
-```
-Read how to write it before you write it.
-tables: before a reply with a table
-```
-
-Proposed for a thread with the gate:
-
-```
-Read one of these skills if you need it for your task:
-tables: how to build a table in a reply
-```
-
-Proposed for a thread without the gate:
-
-```
-Read one of these skills if you need it for your task:
-card-text: how to write a card's text for new_card or edit
-ask: how to ask a human with escalate or ask
-tables: how to build a table in a reply
-```
-
-## One read tool (proposal for the end of the measure)
-
-With the gate, `guide` holds one text per agent: `debugging` and `tables`. A menu of one entry is not worth a tool. If the measure shows that the gate works, I propose this end state:
-
-- `guide` is deleted.
-- `manual` (coding agent) and `system` (project agent) become the one read tool. It gets a field `topic`. Without a topic it answers with the factory's manual. Its description lists the topics, one line each, and `debugging` and `tables` are two of them.
-- Then the model has three kinds of tool, as in the three points at the top, and no second menu.
-
-For the measure itself both tools stay, because a session without the gate still needs the menu of `guide`.
+**The prompt.** "Read a skill with the guide tool before the action it covers." becomes "Read a skill with the manual tool before the action it covers."
 
 ## Rules that moved from a skill's text into a refusal
 
@@ -194,30 +171,35 @@ escalate: 6 choices, 2 to 5 are needed: merge two, or drop the weakest
 escalate: reason is empty: say what was planned, what happened and what is left
 ```
 
+## Pinned files that the rename changes
+
+Three prompt files change one word, `guide` to `manual`, in the sentences quoted above: `steps/coding.md`, `steps/coding-card.md` and `steps/project-agent.md`.
+
 ## Open
 
 - The four lines of the project agent's complex tools say what the tool does, not when to use it. The coding agent's four lines name the situation first. I did not change them.
-- The proposed lines of the skills are the first lines of pinned files. The proposed head line is in code. Neither is built.
+- The proposed topic lines are the first lines of pinned files. They are not built.
+- A session without the gate no longer has the menu in its context. It must call `manual()` to see that `ask-human` exists. This makes the variant without the gate weaker than it was with `guide`, so the measure compares the gate against this new baseline, not against the old `guide`.
 
-## Appendix: every key of `guide` and the text it returns
+## Appendix: every topic of `manual` and the text it returns
 
-The key is the value of the field `name`. The text below each key is the whole answer of `guide(name: "<key>")`. With the gate, a complex tool's first call returns the same text, plus the closing line.
+The text below each topic is the whole answer of `manual(topic: "<topic>")`. With the gate, a complex tool's first call returns the same text, plus the closing line. The topic `factory` is not shown: it is the factory's manual, built from the code.
 
-| Agent | Key | Words | With the gate, handed out by |
+| Agent | Topic | Words | With the gate, handed out by |
 |---|---|---|---|
-| Coding | `debugging` | 510 | `guide` |
+| Coding | `debugging` | 510 | `manual` |
 | Coding | `delegate-card` | 370 | first call of `delegate` |
 | Coding | `ask-human` | 356 | first call of `escalate` or `request_info` |
 | Coding | `request-tool` | 219 | first call of `request_tool` |
 | Project | `card-text` | 415 | first call of `new_card` or `edit` |
 | Project | `ask` | 425 | first call of `escalate` or `ask` |
-| Project | `tables` | 112 | `guide` |
+| Project | `tables` | 112 | `manual` |
 
 The texts of `ask-human` and `delegate-card` are shown with the two rules removed, as on the branch.
 
 ### `debugging` (coding agent)
 
-Line in the menu today: "when an error does not show its cause, or a reported fault does not happen"
+Line in the list of topics today: "when an error does not show its cause, or a reported fault does not happen"
 
 ````
 Work in this order. Do not change product code before step 5.
@@ -239,7 +221,7 @@ After three fixes that leave the command failing, stop. Fixes that each show a n
 
 ### `delegate-card` (coding agent)
 
-Line in the menu today: "before delegate"
+Line in the list of topics today: "before delegate"
 
 ````
 Delegate only work that this card's acceptance does not need: if this card fails without it, do it here. Do not delegate a fault your own change made, a decision (that is a question for escalate), or a vague wish such as "clean up the parser".
@@ -266,7 +248,7 @@ Before you call, read your text as a reader who has only it. If that reader woul
 
 ### `ask-human` (coding agent)
 
-Line in the menu today: "before escalate or request_info"
+Line in the list of topics today: "before escalate or request_info"
 
 ````
 First decide whether to ask at all.
@@ -294,7 +276,7 @@ recommendation: Convert the reports. It is one small change per report, and the 
 
 ### `request-tool` (coding agent)
 
-Line in the menu today: "when a command needs a program the sandbox lacks"
+Line in the list of topics today: "when a command needs a program the sandbox lacks"
 
 ````
 Work down this list and stop at the first step that solves it.
@@ -310,7 +292,7 @@ At step 5, ask at once. The card restarts on an image with the tool, so a workar
 
 ### `card-text` (project agent)
 
-Line in the menu today: "before new_card or edit"
+Line in the list of topics today: "before new_card or edit"
 
 ````
 Whoever builds from the card knows nothing of this thread, and a human who did not follow it reads the same text.
@@ -345,7 +327,7 @@ Before you file, read the card as a reader who has only it. If that reader would
 
 ### `ask` (project agent)
 
-Line in the menu today: "before escalate or ask"
+Line in the list of topics today: "before escalate or ask"
 
 ````
 First decide whether to ask at all.
@@ -379,7 +361,7 @@ recommendation: Keep 200 ms and file the card. The measured time grows with the 
 
 ### `tables` (project agent)
 
-Line in the menu today: "before a reply with a table"
+Line in the list of topics today: "before a reply with a table"
 
 ````
 ## Tables
