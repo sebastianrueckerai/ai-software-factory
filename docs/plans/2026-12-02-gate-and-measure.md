@@ -6,7 +6,7 @@
 
 1. The code map's arms are measured on a project that is not the factory, as [the measure file](../code-map-measure-2026-12-01.md) proposes.
 2. The gate is measured live: a tool that needs instructions hands them out at its first call.
-3. The gate is probed by replay of the recorded calls, and by a second run of a card only where the first two disagree.
+3. The recorded calls become a dataset of cases. Each case is replayed with the other variant and the other model, and a card runs a second time only where the live numbers and the replay disagree.
 
 **Read first.** [The gate's proposal with today's and the proposed texts](../gate-proposal-2026-12-02.md), [the measure file](../code-map-measure-2026-12-01.md), [the code map's spec, section 8](../code-map-spec-2026-12-01.md), and `CLAUDE.md` of the three repositories.
 
@@ -83,15 +83,23 @@ Run the 12 plans. Do not steer a card in one arm that you would not steer in ano
 
 The live reading is the fair comparison: each session ran its variant from the first token. It is unpaired and rests on few calls. State the count of calls with every number. With fewer than 5 calls per variant, report the cases one by one and no rate.
 
-## Task 5: Replay the recorded calls
+## Task 5: Build the cases from the recorded calls, and replay them
 
-A replay is a probe, not a second run. Report it apart from the live numbers.
+Each session that called a gated tool becomes one case. The cases are a dataset that stays: later tests of a tool's line, its fields or its refusals run on them too.
 
-- For each session that called a gated tool, cut its stored transcript just before the first call.
-- Build a new request: the other variant's standing prompt and tool list, then the recorded conversation. Send it 5 times. Answer a gated first call with the skill's text and continue for at most 3 turns.
-- Leave out sessions that read the skill through `guide` before the call: their history holds the text.
-- Do not replay with the other model. A model that continues another model's history shows no session of its own. The models are compared in the live sessions, where the steps already differ by model.
-- A replay has no sandbox. A model that goes to collect facts after the text counts as "went to collect", not as a failure.
+**A case holds** the issue, the repository and its commit, the step, the model and the variant that wrote it, and the conversation up to the first gated call: each tool call with its answer, as recorded. It also holds the call the session made, as the expected next step. It holds no standing prompt and no tool list, since a replay builds those for the variant under test.
+
+**Where the cases live.** `docs/tool-cases/<tool>/<card>.json` in this repository, one file per case, with a short README that states the format. Remove any credential and any personal detail before a case is committed.
+
+**Check each case before use.** Send it 5 times with the variant and the model that wrote it. A case counts when at least 4 of 5 answers call the same gated tool as the next step. Where a case fails this, shorten or extend its history by hand until it holds, and note what changed. Drop a case that cannot be made to hold.
+
+**Replay.** Send each case 5 times per cell: both variants, and both models. Answer a gated first call with the skill's text and continue for at most 3 turns. A tool call that the case's history already holds gets its recorded answer. Any other call gets "not recorded", and the run counts as "went to collect", not as a failure.
+
+**What a replay is.** It is a probe on a fixed situation, not a second run of a card. Report it apart from the live numbers, and state these limits with it:
+
+- The history was written under one variant and by one model. A replay with the other variant or model continues a history that it did not write.
+- Leave out a session that read the skill through `guide` before the call: its history holds the text.
+- A replay has no sandbox, so it does not show whether a model completes the call after it collected facts. The live sessions of Task 4 show that.
 
 ## Task 6: A second run of a card, only on disagreement
 
