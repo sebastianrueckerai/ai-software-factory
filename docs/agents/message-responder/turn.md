@@ -2,10 +2,10 @@
 
 # message-responder — turn
 
-agent: message-responder
-moment: turn
-card: `sf/ai-software-factory-code#1805`
-pins: code `818be3b61108f5dfa0ea3d7bfa1f39bc32b79c56`, policy `2d73a63dd23a`, harness `opencode 1.19.6`
+- agent: message-responder
+- moment: turn
+- card: `sf/ai-software-factory-code#1805`
+- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -164,24 +164,24 @@ A message from fixture-writer, a writer of this project: The counter fix reads w
 
 ### tools
 
-bash
-check
-edit
-factory-tools_analyze_image
-factory-tools_delegate
-factory-tools_digest
-factory-tools_escalate
-factory-tools_guide
-factory-tools_manual
-factory-tools_request_cut
-factory-tools_request_info
-factory-tools_request_tool
-factory-tools_web_scrape
-factory-tools_web_search
-glob
-grep
-read
-todowrite
-write
+- `bash`
+- `check`
+- `edit`
+- `factory-tools_analyze_image`
+- `factory-tools_delegate`
+- `factory-tools_digest`
+- `factory-tools_escalate`
+- `factory-tools_guide`
+- `factory-tools_manual`
+- `factory-tools_request_cut`
+- `factory-tools_request_info`
+- `factory-tools_request_tool`
+- `factory-tools_web_scrape`
+- `factory-tools_web_search`
+- `glob`
+- `grep`
+- `read`
+- `todowrite`
+- `write`
 
 The literal wire body sits in [`../raw/message-responder/turn.json`](../raw/message-responder/turn.json), byte for byte.

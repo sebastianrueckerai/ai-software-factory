@@ -4,12 +4,12 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `818be3b61108f5dfa0ea3d7bfa1f39bc32b79c56`; every permalink points there.
-- policy `2d73a63dd23a`, the tree the captures read.
+- code SHA `6466d490111456749133f062b637aa485e9d0d9c`; every permalink points there.
+- policy `7f438fa2bfbc`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
-- 30 pages. Regenerate: `go run ./cmd/agentdoc -out docs/agents -policy <factory tree> -opencode <pinned binary>`; no LLM runs.
+- 30 pages. Regenerate at the code repository's root: `go run ./cmd/agentdoc -out <design repo>/docs/agents -flow <design repo>/docs/card-flow.md -policy <infra repo>/factory -opencode <pinned opencode>`; no LLM runs.
 
 Fixture ids: `agentdoc-fixture` (coding, screening, repo-map, planner, prover, message-responder, checkin, case-checkin, model-review, security-audit, gate-supervisor, judgement, delta-planner, holdout-proposer, answer-screener, sizing, thin-issue, brief-writer, case-brief-writer, plan-namer, digest, image-look, follow-liveness); `t-chat-fixture-2026-11` (project-agent, research, compact, title, attachment-digest, read-digest, vision). Every capture is a fixture task, not live data.
 
@@ -19,19 +19,19 @@ The table counts each agent's first request: every word the model reads before i
 
 | agent | model | tools | words | harness | forms | job | tool text |
 |---|---|---|---|---|---|---|---|
-| [coding](coding.md) | `small` | 19 | 1744 | 626 | 0 | 612 | 506 |
+| [coding](coding.md) | `small` | 19 | 1745 | 626 | 0 | 612 | 507 |
 | [screening](screening.md) | `small` | 6 | 717 | 252 | 0 | 333 | 132 |
 | [repo-map](repo-map.md) | `small` | 5 | 684 | 300 | 0 | 313 | 71 |
 | [planner](planner.md) | `big` | 10 | 1281 | 345 | 0 | 319 | 617 |
 | [prover](prover.md) | `big` | 8 | 1012 | 487 | 0 | 421 | 104 |
-| [message-responder](message-responder.md) | `small` | 19 | 2838 | 626 | 1044 | 662 | 506 |
+| [message-responder](message-responder.md) | `small` | 19 | 2839 | 626 | 1044 | 662 | 507 |
 | [checkin](checkin.md) | `big` | 10 | 513 | 0 | 0 | 249 | 264 |
 | [case-checkin](case-checkin.md) | `big` | 10 | 657 | 0 | 71 | 202 | 384 |
-| [model-review](model-review.md) | `big` | 1 | 603 | 0 | 202 | 189 | 212 |
+| [model-review](model-review.md) | `big` | 1 | 585 | 0 | 202 | 171 | 212 |
 | [security-audit](security-audit.md) | `big` | 1 | 264 | 0 | 0 | 38 | 226 |
 | [gate-supervisor](gate-supervisor.md) | `big` | 1 | 339 | 0 | 71 | 148 | 120 |
 | [judgement](judgement.md) | `big` | 1 | 83 | 0 | 0 | 60 | 23 |
-| [delta-planner](delta-planner.md) | `big` | 1 | 165 | 0 | 0 | 116 | 49 |
+| [delta-planner](delta-planner.md) | `big` | 1 | 202 | 0 | 0 | 116 | 86 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 173 | 0 | 0 | 125 | 48 |
 | [answer-screener](answer-screener.md) | `big` | 1 | 169 | 0 | 0 | 147 | 22 |
 | [sizing](sizing.md) | `big` | 1 | 95 | 0 | 0 | 86 | 9 |
@@ -52,39 +52,39 @@ The table counts each agent's first request: every word the model reads before i
 
 ## Fixed text and example input
 
-Fixed text is the same bytes in every run under one code SHA, policy and harness: the forms, the chunks, the paragraphs, the tool texts, the sandbox facts line, and the environment block, whose model line names whatever the gateway's model map serves behind the alias. Example input is rendered from the card or drawn per run: the facts, the brief, the issue, the findings, `AGENTS.md`, the transcript, the map. The bytes are the spans' text, not the wire's raw body.
+Fixed text is the same bytes in every run under one code SHA, policy and harness: the forms, the chunks, the paragraphs, the tool texts, the sandbox facts line, and the environment block, whose model line names whatever the gateway's model map serves behind the alias. Example input is rendered from the card or drawn per run: the facts, the brief, the issue, the findings, `AGENTS.md`, the transcript, the map. The bytes are the spans' text, not the wire's raw body, each counted once: a part inside another counts as its own, and the outer part keeps the rest.
 
 | agent | fixed bytes | example bytes | example parts |
 |---|---|---|---|
-| [coding](coding.md) | 15614 | 4807 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
+| [coding](coding.md) | 15616 | 4603 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
 | [screening](screening.md) | 6029 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [repo-map](repo-map.md) | 5435 | 4134 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the repository map, AGENTS.md |
 | [planner](planner.md) | 12875 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [prover](prover.md) | 9031 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
-| [message-responder](message-responder.md) | 21675 | 4396 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
-| [checkin](checkin.md) | 4964 | 791 | the statement, the answer deadline, the parent session's tail |
-| [case-checkin](case-checkin.md) | 6410 | 1877 | the statement, the card's life, the calls left and the answer's due time |
-| [model-review](model-review.md) | 4687 | 1496 | the review's facts, the task brief, the diff, the concurrency summary, the gates' results |
-| [security-audit](security-audit.md) | 2254 | 520 | the audit's facts, the diff, the concurrency summary |
+| [message-responder](message-responder.md) | 21677 | 4396 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
+| [checkin](checkin.md) | 4964 | 734 | the statement, the answer deadline, the parent session's tail |
+| [case-checkin](case-checkin.md) | 6410 | 1631 | the statement, the card's life, the calls left and the answer's due time |
+| [model-review](model-review.md) | 4687 | 792 | the review's facts, the task brief, the diff, the concurrency summary, the gates' results |
+| [security-audit](security-audit.md) | 2254 | 308 | the audit's facts, the diff, the concurrency summary |
 | [gate-supervisor](gate-supervisor.md) | 2351 | 428 | the diagnosis bundle |
 | [judgement](judgement.md) | 696 | 192 | the criterion's prompt, the artifact |
-| [delta-planner](delta-planner.md) | 1904 | 690 | the delta call's facts, the spec |
-| [holdout-proposer](holdout-proposer.md) | 1504 | 394 | the hold-out call's facts, the spec |
-| [answer-screener](answer-screener.md) | 1217 | 325 | the screening call's facts, the answer between markers |
+| [delta-planner](delta-planner.md) | 2178 | 606 | the delta call's facts, the spec |
+| [holdout-proposer](holdout-proposer.md) | 1504 | 310 | the hold-out call's facts, the spec |
+| [answer-screener](answer-screener.md) | 1217 | 193 | the screening call's facts, the answer between markers |
 | [sizing](sizing.md) | 732 | 98 | the card's issue |
 | [thin-issue](thin-issue.md) | 783 | 98 | the card's issue |
-| [brief-writer](brief-writer.md) | 1473 | 1063 | the request's facts, the card's life |
-| [case-brief-writer](case-brief-writer.md) | 1155 | 1151 | the case's facts, the card's life |
+| [brief-writer](brief-writer.md) | 1473 | 810 | the request's facts, the card's life |
+| [case-brief-writer](case-brief-writer.md) | 1155 | 898 | the case's facts, the card's life |
 | [plan-namer](plan-namer.md) | 420 | 237 | the plan's facts |
-| [digest](digest.md) | 20 | 358 | the digest's message, the file's text |
+| [digest](digest.md) | 22 | 168 | the file's text |
 | [image-look](image-look.md) | 20 | 122 | the image |
 | [follow-liveness](follow-liveness.md) | 286 | 12 | the liveness input |
-| [project-agent](project-agent.md) | 27698 | 696 | project, human and autonomy, the project now, board status, sandbox images, the human's message |
-| [research](research.md) | 3476 | 67 | the agent's question |
-| [compact](compact.md) | 466 | 176 | the compaction frame, the folded turns |
+| [project-agent](project-agent.md) | 27774 | 393 | project, human and autonomy, the project now, board status, the human's message |
+| [research](research.md) | 3496 | 67 | the agent's question |
+| [compact](compact.md) | 518 | 124 | the folded turns |
 | [title](title.md) | 178 | 35 | the thread's first message |
-| [attachment-digest](attachment-digest.md) | 24 | 224 | the digest's message, the document |
-| [read-digest](read-digest.md) | 20 | 194 | the digest's message, the page |
+| [attachment-digest](attachment-digest.md) | 26 | 99 | the document |
+| [read-digest](read-digest.md) | 22 | 86 | the page |
 | [vision](vision.md) | 0 | 153 | the agent's ask, the image |
 
 ## The agents in one line each
@@ -147,11 +147,11 @@ Blocks several agents carry byte for byte, by content hash:
 
 | block | bytes | carried by |
 |---|---|---|
+| `02386dcc5de3` | 456 | [project-agent](project-agent.md) — tool grep; [research](research.md) — tool grep |
 | `06f4764a6e6f` · `factoryd.joinFiles` | 206 | [model-review](model-review.md) — the diff; [security-audit](security-audit.md) — the diff |
 | `08d9d8e33a87` | 122 | [image-look](image-look.md) — the image; [vision](vision.md) — the image |
 | `0cd58ce091be` | 440 | [checkin](checkin.md) — tool grep; [case-checkin](case-checkin.md) — tool grep |
 | `1b6554d12714` · `briefText` | 36 | [coding](coding.md) — the poster heading; [screening](screening.md) — the poster heading; [repo-map](repo-map.md) — the poster heading; [planner](planner.md) — the poster heading; [prover](prover.md) — the poster heading; [message-responder](message-responder.md) — the poster heading |
-| `1f57a1b8303f` | 321 | [project-agent](project-agent.md) — tool tree; [research](research.md) — tool tree |
 | `223220ca36ce` · `briefText` | 47 | [coding](coding.md) — the issue link; [screening](screening.md) — the issue link; [repo-map](repo-map.md) — the issue link; [planner](planner.md) — the issue link; [prover](prover.md) — the issue link; [message-responder](message-responder.md) — the issue link |
 | `22cfe27d79b0` · `opencode 1.19.6` | 568 | [coding](coding.md) — tool write; [prover](prover.md) — tool write; [message-responder](message-responder.md) — tool write |
 | `2350e860e6f5` · `opencode 1.19.6` | 725 | [coding](coding.md) — tool grep; [screening](screening.md) — tool grep; [repo-map](repo-map.md) — tool grep; [planner](planner.md) — tool grep; [prover](prover.md) — tool grep; [message-responder](message-responder.md) — tool grep |
@@ -171,17 +171,17 @@ Blocks several agents carry byte for byte, by content hash:
 | `52cd0edef707` | 299 | [checkin](checkin.md) — tool read_file; [case-checkin](case-checkin.md) — tool read_file |
 | `536cbe7745ce` · `gateway.Server.toolServer` | 527 | [coding](coding.md) — tool factory-tools_digest; [planner](planner.md) — tool factory-tools_digest; [message-responder](message-responder.md) — tool factory-tools_digest |
 | `53fe1caab8ce` · `gateway.Server.toolServer` | 228 | [coding](coding.md) — tool factory-tools_manual; [screening](screening.md) — tool factory-tools_manual; [repo-map](repo-map.md) — tool factory-tools_manual; [planner](planner.md) — tool factory-tools_manual; [prover](prover.md) — tool factory-tools_manual; [message-responder](message-responder.md) — tool factory-tools_manual |
-| `5a0ebdd525c8` | 445 | [project-agent](project-agent.md) — tool grep; [research](research.md) — tool grep |
 | `5a982e669649` · `briefText` | 520 | [coding](coding.md) — the author's standing; [screening](screening.md) — the author's standing; [repo-map](repo-map.md) — the author's standing; [planner](planner.md) — the author's standing; [prover](prover.md) — the author's standing; [message-responder](message-responder.md) — the author's standing |
 | `5b79bfa7f1d9` | 682 | [project-agent](project-agent.md) — tool read_doc; [research](research.md) — tool read_doc |
-| `62c7176241b0` | 562 | [project-agent](project-agent.md) — tool file; [research](research.md) — tool file |
 | `6635423d8d8b` · `factoryd.CardDigest.Render` | 253 | [brief-writer](brief-writer.md) — the card's life; [case-brief-writer](case-brief-writer.md) — the card's life |
+| `66afb2706c0e` · `gateway.Server.toolServer` | 535 | [coding](coding.md) — tool factory-tools_guide; [message-responder](message-responder.md) — tool factory-tools_guide |
 | `6aca1a80015a` | 287 | [checkin](checkin.md) — tool transcript_search; [case-checkin](case-checkin.md) — tool transcript_search |
 | `6b04d4ae8e17` · `factoryd.issueInput` | 98 | [sizing](sizing.md) — the card's issue; [thin-issue](thin-issue.md) — the card's issue |
 | `6edbc64a5dee` · `CardBrief.AgentText` | 108 | [coding](coding.md) — the card's brief; [screening](screening.md) — the card's brief; [repo-map](repo-map.md) — the card's brief; [planner](planner.md) — the card's brief; [prover](prover.md) — the card's brief; [message-responder](message-responder.md) — the card's brief |
 | `716793e2334b` | 332 | [project-agent](project-agent.md) — tool web_scrape; [research](research.md) — tool web_scrape |
 | `71b872fa8be6` · `opencode 1.19.6` | 919 | [coding](coding.md) — tool edit; [prover](prover.md) — tool edit; [message-responder](message-responder.md) — tool edit |
 | `773c86efbaf6` · `gateway.Server.toolServer` | 506 | [coding](coding.md) — tool factory-tools_request_cut; [message-responder](message-responder.md) — tool factory-tools_request_cut |
+| `7a5c574288f7` | 573 | [project-agent](project-agent.md) — tool file; [research](research.md) — tool file |
 | `7d682fa4f789` · `opencode 1.19.6` | 301 | [coding](coding.md) — the harness's environment; [repo-map](repo-map.md) — the harness's environment; [message-responder](message-responder.md) — the harness's environment |
 | `7f324fa86796` | 2692 | [coding](coding.md) — the author's answers; [screening](screening.md) — the author's answers; [repo-map](repo-map.md) — the author's answers; [planner](planner.md) — the author's answers; [prover](prover.md) — the author's answers; [message-responder](message-responder.md) — the author's answers |
 | `81f32966a04b` · `gateway.Server.toolServer` | 331 | [coding](coding.md) — tool factory-tools_web_scrape; [planner](planner.md) — tool factory-tools_web_scrape; [message-responder](message-responder.md) — tool factory-tools_web_scrape |
@@ -199,13 +199,13 @@ Blocks several agents carry byte for byte, by content hash:
 | `b68a8df3abc0` · `gateway.Server.toolServer` | 581 | [coding](coding.md) — tool factory-tools_request_info; [message-responder](message-responder.md) — tool factory-tools_request_info |
 | `c236c411f2b2` · `gateway.Server.toolServer` | 484 | [coding](coding.md) — tool factory-tools_request_tool; [message-responder](message-responder.md) — tool factory-tools_request_tool |
 | `cb943688b5d4` · `toolsLine` | 76 | [screening](screening.md) — the tools line; [repo-map](repo-map.md) — the tools line |
+| `dcc3a724fb08` | 319 | [project-agent](project-agent.md) — tool tree; [research](research.md) — tool tree |
 | `dcf7fe72b2ca` · `opencode 1.19.6` | 830 | [coding](coding.md) — tool read; [screening](screening.md) — tool read; [repo-map](repo-map.md) — tool read; [planner](planner.md) — tool read; [prover](prover.md) — tool read; [message-responder](message-responder.md) — tool read |
 | `e04299b358fb` | 132 | [checkin](checkin.md) — tool gates; [case-checkin](case-checkin.md) — tool gates |
 | `e2c98d410c58` · `codingFacts` | 156 | [coding](coding.md) — the guide; [message-responder](message-responder.md) — the guide |
 | `e32e47cfb17a` · `toolsLine` | 77 | [coding](coding.md) — the tools line; [planner](planner.md) — the tools line; [prover](prover.md) — the tools line; [message-responder](message-responder.md) — the tools line |
 | `e3dec7e1b527` | 358 | [project-agent](project-agent.md) — tool web_search; [research](research.md) — tool web_search |
 | `f38fce964f73` | 31 | [project-agent](project-agent.md) — the human's message; [vision](vision.md) — the agent's ask |
-| `fe3b8bf13542` · `gateway.Server.toolServer` | 533 | [coding](coding.md) — tool factory-tools_guide; [message-responder](message-responder.md) — tool factory-tools_guide |
 
 ## The factory at a glance
 

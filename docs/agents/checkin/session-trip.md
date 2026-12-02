@@ -2,10 +2,10 @@
 
 # checkin — session-trip
 
-agent: checkin
-moment: session-trip
-card: `sf/ai-software-factory-code#1805`
-pins: code `818be3b61108f5dfa0ea3d7bfa1f39bc32b79c56`, policy `2d73a63dd23a`, harness `opencode 1.19.6`
+- agent: checkin
+- moment: session-trip
+- card: `sf/ai-software-factory-code#1805`
+- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -95,15 +95,15 @@ calls left 20, 3.82 EUR left in the project's judgment budget this month, your a
 
 ### tools
 
-transcript_search
-transcript_read
-card_facts
-card_step
-gates
-read_file
-grep
-git_log
-cluster_facts
-answer
+- `transcript_search`
+- `transcript_read`
+- `card_facts`
+- `card_step`
+- `gates`
+- `read_file`
+- `grep`
+- `git_log`
+- `cluster_facts`
+- `answer`
 
 The literal wire body sits in [`../raw/checkin/session-trip.json`](../raw/checkin/session-trip.json), byte for byte.

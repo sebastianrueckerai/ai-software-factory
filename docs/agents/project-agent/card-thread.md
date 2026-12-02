@@ -2,10 +2,10 @@
 
 # project-agent — card-thread
 
-agent: project-agent
-moment: card-thread
-card: `sf/ai-software-factory-code#1805` (the store holds no card-bound thread; the thread below is controller's, number 5)
-pins: code `818be3b61108f5dfa0ea3d7bfa1f39bc32b79c56`, policy `2d73a63dd23a`, harness `opencode 1.19.6`
+- agent: project-agent
+- moment: card-thread
+- card: `sf/ai-software-factory-code#1805` (the store holds no card-bound thread; the thread below is controller's, number 5)
+- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -820,48 +820,48 @@ What blocks the staging deploy?
 
 ### tools
 
-system
-find_cards
-card
-history
-card_step
-board_digest
-costs
-diff
-plan
-pr
-file
-tree
-grep
-web_search
-web_scrape
-research
-session
-session_steps
-session_step
-session_search
-new_card
-comment
-tell_card
-request_changes
-deny_merge
-close
-edit
-give_room
-hold_card
-release_hold
-read_doc
-notes_read
-notes_write
-escalate
-active_threads
-chat_search
-inbox
-watch_card
-unwatch_card
-set_timer
-ask
-tool_schema
-guide
+- `system`
+- `find_cards`
+- `card`
+- `history`
+- `card_step`
+- `board_digest`
+- `costs`
+- `diff`
+- `plan`
+- `pr`
+- `file`
+- `tree`
+- `grep`
+- `web_search`
+- `web_scrape`
+- `research`
+- `session`
+- `session_steps`
+- `session_step`
+- `session_search`
+- `new_card`
+- `comment`
+- `tell_card`
+- `request_changes`
+- `deny_merge`
+- `close`
+- `edit`
+- `give_room`
+- `hold_card`
+- `release_hold`
+- `read_doc`
+- `notes_read`
+- `notes_write`
+- `escalate`
+- `active_threads`
+- `chat_search`
+- `inbox`
+- `watch_card`
+- `unwatch_card`
+- `set_timer`
+- `ask`
+- `tool_schema`
+- `guide`
 
 The literal wire body sits in [`../raw/project-agent/card-thread.json`](../raw/project-agent/card-thread.json), byte for byte.

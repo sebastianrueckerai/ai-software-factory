@@ -2,10 +2,10 @@
 
 # screening — issue
 
-agent: screening
-moment: issue
-card: `sf/ai-software-factory-code#179`
-pins: code `818be3b61108f5dfa0ea3d7bfa1f39bc32b79c56`, policy `2d73a63dd23a`, harness `opencode 1.19.6`
+- agent: screening
+- moment: issue
+- card: `sf/ai-software-factory-code#179`
+- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -49,11 +49,11 @@ Factory tools: the MCP server factory-tools, each as factory-tools_<tool>.
 
 ### tools
 
-factory-tools_analyze_image
-factory-tools_file_screening
-factory-tools_manual
-glob
-grep
-read
+- `factory-tools_analyze_image`
+- `factory-tools_file_screening`
+- `factory-tools_manual`
+- `glob`
+- `grep`
+- `read`
 
 The literal wire body sits in [`../raw/screening/issue.json`](../raw/screening/issue.json), byte for byte.
