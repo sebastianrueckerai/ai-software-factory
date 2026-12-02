@@ -19,7 +19,7 @@ bash:
 Run one shell command in a persistent shell, in the working directory. Set `workdir` to run elsewhere, never `cd`. `timeout` defaults to 120000 ms. Output past 2000 lines or 51200 bytes is cut and saved whole to a file: read it with `read` or `grep`. Scratch files go in `/tmp/opencode`. Use `read`, `grep` and `glob` for files, the shell for commands such as the project's checks.
 
 check:
-Change done? Run the repository's checks here, as the pull request's CI runs them. A failure caught here costs one fix, not a new round.
+Use this when your change is done. It runs the repository's checks as the pull request's CI runs them. A failure that you catch here costs one fix, not a new round.
 
 edit:
 Replace text in a file. Read the file first. `oldString` must match the file's text exactly, indentation included: copy it from after the `N: ` line prefix of `read`'s output, without the prefix. The edit fails if `oldString` is absent or found more than once: add surrounding lines to make it unique, or set `replaceAll` to change every match.
@@ -43,37 +43,37 @@ uses:
 Use to find who calls a function, method or type, and what it calls. symbol is a path:line from an outline, or a name. depth 2 or 3 gives a tree. from continues a cut result.
 
 analyze_image:
-Image in the issue or your work? Vision model describes it - say what to look for.
+Use this for an image in the issue or in your work. A vision model describes the image. Say what it must look for.
 
 delegate:
-Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands.
+Use this when you find work that this card does not need but that someone should do. It files a follow-up card, and you go on with your own. A cheaper model builds that card after yours is merged.
 
 deployment_health:
-Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events.
+Use this when a pod of this project crashes or restarts. It shows the deployment's state: pods, restarts, the last terminations and the events of the last hour.
 
 digest:
-File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context.
+Use this when a file is too long to read whole. Ask one question about the file. A small model reads it, and only the answer enters your context.
 
 escalate:
-Decision, access or information only a human can give? Ask here with 2 to 5 choices. Session ends, card resumes with the answer.
+Use this when only a human can give a decision, an access or a fact. Ask one question with 2 to 5 choices. Your session ends, and the card goes on with the answer.
 
 manual:
 Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job.
 
 request_cut:
-Card bigger than one card should be? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest.
+Use this when your card holds more work than one card should. Say why, and name 2 to 5 parts. Your work so far is pushed, and the planner makes cards for the rest.
 
 request_info:
-Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need.
+Use this when the issue lacks what you need to reproduce the fault. It asks the issue's author, so do not guess. Say what you tried and what you need.
 
 request_tool:
-Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts.
+Use this when a check needs a program that the sandbox lacks. Name the program's Debian package and say why you need it. Your work is pushed, the sandbox image gets the program, and the card starts again.
 
 web_scrape:
-A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown.
+Use this when one web page holds the answer, such as a changelog, a library's documentation or the explanation of an error. It returns the page as markdown.
 
 web_search:
-Repository and module proxy do not settle a library's current behaviour? Search the web here.
+Use this when the repository and the module proxy do not show how a library behaves today. It searches the web.
 ````
 
 A call of `manual` with no topic answers:
@@ -92,7 +92,7 @@ This block is every tool of the chat with its description. A human's role and th
 manual: Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "tables", for that part of your job.
 board: The project's board: each column's cards and approval requests in Needs you.
 find_cards: The project's cards of any age matching a find, as on the board.
-card: One card in full: steps and flags, the card continuing it, what it names, its model calls.
+card: One card in full: steps, flags, the card that continues it, what it names and its model calls.
 history: The project's events, or one card's with task_id: what was done to which card, by whom, how.
 card_step: One step of a card in full.
 board_digest: The project's board in a few lines: live cards with flags, the queue, slots, plans and caps.
@@ -106,7 +106,7 @@ grep: Files at a ref whose lines match a pattern, at most 50, each as the path f
 outline: Declarations of a file or directory at a ref, with line ranges and use counts.
 uses: Callers and callees of a declaration at a ref, by path:line or name, up to depth 3.
 web_search: The pages a web search finds for a query, each a title, url and snippet.
-web_scrape: One web page, digested to the ask, never raw.
+web_scrape: One web page, reduced to what answers your ask, never the raw page.
 research: A researcher reads the repository, documents and web, and answers with a sourced report.
 session: One session of a card: outcome, summary, supervisor trips, model calls and changed files.
 session_steps: A session's steps, one line each.
@@ -115,7 +115,7 @@ session_search: Search a card's sessions for text, at most 20 hits.
 ci: The CI result of main, a branch or a commit.
 alerts: The factory's alerts, newest first.
 deployment_health: A Deployment in the project's namespaces only: pods, restarts, terminations and events, no logs.
-cluster_facts: What the cluster did to a card's session (task_id, n), or the platform's incidents of a window.
+cluster_facts: What the cluster did to one session of a card, or the platform's incidents in a time window.
 resources: The commissioned cloud resources by project.
 settings: Every project's settings.
 policy: The policy in force: limits, budgets, risk classes and approvers.
@@ -124,7 +124,7 @@ promote_resource: Make a leased resource standing, owned by its project.
 release_resource: End a resource's lease now, so the collector deletes it.
 new_card: File a card on the project. A card nobody asked for needs a roadmap line that grants it.
 request_image: Ask for a tool card that adds a tool to one of the project's sandbox images.
-answer: Answer a card's case or a plan's open questions, the plan's confirmation by your own decision.
+answer: Answer a card's case or a plan's open questions, or confirm a plan by your own decision.
 comment: Comment on a card's issue.
 tell_card: Tell a card one text, routed by its state to its session, merge request or question.
 retry: File a failed work card again as its replacement, once, starting when a work slot is free.
@@ -132,7 +132,7 @@ request_changes: Ask the planner for changes to a plan.
 approve_merge: Approve a card's pending merge request: factoryd merges it.
 deny_merge: Deny a card's merge request with a reason, or close a pull request factoryd opened with it.
 rerun_checks: Re-run the red checks of a pull request factoryd opened, from its pending merge request.
-answer_criteria: Decide a plan's criteria on the human's word: the plan's ask, or its integration card's merge.
+answer_criteria: Decide a plan's criteria as the human said: at the plan's ask or at its integration card's merge.
 set_accent: Set a card's colour label.
 invite: Make a Forgejo account a writer of the project's repository.
 github_export: Export the project's repository to GitHub, in place of its last export.
@@ -141,8 +141,8 @@ close: Close a card's issue, which ends the card.
 edit: Edit a card's brief: a field left out keeps its value.
 give_room: Give a card more sessions' worth of time and money, at its stop or ahead of time.
 set_dependency: Make an unstarted card wait until another is done.
-hold_card: Hold a queued or running card on the human's word: a running one stops and keeps its work.
-release_hold: End a card's hold on the human's word: it queues for a work slot again.
+hold_card: Hold a queued or running card when the human says so: a running card stops and keeps its work.
+release_hold: End a card's hold when the human says so: the card queues for a work slot again.
 replan: Send a card or its plan back to the planner, which plans on top of what was built.
 set_pool: Set or top up the project's escalation pool by pull request on its file.
 read_doc: Any file of the project's document repository with its base_sha256 and line count.
@@ -170,7 +170,7 @@ delete_comment:
 analyze_image: One look at an image a human sent: the vision model's answer to a question about it.
 read_attachment: A document a human sent, with its base_sha256 and line count.
 summarize_attachment: One model call over a document a human sent: its answer to a question about it.
-ask: Ask the thread's human a question their press answers, one choice bound to a tool call.
+ask: Ask the thread's human a question with choices to press, where one choice may run a tool call.
 ````
 
 A call of `manual` with no topic answers:
@@ -426,6 +426,15 @@ After three fixes that leave the command failing, stop. Fixes that each show a n
 - The comparison the reader came for is a column pair, before next to after, with the bottom line (e.g. delta or percent) as its own column. The headline row sits first.
 - The relevant facts must jump out at a glance. When they do not, write prose instead.
 ````
+
+## Descriptions rewritten on 2026-12-02
+
+19 descriptions were fragments without articles or verbs, such as "Card bigger than one card should be?". Each is now whole sentences: when to use the tool, then what it does. The blocks above show the new texts.
+
+- Coding agent, 11: `delegate`, `digest`, `request_info`, `analyze_image`, `web_search`, `web_scrape`, `escalate`, `request_cut`, `request_tool`, `deployment_health`, `check`.
+- Project agent, 8: `card`, `web_scrape`, `cluster_facts`, `answer`, `answer_criteria`, `hold_card`, `release_hold`, `ask`.
+
+`check` is a pinned file. Its old text: "Change done? Run the repository's checks here, as the pull request's CI runs them. A failure caught here costs one fix, not a new round."
 
 ## Waits for your OK
 
