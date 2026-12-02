@@ -427,6 +427,70 @@ After three fixes that leave the command failing, stop. Fixes that each show a n
 - The relevant facts must jump out at a glance. When they do not, write prose instead.
 ````
 
+## Words the coding agent cannot know, and the proposed fix
+
+Nothing in this section is built. The two prompt texts are pinned files.
+
+**What the agent has before its first tool call:** the factory text (55 words, the same in 16 steps), the job text of the coding card, the tool descriptions, and the first message. The first message holds the repository, the sandbox's programs and the hosts it reaches, the issue's link and "The task is the card's brief between the lines ...", then the brief.
+
+**The words, checked against that:**
+
+| Word | Used in | Known from the context? |
+|---|---|---|
+| card, this card | job text, first message, `delegate`, `escalate`, `request_cut`, `request_tool` | No. Nothing says what a card is. |
+| brief | job text, first message | Half. The first message points at it, and nothing says what it is. |
+| session | `escalate` ("Session ends") | No. |
+| planner | `request_cut` | No. |
+| "Cheaper card" | `delegate` | No. It means a card that a cheaper model builds. |
+| "lands" | `delegate` | No. It means "merges". |
+| image | `request_tool` ("image gains it") | No. It means the sandbox's image. `analyze_image` uses "image" for a picture. |
+| "an ask tool" | job text | No. No tool has this name. |
+| skills | job text, `manual` | No. |
+| gates | job text | Yes, the factory text explains them. |
+| issue, issue's author | `request_info`, `analyze_image` | Yes, the first message names both. |
+| module proxy | `web_search` | Yes, the first message names it. |
+| acceptance item | job text | Yes, the brief holds the acceptance list. |
+| pull request, sandbox, pod, deployment | several | Yes, common words or explained. |
+
+**Fix 1: the factory text, 55 words to 79.** Three sentences define card, brief, planner and session. One old sentence leaves, because the new ones say it.
+
+```
+Old: You are one step of an autonomous software factory. It builds and improves software
+     from specs, issues and alerts. Agents write the changes in sandboxes. Code runs the
+     gates that check each change before it merges. A human decides only what no code can.
+     Each step has one job and sees only what it needs.
+
+New: You are one step of an autonomous software factory. It builds and improves software
+     from specs, issues and alerts. One piece of work is a card: an issue with a brief that
+     says what to build and how to check it. A planner cuts large work into cards. An agent
+     builds one card in a session, in a sandbox. Code runs the gates that check each change
+     before it merges. A human decides only what no code can. Each step has one job and
+     sees only what it needs.
+```
+
+**Fix 2: the job text, two sentences.**
+
+```
+Old: Nobody answers a question in a message: to ask, call an ask tool.
+New: Nobody answers a question in a message: ask through a tool.
+
+Old: The manual tool lists skills. Read one when its line fits your case.
+New: The manual tool lists topics. Read one when its line fits your case.
+```
+
+The second sentence is in a session without the gate only.
+
+**Fix 3: four tool descriptions, same length.**
+
+| Tool | Old | New |
+|---|---|---|
+| `delegate` | Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands. | Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges. |
+| `escalate` | ... Session ends, card resumes with the answer. | ... Your session ends, the card goes on with the answer. |
+| `request_cut` | ... Your work is pushed, the planner plans the rest. | ... Your work is pushed, the planner makes cards for the rest. |
+| `request_tool` | Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts. | Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again. |
+
+**Fix 4: `manual`.** "Learn about your tools, your skills and the factory you work in." becomes "Learn about your job and the factory you work in." The agent has no use for the word "skills".
+
 ## Descriptions changed on 2026-12-02
 
 Four descriptions were unclear and are changed. All others are as they were.
