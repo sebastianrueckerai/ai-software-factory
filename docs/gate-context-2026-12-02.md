@@ -42,10 +42,13 @@ Two faults:
 ```
 name:        manual
 field:       topic, optional
-description: The factory and how to do parts of your job: call with no topic to list the topics.
+description: Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job.
 ```
 
-The context holds this one line. The list of topics enters the context only when the model asks for it.
+The context holds this one description. The list of topics enters the context only when the model asks for it.
+
+- The example topic is one of the session's own. The coding agent sees `"debugging"`. The project agent sees `"card-text"`, or `"tables"` in a thread with the gate.
+- The call syntax is not in the text. A model calls a tool with named fields, so the text says "with topic", not `manual(factory)`.
 
 **`manual()` for the coding agent, in a session with the gate:**
 
@@ -86,7 +89,7 @@ Without the gate the list also holds `card-text: before new_card or edit` and `a
 
 **`manual(topic: "debugging")`** answers with the text of `debugging`. The appendix holds every topic's text. `manual(topic: "factory")` answers with the factory's manual, which was the whole answer of the old `manual` and `system`.
 
-A step with no how-to text, such as the planner or the screening, has the one topic. Its `manual` takes no field and answers with the factory's manual, as before.
+A step with no how-to text, such as the planner or the screening, has the one topic. Its `manual` takes no field and answers with the factory's manual. Its line: "Learn about the factory you work in: the card flow, the card states, the gates and how a plan becomes a feature."
 
 Facts about the project itself are not behind a tool. The repository's `AGENTS.md` is in the coding agent's prompt from the start.
 
@@ -262,14 +265,14 @@ The coding card's session has these eleven.
 | `deployment_health` | Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events. |  |
 | `digest` | File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context. |  |
 | `escalate` | Decision, access or information only a human can give? Ask here with 2 to 5 choices. Session ends, card resumes with the answer. | `ask-human` |
-| `manual` | The factory and how to do parts of your job: call with no topic to list the topics. |  |
+| `manual` | Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job. |  |
 | `request_cut` | Card bigger than one card should be? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest. |  |
 | `request_info` | Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need. | `ask-human` |
 | `request_tool` | Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts. | `request-tool` |
 | `web_scrape` | A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown. |  |
 | `web_search` | Repository and module proxy do not settle a library's current behaviour? Search the web here. |  |
 
-The other sessions (planner, screening, review) have their own filing tool and a `manual` with no field: "The factory, card states, the gates your pull request passes - read here."
+The other sessions (planner, screening, review) have their own filing tool and a `manual` with no field: "Learn about the factory you work in: the card flow, the card states, the gates and how a plan becomes a feature."
 
 ### Project agent: the chat's tools
 
@@ -277,7 +280,7 @@ All 82 tools of the chat, in the order of the code. A human's role and the proje
 
 | Tool | Description | First call |
 |---|---|---|
-| `manual` | The factory and how to do parts of your job: call with no topic to list the topics. |  |
+| `manual` | Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "card-text", for that part of your job. |  |
 | `board` | The project's board: each column's cards and approval requests in Needs you. |  |
 | `find_cards` | The project's cards of any age matching a find, as on the board. |  |
 | `card` | One card in full: steps and flags, the card continuing it, what it names, its model calls. |  |
@@ -362,10 +365,26 @@ All 82 tools of the chat, in the order of the code. A human's role and the proje
 
 ### The topic `factory`: the factory manual
 
-`manual(topic: "factory")` answers the coding agent with this text. The project agent gets the same text and, after it, the project's own settings: its gates in order, the notes on its tools and its autonomy states.
+`manual(topic: "factory")` answers the coding agent with this text. The sections "Card flow" and "Plans" are new. The project agent gets the same sections and, after them, the project's own settings: its gates in order, the notes on its tools and its autonomy states.
 
 ````
 Signals and humans file cards; a card runs agent sessions in a sandbox; its pull request passes the gates (checks, policy, review, audit, approval), merges and deploys.
+
+Card flow:
+issue, alert, roadmap item or a human's request
+        |  intake: it becomes a card
+        v
+waiting-deps --> queued --> running --> in-review --> merged --> done
+                              |  ^          |
+                              v  |          v
+                 a wait: waiting-human, waiting-agent,
+                         waiting-image, waiting-poster
+
+waiting-deps: only a card that depends on other cards starts here.
+running: an agent session works in a sandbox and pushes a pull request.
+in-review: the gates run in order. A gate's finding starts another session.
+a wait: the card goes on when the answer, the judgment or the image is there.
+failed, closed: the card ends without a merge.
 
 Card states:
   queued: waits for a free work slot, in filing order
@@ -392,6 +411,19 @@ Gates:
   approval: a human approves the merge
   merge: factory-merge merges
   human: a human decides
+
+Plans:
+A feature is built from a plan card. A roadmap item makes one, and so does an issue with the label plan.
+
+plan card --> spec and criteria --> confirmation --> cards --> integration card --> plan closed
+
+1. The planner reads the repository and writes the spec: the outcome, a glossary and the criteria. A criterion is one promise with an id. A test, a test suite, a model or a human settles it.
+2. A human confirms the spec and its criteria. Then they are fixed. A card that finds one wrong raises a question and rewrites nothing. A project on full auto confirms without a human.
+3. The planner files the cards in dependency order: foundation cards first, the integration card last. Every other card cites the criteria it works for. A large plan files one round of cards at a time.
+4. The prover writes one test for each criterion. No card's sandbox holds these tests.
+5. Each card runs as every card does. A merged card is evidence for its criteria, not the verdict.
+6. On the integration card every test runs on the assembled feature. A green test meets its criterion. Any other test goes to the builder with its code and its output, and the builder fixes the work or the test.
+7. The plan closes when every criterion is met or waived.
 
 Sandbox images:
 A sandbox image is the sandbox base with the tools a project's cards need. A project declares at most 4 in factory/images.yaml, and the factory builds, signs and pins each one. A card names one in image, or runs the default: the project's image default where it is pinned, else the factory image. A code session asks for a missing tool with request_tool, the project agent with request_image. Either files a tool card that adds the tool to an image; a second ask for that image joins the open tool card while no session has started it. A tool card's pull request merges by the project's merge rule and autonomy, as any card's does. A card in waiting-image waits, at no cost, until the factory pins its image, after its tool card merges where it asked for a tool. Then it restarts on the image; if no image comes, its next session is told why. After 24 hours of waiting it asks a human.
