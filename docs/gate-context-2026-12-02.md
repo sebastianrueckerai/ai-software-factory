@@ -46,7 +46,7 @@ analyze_image:
 Image in the issue or your work? Vision model describes it - say what to look for.
 
 delegate:
-Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands.
+Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges.
 
 deployment_health:
 Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events.
@@ -55,19 +55,19 @@ digest:
 File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context.
 
 escalate:
-Decision, access or information only a human can give? Ask here with 2 to 5 choices. Session ends, card resumes with the answer.
+Decision, access or information only a human can give? Ask here with 2 to 5 choices. Your session ends, the card goes on with the answer.
 
 manual:
 Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job.
 
 request_cut:
-You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest.
+You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner makes cards for the rest.
 
 request_info:
 Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need.
 
 request_tool:
-Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts.
+Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again.
 
 web_scrape:
 A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown.
@@ -427,80 +427,51 @@ After three fixes that leave the command failing, stop. Fixes that each show a n
 - The relevant facts must jump out at a glance. When they do not, write prose instead.
 ````
 
-## Words the coding agent cannot know, and the proposed fix
+## The start of the coding agent's prompt
 
-Nothing in this section is built. The two prompt texts are pinned files.
+Built on the branch `gate`, not merged. These two texts stand before everything else. They define the words that the tool descriptions use: card, brief, planner, session, sandbox, gates.
 
-**What the agent has before its first tool call:** the factory text (55 words, the same in 16 steps), the job text of the coding card, the tool descriptions, and the first message. The first message holds the repository, the sandbox's programs and the hosts it reaches, the issue's link and "The task is the card's brief between the lines ...", then the brief.
-
-**The words, checked against that:**
-
-| Word | Used in | Known from the context? |
-|---|---|---|
-| card, this card | job text, first message, `delegate`, `escalate`, `request_cut`, `request_tool` | No. Nothing says what a card is. |
-| brief | job text, first message | Half. The first message points at it, and nothing says what it is. |
-| session | `escalate` ("Session ends") | No. |
-| planner | `request_cut` | No. |
-| "Cheaper card" | `delegate` | No. It means a card that a cheaper model builds. |
-| "lands" | `delegate` | No. It means "merges". |
-| image | `request_tool` ("image gains it") | No. It means the sandbox's image. `analyze_image` uses "image" for a picture. |
-| "an ask tool" | job text | No. No tool has this name. |
-| skills | job text, `manual` | No. |
-| gates | job text | Yes, the factory text explains them. |
-| issue, issue's author | `request_info`, `analyze_image` | Yes, the first message names both. |
-| module proxy | `web_search` | Yes, the first message names it. |
-| acceptance item | job text | Yes, the brief holds the acceptance list. |
-| pull request, sandbox, pod, deployment | several | Yes, common words or explained. |
-
-**Fix 1: the factory text, 55 words to 79.** Three sentences define card, brief, planner and session. One old sentence leaves, because the new ones say it.
+**The factory, the same text in 16 steps, 89 words (was 55):**
 
 ```
-Old: You are one step of an autonomous software factory. It builds and improves software
-     from specs, issues and alerts. Agents write the changes in sandboxes. Code runs the
-     gates that check each change before it merges. A human decides only what no code can.
-     Each step has one job and sees only what it needs.
-
-New: You are one step of an autonomous software factory. It builds and improves software
-     from specs, issues and alerts. One piece of work is a card: an issue with a brief that
-     says what to build and how to check it. A planner cuts large work into cards. An agent
-     builds one card in a session, in a sandbox. Code runs the gates that check each change
-     before it merges. A human decides only what no code can. Each step has one job and
-     sees only what it needs.
+You are one step of an autonomous software factory. It builds and improves software
+from specs, issues and alerts. One piece of work is a card: an issue with a brief that
+says what to build and how to check it. A planner cuts large work into cards. An agent
+builds one card in a session, in a sandbox. Code runs the gates that check each change
+before it merges. A human decides only what no code can. Each step has one job and
+sees only what it needs.
 ```
 
-**Fix 2: the job text, two sentences.**
+**The job of a coding card's session:**
 
 ```
-Old: Nobody answers a question in a message: to ask, call an ask tool.
-New: Nobody answers a question in a message: ask through a tool.
-
-Old: The manual tool lists skills. Read one when its line fits your case.
-New: The manual tool lists topics. Read one when its line fits your case.
+Your job is to build the card in your first message: change the repository's code and
+tests until the card's brief holds, and change nothing beyond it. When you end, the
+factory pushes your work and opens the pull request, and the gates judge it. Write one
+test per acceptance item, with its inputs and numbers, and no test that only explores
+the code. Before you end, run the check tool. Your last message must be: what you
+changed, and whether to merge and why. Nobody answers a question in a message: ask
+through a tool.
 ```
 
-The second sentence is in a session without the gate only.
+The first two sentences were: "Build this card's brief, and only that. When you end, the factory pushes and opens the pull request, and the gates judge what it pushed." The last was: "to ask, call an ask tool."
 
-**Fix 3: four tool descriptions, same length.**
-
-| Tool | Old | New |
-|---|---|---|
-| `delegate` | Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands. | Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges. |
-| `escalate` | ... Session ends, card resumes with the answer. | ... Your session ends, the card goes on with the answer. |
-| `request_cut` | ... Your work is pushed, the planner plans the rest. | ... Your work is pushed, the planner makes cards for the rest. |
-| `request_tool` | Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts. | Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again. |
-
-**Fix 4: `manual`.** "Learn about your tools, your skills and the factory you work in." becomes "Learn about your job and the factory you work in." The agent has no use for the word "skills".
+A session without the gate also has: "The manual tool lists skills. Read one when its line fits your case."
 
 ## Descriptions changed on 2026-12-02
 
-Four descriptions were unclear and are changed. All others are as they were.
+Eight descriptions were unclear or used a word the agent cannot know. All others are as they were.
 
 | Tool | Old | New |
 |---|---|---|
-| `request_cut` (coding) | Card bigger than one card should be? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest. | You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest. |
+| `request_cut` (coding) | Card bigger than one card should be? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest. | You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner makes cards for the rest. |
+| `delegate` (coding) | Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands. | Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges. |
+| `escalate` (coding) | ... Session ends, card resumes with the answer. | ... Your session ends, the card goes on with the answer. |
+| `request_tool` (coding) | Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts. | Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again. |
 | `ask` (project) | Ask the thread's human a question their press answers, one choice bound to a tool call. | Ask the thread's human a question with choices to press, where one choice may run a tool call. |
 | `answer` (project) | Answer a card's case or a plan's open questions, the plan's confirmation by your own decision. | Answer a card's case or a plan's open questions, or confirm a plan by your own decision. |
 | `web_scrape` (project) | One web page, digested to the ask, never raw. | One web page, reduced to what answers your ask, never the raw page. |
+| `manual` (both) | two tools, `guide` and `manual` or `system` | Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job. |
 
 ## Waits for your OK
 
