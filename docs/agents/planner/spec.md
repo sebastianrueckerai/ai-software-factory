@@ -5,7 +5,7 @@
 - agent: planner
 - moment: spec
 - card: `sf/ai-software-factory-code#2192`
-- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
+- pins: code `0f809b7140e2e06783ed521d125ed549499bde22`, policy `6d8b8ee49012`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -200,6 +200,8 @@ Factory tools: the MCP server factory-tools, each as factory-tools_<tool>.
 - `factory-tools_web_search`
 - `glob`
 - `grep`
+- `outline`
 - `read`
+- `uses`
 
 The literal wire body sits in [`../raw/planner/spec.json`](../raw/planner/spec.json), byte for byte.

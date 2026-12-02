@@ -5,7 +5,7 @@
 - agent: coding
 - moment: after-checkin
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
+- pins: code `0f809b7140e2e06783ed521d125ed549499bde22`, policy `6d8b8ee49012`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -95,8 +95,10 @@ Do not re-run the full `make test`; it needs more than the 10-minute shell cap a
 - `factory-tools_web_search`
 - `glob`
 - `grep`
+- `outline`
 - `read`
 - `todowrite`
+- `uses`
 - `write`
 
 The literal wire body sits in [`../raw/coding/after-checkin.json`](../raw/coding/after-checkin.json), byte for byte.

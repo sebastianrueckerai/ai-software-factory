@@ -5,7 +5,7 @@
 - agent: message-responder
 - moment: turn
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `6466d490111456749133f062b637aa485e9d0d9c`, policy `7f438fa2bfbc`, harness `opencode 1.19.6`
+- pins: code `0f809b7140e2e06783ed521d125ed549499bde22`, policy `6d8b8ee49012`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -180,8 +180,10 @@ A message from fixture-writer, a writer of this project: The counter fix reads w
 - `factory-tools_web_search`
 - `glob`
 - `grep`
+- `outline`
 - `read`
 - `todowrite`
+- `uses`
 - `write`
 
 The literal wire body sits in [`../raw/message-responder/turn.json`](../raw/message-responder/turn.json), byte for byte.
