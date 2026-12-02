@@ -93,19 +93,20 @@ A step with no how-to text, such as the planner or the screening, has the one to
 
 Facts about the project itself are not behind a tool. The repository's `AGENTS.md` is in the coding agent's prompt from the start.
 
-## Proposed: a line per topic that says what the text holds
+## Proposed: a line per topic that says what the text holds and when to read it
 
-Each topic's line is the first line of its skill file, written for the old menu ("before delegate"). In a list of topics it must say what the text holds. These files are pinned, so the lines below are not built.
+Each topic's line is the first line of its skill file, written for the old menu ("before delegate"). In the list of topics it must say what the text holds and when to read it. These files are pinned, so the lines below are not built.
 
 | Topic | Line today | Proposed line |
 |---|---|---|
-| `debugging` | when an error does not show its cause, or a reported fault does not happen | how to find the cause of an error that does not show it, or of a reported fault that does not happen |
-| `delegate-card` | before delegate | how to write the card that `delegate` files |
-| `ask-human` | before escalate or request_info | how to ask a human with `escalate` or `request_info` |
-| `request-tool` | when a command needs a program the sandbox lacks | how to request a program the sandbox lacks |
-| `card-text` | before new_card or edit | how to write a card's text for `new_card` or `edit` |
-| `ask` | before escalate or ask | how to ask a human with `escalate` or `ask` |
-| `tables` | before a reply with a table | how to build a table in a reply |
+| `factory` | how the factory works: the card states, the gates, the process | The card flow, the gates and how a plan becomes a feature. Read it when a state, a gate or a refusal is unclear. |
+| `debugging` | when an error does not show its cause, or a reported fault does not happen | The order of steps that finds the cause of a fault. Read it when an error does not show its cause, or a reported fault does not happen. |
+| `delegate-card` | before delegate | Which work may go to a follow-up card, and what the card's text must hold. Read it before you call delegate. |
+| `ask-human` | before escalate or request_info | When a question to a human is justified, and how to word it and its choices. Read it before you call escalate or request_info. |
+| `request-tool` | when a command needs a program the sandbox lacks | What to try when a command needs a program the sandbox lacks, and how to request the program. Read it before you call request_tool. |
+| `card-text` | before new_card or edit | What a card's title and body must hold, so that someone outside this thread can build from it. Read it before you call new_card or edit. |
+| `ask` | before escalate or ask | When a question to a human is justified, and how to word it and its choices. Read it before you call escalate or ask. |
+| `tables` | before a reply with a table | The rules for a table in a reply. Read it when your reply compares several things by the same facts. |
 
 ## Coding agent: the tools
 
