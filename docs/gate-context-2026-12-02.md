@@ -42,7 +42,7 @@ Two faults:
 ```
 name:        manual
 field:       topic, optional
-description: How the factory works, and how to do parts of your job. Call with no topic for the list of topics.
+description: The factory and how to do parts of your job: call with no topic to list the topics.
 ```
 
 The context holds this one line. The list of topics enters the context only when the model asks for it.
@@ -75,6 +75,14 @@ tables: before a reply with a table
 ```
 
 Without the gate the list also holds `card-text: before new_card or edit` and `ask: before escalate or ask`.
+
+**The list is built for each session.** A topic is in the list only if the session has it:
+
+- A text that a project removed from the step is not listed.
+- A text about tools is listed only while the session has one of these tools. A session whose class lacks `delegate` gets no `delegate-card`. `ask-human` stays while the session has `escalate` or `request_info`.
+- A text that the gate hands out is not listed in a session with the gate.
+- A call with a topic outside the list is refused, and the refusal names the session's topics.
+- `factory` is always listed. Every session may read the whole factory manual.
 
 **`manual(topic: "debugging")`** answers with the text of `debugging`. The appendix holds every topic's text. `manual(topic: "factory")` answers with the factory's manual, which was the whole answer of the old `manual` and `system`.
 
