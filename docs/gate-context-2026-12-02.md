@@ -189,6 +189,216 @@ Three prompt files change one word, `guide` to `manual`, in the sentences quoted
 - The proposed topic lines are the first lines of pinned files. They are not built.
 - A session without the gate no longer has the menu in its context. It must call `manual()` to see that `ask-human` exists. This makes the variant without the gate weaker than it was with `guide`, so the measure compares the gate against this new baseline, not against the old `guide`.
 
+## Appendix: every tool's description
+
+These are the texts as the model sees them in its tool list, read from the code of the branch `gate`. "First call" marks a complex tool: its first call answers with the named how-to text.
+
+### Coding agent: the harness's tools
+
+The coding card's session has these nine. Each text below is the whole description.
+
+**`bash`**
+
+````
+Run one shell command in a persistent shell, in the working directory. Set `workdir` to run elsewhere, never `cd`. `timeout` defaults to 120000 ms. Output past 2000 lines or 51200 bytes is cut and saved whole to a file: read it with `read` or `grep`. Scratch files go in `/tmp/opencode`. Use `read`, `grep` and `glob` for files, the shell for commands such as the project's checks.
+````
+
+**`check`**
+
+````
+Change done? Run the repository's checks here, as the pull request's CI runs them. A failure caught here costs one fix, not a new round.
+````
+
+**`edit`**
+
+````
+Replace text in a file. Read the file first. `oldString` must match the file's text exactly, indentation included: copy it from after the `N: ` line prefix of `read`'s output, without the prefix. The edit fails if `oldString` is absent or found more than once: add surrounding lines to make it unique, or set `replaceAll` to change every match.
+````
+
+**`glob`**
+
+````
+Find files by name with a glob pattern such as `**/*.go` or `src/**/*.ts`. Returns the matching paths.
+````
+
+**`grep`**
+
+````
+Search file contents with a regular expression such as `log.*Error` or `func\s+\w+`. `include` keeps the files matching a pattern such as `*.go`. Returns each matching file with its matching lines and their numbers.
+````
+
+**`outline`**
+
+````
+Use to see what a code file or directory holds without reading it. path is a file, a directory or path:line. Returns each declaration with its line range and use count, most used first for a directory. detail: names, signatures (default), docs, or code for bodies without comments. from continues a cut result.
+````
+
+**`read`**
+
+````
+Read a file or directory: up to 2000 lines, from line `offset` when set; `limit` sets how many. Each line comes as `N: text`; a line over 2000 characters is cut. A directory lists one entry per line, a subdirectory with a trailing `/`. Images and PDFs return as attachments.
+````
+
+**`todowrite`**
+
+````
+Keep the session's todo list: each call sends the whole list. Keep exactly one item `in_progress` while work remains, and mark an item `completed` only once its work and its check are done. The next session reads the last list.
+````
+
+**`uses`**
+
+````
+Use to find who calls a function, method or type, and what it calls. symbol is a path:line from an outline, or a name. depth 2 or 3 gives a tree. from continues a cut result.
+````
+
+### Coding agent: the factory's tools
+
+The coding card's session has these eleven.
+
+| Tool | Description | First call |
+|---|---|---|
+| `analyze_image` | Image in the issue or your work? Vision model describes it - say what to look for. |  |
+| `delegate` | Found work this card does not need, but someone should? File here, move on. Cheaper card does it after this one lands. | `delegate-card` |
+| `deployment_health` | Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events. |  |
+| `digest` | File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context. |  |
+| `escalate` | Decision, access or information only a human can give? Ask here with 2 to 5 choices. Session ends, card resumes with the answer. | `ask-human` |
+| `manual` | The factory and how to do parts of your job: call with no topic to list the topics. |  |
+| `request_cut` | Card bigger than one card should be? Say why, name 2 to 5 parts. Your work is pushed, the planner plans the rest. |  |
+| `request_info` | Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need. | `ask-human` |
+| `request_tool` | Check needs a binary the sandbox lacks? Name its Debian package and why. Work pushed, image gains it, card restarts. | `request-tool` |
+| `web_scrape` | A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown. |  |
+| `web_search` | Repository and module proxy do not settle a library's current behaviour? Search the web here. |  |
+
+The other sessions (planner, screening, review) have their own filing tool and a `manual` with no field: "The factory, card states, the gates your pull request passes - read here."
+
+### Project agent: the chat's tools
+
+All 82 tools of the chat, in the order of the code. A human's role and the project decide which of them a thread has.
+
+| Tool | Description | First call |
+|---|---|---|
+| `manual` | The factory and how to do parts of your job: call with no topic to list the topics. |  |
+| `board` | The project's board: each column's cards and approval requests in Needs you. |  |
+| `find_cards` | The project's cards of any age matching a find, as on the board. |  |
+| `card` | One card in full: steps and flags, the card continuing it, what it names, its model calls. |  |
+| `history` | The project's events, or one card's with task_id: what was done to which card, by whom, how. |  |
+| `card_step` | One step of a card in full. |  |
+| `board_digest` | The project's board in a few lines: live cards with flags, the queue, slots, plans and caps. |  |
+| `costs` | The project's spend this month against its cap, or the ledger by day, card or tier with cap resets. |  |
+| `diff` | A card's pull request diff, lines from and to, else its first 20 KB. |  |
+| `plan` | A card's plan, newest revision: its sha256, questions and cards. |  |
+| `pr` | A card's pull request: checks, reviews, audit and changed files. |  |
+| `file` | A file at a ref, lines from and to, else its first 64 KiB, near files if none. |  |
+| `tree` | Every repository file at a ref, cut at 500 lines. |  |
+| `grep` | Files at a ref whose lines match a pattern, at most 50, each as the path file opens. |  |
+| `outline` | Declarations of a file or directory at a ref, with line ranges and use counts. |  |
+| `uses` | Callers and callees of a declaration at a ref, by path:line or name, up to depth 3. |  |
+| `web_search` | The pages a web search finds for a query, each a title, url and snippet. |  |
+| `web_scrape` | One web page, digested to the ask, never raw. |  |
+| `research` | A researcher reads the repository, documents and web, and answers with a sourced report. |  |
+| `session` | One session of a card: outcome, summary, supervisor trips, model calls and changed files. |  |
+| `session_steps` | A session's steps, one line each. |  |
+| `session_step` | A session's steps in full. |  |
+| `session_search` | Search a card's sessions for text, at most 20 hits. |  |
+| `ci` | The CI result of main, a branch or a commit. |  |
+| `alerts` | The factory's alerts, newest first. |  |
+| `deployment_health` | A Deployment in the project's namespaces only: pods, restarts, terminations and events, no logs. |  |
+| `cluster_facts` | What the cluster did to a card's session (task_id, n), or the platform's incidents of a window. |  |
+| `resources` | The commissioned cloud resources by project. |  |
+| `settings` | Every project's settings. |  |
+| `policy` | The policy in force: limits, budgets, risk classes and approvers. |  |
+| `project_images` | The project's sandbox images in force, its open tool cards and cards waiting for an image. |  |
+| `promote_resource` | Make a leased resource standing, owned by its project. |  |
+| `release_resource` | End a resource's lease now, so the collector deletes it. |  |
+| `new_card` | File a card on the project. A card nobody asked for needs a roadmap line that grants it. | `card-text` |
+| `request_image` | Ask for a tool card that adds a tool to one of the project's sandbox images. |  |
+| `answer` | Answer a card's case or a plan's open questions, the plan's confirmation by your own decision. |  |
+| `comment` | Comment on a card's issue. |  |
+| `tell_card` | Tell a card one text, routed by its state to its session, merge request or question. |  |
+| `retry` | File a failed work card again as its replacement, once, starting when a work slot is free. |  |
+| `request_changes` | Ask the planner for changes to a plan. |  |
+| `approve_merge` | Approve a card's pending merge request: factoryd merges it. |  |
+| `deny_merge` | Deny a card's merge request with a reason, or close a pull request factoryd opened with it. |  |
+| `rerun_checks` | Re-run the red checks of a pull request factoryd opened, from its pending merge request. |  |
+| `answer_criteria` | Decide a plan's criteria on the human's word: the plan's ask, or its integration card's merge. |  |
+| `set_accent` | Set a card's colour label. |  |
+| `invite` | Make a Forgejo account a writer of the project's repository. |  |
+| `github_export` | Export the project's repository to GitHub, in place of its last export. |  |
+| `github_sync` | Bring the GitHub export's moved default branch back as a pull request to main. |  |
+| `close` | Close a card's issue, which ends the card. |  |
+| `edit` | Edit a card's brief: a field left out keeps its value. | `card-text` |
+| `give_room` | Give a card more sessions' worth of time and money, at its stop or ahead of time. |  |
+| `set_dependency` | Make an unstarted card wait until another is done. |  |
+| `hold_card` | Hold a queued or running card on the human's word: a running one stops and keeps its work. |  |
+| `release_hold` | End a card's hold on the human's word: it queues for a work slot again. |  |
+| `replan` | Send a card or its plan back to the planner, which plans on top of what was built. |  |
+| `set_pool` | Set or top up the project's escalation pool by pull request on its file. |  |
+| `read_doc` | Any file of the project's document repository with its base_sha256 and line count. |  |
+| `write_doc` | Commit an edit of one passage, or a new file, to the project's document repository. |  |
+| `show_doc` | Open a document of the project's document repository in the human's document view. |  |
+| `set_autonomy` | Set the project's autonomy state and queue cap by pull request on its project file. |  |
+| `routines` | The project's routines: each one's schedule, next run, last run and open card. |  |
+| `routine_write` | Create or change a project routine by pull request on its project file. |  |
+| `routine_delete` | Delete a project routine by pull request on its project file. |  |
+| `routine_run` | Run a project routine now, as the board's Run now does. |  |
+| `routine_skip` | Skip a project routine's next run, or undo a pending skip. |  |
+| `notes_read` | The project's scratchpad, shared by every chat thread. |  |
+| `notes_write` | Append a note to the scratchpad, or replace one passage of it. |  |
+| `escalate` | Ask the humans for a decision, with its why and info. | `ask` |
+| `attach_analysis` | Record what you found on a card's ask, or hand your case up to the human. |  |
+| `active_threads` | The project's active threads, every human's with its owner named, then the scratchpad's tail. |  |
+| `chat_search` | Search every thread of the project, every human's, for text, at most 20 hits. |  |
+| `inbox` | The factory's thread: open asks first, then the newest rows, filtered by query, paged by before. |  |
+| `board_view` | Works the board's view controls as a click does: menus, find, routines, card, theme. |  |
+| `board_view_reset` | Resets the board's view controls and closes the drawer. |  |
+| `watch_card` | Watch a card: its moves wake this thread. |  |
+| `unwatch_card` | End this thread's watch on a card. |  |
+| `set_timer` | Set a one-shot timer that wakes this thread with its note. |  |
+| `delete_comment` |  |  |
+| `analyze_image` | One look at an image a human sent: the vision model's answer to a question about it. |  |
+| `read_attachment` | A document a human sent, with its base_sha256 and line count. |  |
+| `summarize_attachment` | One model call over a document a human sent: its answer to a question about it. |  |
+| `ask` | Ask the thread's human a question their press answers, one choice bound to a tool call. | `ask` |
+
+### The topic `factory`: the factory manual
+
+`manual(topic: "factory")` answers the coding agent with this text. The project agent gets the same text and, after it, the project's own settings: its gates in order, the notes on its tools and its autonomy states.
+
+````
+Signals and humans file cards; a card runs agent sessions in a sandbox; its pull request passes the gates (checks, policy, review, audit, approval), merges and deploys.
+
+Card states:
+  queued: waits for a free work slot, in filing order
+  waiting-deps: waits for the cards it depends on
+  running: runs an agent session
+  closing: is being closed
+  in-review: passes the gates after its session
+  merged: is merged; done when the chain runs its change live
+  waiting-agent: waits for the factory agent's judgment before a human is asked
+  waiting-human: waits on a human: an answer, an approval or a decision
+  waiting-image: waits for its sandbox image to be built and pinned
+  waiting-poster: waits on its poster's information
+  done: is done
+  failed: has failed
+  closed: was closed
+
+Gates:
+  intake: the issue becomes a card
+  session: an agent works in a sandbox
+  checks: the pull request's CI
+  policy: risk class from the changed paths and lines
+  review: a model reviews the diff
+  audit: a model audits the diff for security
+  approval: a human approves the merge
+  merge: factory-merge merges
+  human: a human decides
+
+Sandbox images:
+A sandbox image is the sandbox base with the tools a project's cards need. A project declares at most 4 in factory/images.yaml, and the factory builds, signs and pins each one. A card names one in image, or runs the default: the project's image default where it is pinned, else the factory image. A code session asks for a missing tool with request_tool, the project agent with request_image. Either files a tool card that adds the tool to an image; a second ask for that image joins the open tool card while no session has started it. A tool card's pull request merges by the project's merge rule and autonomy, as any card's does. A card in waiting-image waits, at no cost, until the factory pins its image, after its tool card merges where it asked for a tool. Then it restarts on the image; if no image comes, its next session is told why. After 24 hours of waiting it asks a human.
+
+A writer of your project can message you through the card's chat. Ask for a decision with escalate; ask the issue's author with request_info. A code session asks to cut a card that is too big with request_cut. The project agent's ask tool questions the thread's human in place: a press answers it, in a thread of their own so does their next message, and a bound choice's press runs the tool call the ask carries.
+````
+
 ## Appendix: every topic of `manual` and the text it returns
 
 The text below each topic is the whole answer of `manual(topic: "<topic>")`. With the gate, a complex tool's first call returns the same text, plus the closing line. The topic `factory` is not shown: it is the factory's manual, built from the code.
