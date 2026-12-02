@@ -155,7 +155,7 @@ The harness's own tools `bash`, `check`, `edit`, `glob`, `grep`, `outline`, `rea
 | `escalate` | Ask the humans for a decision, with its why and info. | `ask`, 425 words |
 | `ask` | Ask the thread's human a question their press answers, one choice bound to a tool call. | `ask` |
 
-**Simple tools:** the other 76 tools of the chat. One line each, every call runs.
+**Simple tools:** the other 77 tools of the chat. One line each, every call runs.
 
 **The read tool:** `manual`, as above. Its topic `factory` answers with what `system` answered: the states, the gates, how the tools work, autonomy, the process and its limits, with the project's own settings.
 
