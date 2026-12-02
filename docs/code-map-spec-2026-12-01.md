@@ -1,6 +1,6 @@
 # Code map: two read tools that show code in any language without its bodies
 
-**Status:** design, not built. Plan: [plans/2026-12-01-code-map.md](plans/2026-12-01-code-map.md).
+**Status:** built on 2026-12-02 in the code repository, without the measure of section 8. Section 11 holds what the build changed, and it wins where an earlier section differs. Plan: [plans/2026-12-01-code-map.md](plans/2026-12-01-code-map.md).
 
 **Date:** 2026-12-01. Measured against the code repository at `5ec11a11b`.
 
@@ -355,13 +355,40 @@ The same table decides three smaller questions: whether `code` is called and fol
 
 ## 10. Not verified
 
-- The static build of the five grammars on Alpine with musl. The build ran static on a glibc host.
-- How the pinned opencode declares arguments for a plugin tool. `check` takes none.
-- Whether `tool.execute.after` can add a line to a `read` result. If it cannot, section 5.9 item 1 is dropped and items 2 and 3 stay.
-- The C parser reports syntax errors in 4 of the 1,033 valid Go files. Which declarations those files lose is not measured.
-- In TypeScript the `export` word sits outside the declaration node, and in Python the decorators do. The query files must take them into the declaration's range.
-- The grammars' `tags.scm` files capture definitions and calls. The extra captures (`@body`, `@qualifier`, `@import`, `@guard`) are not written yet.
-- The time of a tree parse for TypeScript and Python at repository size. The binding parsed Python at 9.2 MB per second and JavaScript at 7.4.
-- The share of `~` lines on the code repository.
-- The guard fold's saving in bytes.
-- Where a finished session's step is stored for the measure.
+- The measure of section 8. No session of a planner step exists in production yet, and no column stores a session's step.
+- The image builds against the store, and the chat's child process inside factoryd's pod under its 500m CPU limit.
+- The read hint inside `opencode serve` with the factory's whole configuration. It ran with `opencode run` on the pinned binary.
+- The plugin's arguments are a plain schema object, which the pinned opencode takes through a branch its documentation does not name. Check it at every opencode version change.
+- The agent map does not list `outline` and `uses` until it is generated again from the merged commit.
+
+## 11. What the build changed
+
+**Use counts.** A count shows exact and by-name uses apart: `used 3 ~132` means 3 declarations refer to it by rules 1 to 3 and 132 more by name only. The ranked list orders by the exact count, then the by-name count. By-name matches alone had put `Draw.IsZero` at 132 uses, all from calls on `time.Time`.
+
+**Rule 4.** It matches methods only, and code outside tests never resolves to a declaration in a test file. A call through a value could otherwise reach a top-level function of the same name.
+
+**Declaration texts.** A const or var with no body shows whole and is cut at 80 bytes. A function, method or type is cut at 200 bytes. In JavaScript and TypeScript each declarator is its own declaration.
+
+**Input.** Both tools take `path:first-last`, the form their own lines print. An echoed path or symbol is quoted and cut at 200 bytes.
+
+**Pagination.** A `Next:` line carries the detail when it is not `signatures`: `Next: outline path "big.go", detail "code", from 183.` The chat's footers end with `Send the same ref.`
+
+**Budget.** The index reads up to 32 MiB of code and 20,000 code files and refuses above that. A 3 MB tarball of 3,000 files of 1 MiB each had taken 3.9 GB before the budget. It is now refused in 0.53 s at 53 MB. An index of a subtree for larger trees is left out until a project passes the limit.
+
+**`code`.** It keeps comment lines that carry behaviour, such as `//go:embed`. It keeps blank lines inside string literals. On `plan.go` it prints 78.6% of the file's bytes with 203 folded guards. The code repository holds 9,443 guards, all in Go.
+
+**Build.** `codemap` is built in a stage on the pinned Debian Go image, which holds gcc, with `-tags osusergo` and static linking. No Alpine package is fetched. The build runs at most 8 parsers. A whole-tree call on the code repository (1,477 files, 24.7 MB of code) takes 3 to 4 s and 158 to 173 MB at one core. The chat runs one child at a time with one core, a 30 s limit and the tarball fetched after it holds its turn.
+
+**Measured on the code repository.** The index builds in 0.74 s on 32 cores. 10.7% of 115,398 references are by name. 4 files show syntax errors, because the Go grammar does not know the Go 1.26 form `new(expr)`. Their other declarations are listed.
+
+**Profiles.** Seven profiles changed. `delta-planner` has no built-in tools and got none.
+
+**The skill.** The code repository already delivers skills through the gateway tool `guide`, from `internal/prompts/skills/<agent>/<name>.md`. The skill is built there as `coding/code-reading.md` and `planner/code-reading.md`, 118 words, and no profile lists it. To switch it on for the coder, the `guide` text must stay within its 45 words. For the planner steps, the policy's planner class needs `guide`, and a profile needs two skills or the one-skill rule changed.
+
+**The read hint.** It treats `offset` 0 or 1 with no `limit` as a whole read, and names the path from the session directory.
+
+**Limits found.**
+
+- Declarations are found at the top level and as members of top-level classes. A function inside a closure is not listed: `console.js` has 1,858 lines and 14 declarations.
+- A reference more than 256 levels deep in the syntax tree is not seen.
+- A local variable named like an import or a function still resolves by its name.
