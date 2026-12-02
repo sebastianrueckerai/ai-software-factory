@@ -1,6 +1,8 @@
 # The gate for tools with instructions, and the measure of the code map and the gate
 
-**Status:** not started (2026-12-02). A fresh session executes this plan from its first task.
+**Status:** Tasks 1 and 2 are built on the branch `gate` of the code repository, not merged (2026-12-02).
+
+**Decided on 2026-12-02:** the gate is not tested against a session without it. The first call of a complex tool hands out its instructions in every session, and the `gate` key and the session without the hand-out are deleted. The `guide` tool and the chat's `system` tool became the one tool `manual`, which lists the same instructions as topics. Tasks 5 and 6 are dropped, and Task 4 reads the gate's counts without variants, as monitoring. The run of cards measures the code map's arms only. [The coding agent's context](../context-coding-agent-2026-12-02.md) and [the project agent's context](../context-project-agent-2026-12-02.md) show the target.
 
 **Goal.** Three results from one run of cards:
 
