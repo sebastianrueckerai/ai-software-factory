@@ -373,7 +373,17 @@ The same table decides three smaller questions: whether `code` is called and fol
 
 **Pagination.** A `Next:` line carries the detail when it is not `signatures`: `Next: outline path "big.go", detail "code", from 183.` The chat's footers end with `Send the same ref.`
 
-**Budget.** The index reads up to 32 MiB of code and 20,000 code files and refuses above that. A 3 MB tarball of 3,000 files of 1 MiB each had taken 3.9 GB before the budget. It is now refused in 0.53 s at 53 MB. An index of a subtree for larger trees is left out until a project passes the limit.
+**Bounds.** For any input the binary ends within about 20 s and under 300 MB at one core, with a result or a refusal that names the limit and the action. It runs inside factoryd's memory limit for the chat, so no input may pass these limits:
+
+| Limit | Value | Past it |
+|---|---|---|
+| Code in the tree | 32 MiB and 20,000 files | Refusal |
+| Declarations and references | 250,000 and 1,000,000 | Refusal |
+| The whole run | 20 s | Refusal |
+| One code file | 512 KiB, and 2 s to parse and query | The file is left out, and its outline says why |
+| A path | 4,096 bytes, 100 elements, no control character | The file is skipped |
+
+The code repository holds 24,322 declarations and 115,829 references, and its largest code file has 355 KB. A 3 MB tarball of 3,000 files of 1 MiB each took 3.9 GB before the bounds, and takes 0.08 s and 15 MB with them. The slowest crafted input measured ends at 20.07 s and the largest at 295 MB. An index of a subtree for larger trees is left out until a project passes a limit.
 
 **`code`.** It keeps comment lines that carry behaviour, such as `//go:embed`. It keeps blank lines inside string literals. On `plan.go` it prints 78.6% of the file's bytes with 203 folded guards. The code repository holds 9,443 guards, all in Go.
 
