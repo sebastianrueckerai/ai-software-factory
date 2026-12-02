@@ -14,12 +14,53 @@ The word "skill" names the file that holds a first-call text or a how-to topic. 
 
 This block is every tool of a coding card's session with its whole description. The tools `delegate`, `escalate`, `request_info` and `request_tool` answer their first call with a first-call text. Every other tool runs at once.
 
+The order: `manual` first, then the factory's own tools with the complex ones in front, then the harness's file and shell tools.
+
 ````
-bash:
-Run one shell command in a persistent shell, in the working directory. Set `workdir` to run elsewhere, never `cd`. `timeout` defaults to 120000 ms. Output past 2000 lines or 51200 bytes is cut and saved whole to a file: read it with `read` or `grep`. Scratch files go in `/tmp/opencode`. Use `read`, `grep` and `glob` for files, the shell for commands such as the project's checks.
+manual:
+Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job.
+
+delegate:
+Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges.
+
+escalate:
+Decision, access or information only a human can give? Ask here with 2 to 5 choices. Your session ends, the card goes on with the answer.
+
+request_info:
+Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need.
+
+request_tool:
+Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again.
+
+request_cut:
+You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner makes cards for the rest.
+
+digest:
+File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context.
+
+analyze_image:
+Image in the issue or your work? Vision model describes it - say what to look for.
+
+deployment_health:
+Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events.
+
+web_search:
+Repository and module proxy do not settle a library's current behaviour? Search the web here.
+
+web_scrape:
+A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown.
 
 check:
 Change done? Run the repository's checks here, as the pull request's CI runs them. A failure caught here costs one fix, not a new round.
+
+outline:
+Use to see what a code file or directory holds without reading it. path is a file, a directory or path:line. Returns each declaration with its line range and use count, most used first for a directory. detail: names, signatures (default), docs, or code for bodies without comments. from continues a cut result.
+
+uses:
+Use to find who calls a function, method or type, and what it calls. symbol is a path:line from an outline, or a name. depth 2 or 3 gives a tree. from continues a cut result.
+
+bash:
+Run one shell command in a persistent shell, in the working directory. Set `workdir` to run elsewhere, never `cd`. `timeout` defaults to 120000 ms. Output past 2000 lines or 51200 bytes is cut and saved whole to a file: read it with `read` or `grep`. Scratch files go in `/tmp/opencode`. Use `read`, `grep` and `glob` for files, the shell for commands such as the project's checks.
 
 edit:
 Replace text in a file. Read the file first. `oldString` must match the file's text exactly, indentation included: copy it from after the `N: ` line prefix of `read`'s output, without the prefix. The edit fails if `oldString` is absent or found more than once: add surrounding lines to make it unique, or set `replaceAll` to change every match.
@@ -30,50 +71,11 @@ Find files by name with a glob pattern such as `**/*.go` or `src/**/*.ts`. Retur
 grep:
 Search file contents with a regular expression such as `log.*Error` or `func\s+\w+`. `include` keeps the files matching a pattern such as `*.go`. Returns each matching file with its matching lines and their numbers.
 
-outline:
-Use to see what a code file or directory holds without reading it. path is a file, a directory or path:line. Returns each declaration with its line range and use count, most used first for a directory. detail: names, signatures (default), docs, or code for bodies without comments. from continues a cut result.
-
 read:
 Read a file or directory: up to 2000 lines, from line `offset` when set; `limit` sets how many. Each line comes as `N: text`; a line over 2000 characters is cut. A directory lists one entry per line, a subdirectory with a trailing `/`. Images and PDFs return as attachments.
 
 todowrite:
 Keep the session's todo list: each call sends the whole list. Keep exactly one item `in_progress` while work remains, and mark an item `completed` only once its work and its check are done. The next session reads the last list.
-
-uses:
-Use to find who calls a function, method or type, and what it calls. symbol is a path:line from an outline, or a name. depth 2 or 3 gives a tree. from continues a cut result.
-
-analyze_image:
-Image in the issue or your work? Vision model describes it - say what to look for.
-
-delegate:
-Found work this card does not need, but someone should do? File it here as a new card, move on. A cheaper model builds it after your card merges.
-
-deployment_health:
-Pod of this project crashing or restarting? Read the deployment's state: pods, restarts, last terminations, the hour's events.
-
-digest:
-File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context.
-
-escalate:
-Decision, access or information only a human can give? Ask here with 2 to 5 choices. Your session ends, the card goes on with the answer.
-
-manual:
-Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "debugging", for that part of your job.
-
-request_cut:
-You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner makes cards for the rest.
-
-request_info:
-Issue lacks what you need to reproduce the fault? Ask its author here, do not guess. Say what you tried, what you need.
-
-request_tool:
-Check needs a program the sandbox lacks? Name its Debian package and why. Your work is pushed, the sandbox's image gets the program, the card starts again.
-
-web_scrape:
-A page holds the answer - changelog, docs, an error's explanation? Fetch it as markdown.
-
-web_search:
-Repository and module proxy do not settle a library's current behaviour? Search the web here.
 ````
 
 A call of `manual` with no topic answers:
@@ -90,6 +92,10 @@ This block is every tool of the chat with its description. A human's role and th
 
 ````
 manual: Learn about your tools, your skills and the factory you work in. Call with no topic for the list of topics, with topic "factory" for the process, or with another, such as "tables", for that part of your job.
+new_card: File a card on the project. A card nobody asked for needs a roadmap line that grants it.
+edit: Edit a card's brief: a field left out keeps its value.
+escalate: Ask the humans for a decision, with its why and info.
+ask: Ask the thread's human a question with choices to press, where one choice may run a tool call.
 board: The project's board: each column's cards and approval requests in Needs you.
 find_cards: The project's cards of any age matching a find, as on the board.
 card: One card in full: steps and flags, the card continuing it, what it names, its model calls.
@@ -122,7 +128,6 @@ policy: The policy in force: limits, budgets, risk classes and approvers.
 project_images: The project's sandbox images in force, its open tool cards and cards waiting for an image.
 promote_resource: Make a leased resource standing, owned by its project.
 release_resource: End a resource's lease now, so the collector deletes it.
-new_card: File a card on the project. A card nobody asked for needs a roadmap line that grants it.
 request_image: Ask for a tool card that adds a tool to one of the project's sandbox images.
 answer: Answer a card's case or a plan's open questions, or confirm a plan by your own decision.
 comment: Comment on a card's issue.
@@ -138,7 +143,6 @@ invite: Make a Forgejo account a writer of the project's repository.
 github_export: Export the project's repository to GitHub, in place of its last export.
 github_sync: Bring the GitHub export's moved default branch back as a pull request to main.
 close: Close a card's issue, which ends the card.
-edit: Edit a card's brief: a field left out keeps its value.
 give_room: Give a card more sessions' worth of time and money, at its stop or ahead of time.
 set_dependency: Make an unstarted card wait until another is done.
 hold_card: Hold a queued or running card on the human's word: a running one stops and keeps its work.
@@ -156,7 +160,6 @@ routine_run: Run a project routine now, as the board's Run now does.
 routine_skip: Skip a project routine's next run, or undo a pending skip.
 notes_read: The project's scratchpad, shared by every chat thread.
 notes_write: Append a note to the scratchpad, or replace one passage of it.
-escalate: Ask the humans for a decision, with its why and info.
 attach_analysis: Record what you found on a card's ask, or hand your case up to the human.
 active_threads: The project's active threads, every human's with its owner named, then the scratchpad's tail.
 chat_search: Search every thread of the project, every human's, for text, at most 20 hits.
@@ -170,7 +173,6 @@ delete_comment:
 analyze_image: One look at an image a human sent: the vision model's answer to a question about it.
 read_attachment: A document a human sent, with its base_sha256 and line count.
 summarize_attachment: One model call over a document a human sent: its answer to a question about it.
-ask: Ask the thread's human a question with choices to press, where one choice may run a tool call.
 ````
 
 A call of `manual` with no topic answers:
