@@ -128,7 +128,7 @@ The prompt's sentence "The guide tool lists skills. Read one when its line fits 
 | `escalate` | Ask the humans for a decision, with its why and info. | `ask`, 425 words |
 | `ask` | Ask the thread's human a question their press answers, one choice bound to a tool call. | `ask` |
 
-**Simple tools:** the other 75 tools of the chat. One line each, every call runs.
+**Simple tools:** the other 76 tools of the chat. One line each, every call runs.
 
 **Read tools:** `system` answers with the factory's manual. `guide` answers with one how-to text.
 
