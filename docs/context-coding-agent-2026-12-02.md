@@ -1,6 +1,6 @@
 # The coding agent's whole context
 
-**Status (2026-12-03):** what the code repository's main builds for a coding card, at `d59dc3cc`. The texts in sections 1, 3 and 5 are taken from main's code. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-03):** what the code repository's main builds for a coding card, at `50d8923e`. The texts in sections 1, 3 and 5 are taken from main's code. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, what the harness adds to it, the tool list, the first message. Everything after that enters only when the agent calls a tool.
 
@@ -69,6 +69,9 @@ Check needs a program the sandbox lacks? Name its Debian package and why. Your w
 
 request_cut:
 You see more work than one card should carry? Say why, name 2 to 5 parts. Your work is pushed, the planner makes cards for the rest.
+
+file_repro:
+Call it before you end when an alert filed this card, or when you fixed a fault no command shows. File `command`, the command that shows the fault, or `not_reproduced`, the fault in words. The gate reads this session's last filing. Your session goes on.
 
 digest:
 File too long to read whole? Ask one question about it here. Small model reads it - only the answer enters your context.
@@ -312,7 +315,7 @@ Work in this order. Do not change product code before step 5.
 6. Before you end, search for DEBUG-FIX and remove each hit.
 7. The fix holds when the command failed before it, passes after it, and `check` passes. Name the cause in your last message.
 
-If the fault does not reproduce, run the test alone, then with its whole package: a different result means another test leaves state behind. Run it 50 times, in Go with `-count=50 -race`: a rare failure means timing, so wait for the condition instead of a fixed sleep. Compare your versions, environment variables and data, empty or filled, with the report's. If it still passes, ask the issue's author with request_info. If you fix a fault you found only by reading, put the line "not_reproduced: <the fault you found and why the change fixes it>" in your last message.
+If the fault does not reproduce, run the test alone, then with its whole package: a different result means another test leaves state behind. Run it 50 times, in Go with `-count=50 -race`: a rare failure means timing, so wait for the condition instead of a fixed sleep. Compare your versions, environment variables and data, empty or filled, with the report's. If it still passes, ask the issue's author with request_info. If you fix a fault you found only by reading, call `file_repro` with `not_reproduced`: the fault and why your change fixes it.
 
 If a test you did not touch fails, run it without your change: `git stash -u`, run it, `git stash pop`. If it passes there, your change broke it: fix the code, not the test's expectation, unless your brief changes that behaviour. If it fails there too, the fault is older than your card. Name the test and its error in your last message, and escalate only when it keeps your check from passing.
 

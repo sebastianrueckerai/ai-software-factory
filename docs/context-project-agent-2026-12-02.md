@@ -2,7 +2,7 @@
 
 The project agent is the agent of the console's chat.
 
-**Status (2026-12-03):** what the code repository's main builds for the chat, at `d59dc3cc`. The texts in sections 1, 3 and 5 are taken from main's code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-03):** what the code repository's main builds for the chat, at `d59dc3cc`. The chat's tools changed on main since then (an open `ask` counts in "needs you"; the checks at the call): the tool list below is of `d59dc3cc`. The texts in sections 1, 3 and 5 are taken from main's code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, the facts of the thread, the tool list, the thread's messages. Everything after that enters only when the agent calls a tool.
 
