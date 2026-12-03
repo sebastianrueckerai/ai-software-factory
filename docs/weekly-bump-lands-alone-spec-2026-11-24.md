@@ -1,5 +1,7 @@
 # The weekly bump lands without a human
 
+**Changed on 2026-12-03:** the rule word `group <name>` replaced `with <name>` in the upstream lists, a group moves whole to the newest version that each of its lines has, and the lists pin no alpine image. The code repository's `docs/manual/operations.md` holds the rule.
+
 **Status:** built on 2026-11-24 and 2026-11-25. The code is on main at `4f4380891`, the infra changes at `9dc57ff`. Section 11 says what is live and what is not checked on the cluster yet. The sections 5.2, 5.3 and 6 say what was built where the build changed the first design.
 
 **Code:** `~/repos/ai-software-factory-code`. Paths below are relative to that repository.

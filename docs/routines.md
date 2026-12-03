@@ -37,7 +37,8 @@ routines:
     title: Weekly bump of the pinned outside inputs
     schedule:
       - cron: "0 6 * * 0"          # Sunday 06:00 in the factory's time zone
-    files: human                   # human, agent, pull-request or report
+    files: pull-request            # human, agent, pull-request or report
+    pass: bump                     # the program a pull-request routine runs
     brief: routines/weekly-bump.md
     while_open: hold               # hold, fold or file
     missed: file-once              # file-once or skip
@@ -60,9 +61,9 @@ The schedule is a list of triggers, any mix of three kinds:
 
 The kinds of work a routine files:
 
-- **human**: a card in Needs you, as the weekly bump is today. An agent's sandbox reaches no registry or release page, so a person bumps.
+- **human**: a card in Needs you, for work that a person does.
 - **agent**: a direct-track card that runs the routine's brief, such as the audit after twenty merges or a weekly dependency update. It queues under the WIP bound and the budget like any card, and the autonomy level decides who starts it.
-- **pull-request**: a pass that files a card only when something differs, as the template pass does. Most runs end as "no change".
+- **pull-request**: a pass that files a card only when something differs, as the template pass and the weekly bump do. Most runs end as "no change".
 - **report**: a poke or a document, no card. The weekly cost line, the drift view.
 
 `while_open` says what a run does while the last card is open: hold skips the run and says so, fold adds to the open card as a roll does and is a pull-request routine's choice only, file opens another. `missed` says what a run does when its time passed while the factory was down: file once when it is back, or skip. `tell` says whether a filing pokes the inbox, and a report that tells nobody is refused. A human card pokes in any case, since a card that needs a person is a poke class.
@@ -113,7 +114,7 @@ Which routines the factory would run, so the design shows real ones. Not a commi
 
 | Routine | Schedule | Kind | Project |
 |---|---|---|---|
-| Weekly bump of the pinned outside inputs | Mon 06:00 | human | code, infra |
+| Weekly bump of the pinned outside inputs | Sun 06:00 | pull-request | code |
 | Template pass | hourly and on a configuration version | pull-request | every project with a template |
 | Dependency update (go.mod, package.json patch and minor) | Thu 06:00 | agent | per project |
 | Audit: bug hunt and architecture review | every 20 merges | agent | per project |

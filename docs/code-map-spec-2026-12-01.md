@@ -1,5 +1,7 @@
 # Code map: two read tools that show code in any language without its bodies
 
+**Changed on 2026-12-03:** factoryd, the gateway and the worker build on the Debian `golang` image, and no build uses an alpine image.
+
 **Status:** built on 2026-12-02 in the code repository, without the measure of section 8. Section 11 holds what the build changed, and it wins where an earlier section differs. Plan: [plans/2026-12-01-code-map.md](plans/2026-12-01-code-map.md).
 
 **Date:** 2026-12-01. Measured against the code repository at `5ec11a11b`.
