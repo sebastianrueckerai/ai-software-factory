@@ -2,7 +2,7 @@
 
 The project agent is the agent of the console's chat.
 
-**Status (2026-12-03):** what the code repository's main builds for the chat, at `d59dc3cc`. The chat's tools changed on main since then (an open `ask` counts in "needs you"; the checks at the call): the tool list below is of `d59dc3cc`. The texts in sections 1, 3 and 5 are taken from main's code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-03):** what the code repository's main builds for the chat, at `50d8923e`. The texts in sections 1, 3 and 5 are taken from main's code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, the facts of the thread, the tool list, the thread's messages. Everything after that enters only when the agent calls a tool.
 
@@ -313,10 +313,10 @@ The closing line names the tool that was called. `manual` gives the text without
 
 ### `manual` with topic `factory`
 
-The text below, and after it the project's own settings: its gates in order, the notes on its tools and its autonomy states. That part is built per project.
+The call answers with the console's system text, which the console builds per project. Below is that text as the console builds it for its test project, 1478 words. The test project has no process, so its gates are intake, session and human, and its process settings are the empty policy's.
 
 ````
-Signals and humans file cards; a card runs agent sessions in a sandbox; its pull request passes the gates (checks, policy, review, audit, approval), merges and deploys.
+Signals and humans file cards; a card runs agent sessions in a sandbox; its pull request passes the gates (checks, policy, review, audit, approval), merges and deploys; a human steers through the chat, and every tool here is one of the console's actions.
 
 Card flow:
 issue, alert, roadmap item or a human's request
@@ -352,12 +352,6 @@ Card states:
 Gates:
   intake: the issue becomes a card
   session: an agent works in a sandbox
-  checks: the pull request's CI
-  policy: risk class from the changed paths and lines
-  review: a model reviews the diff
-  audit: a model audits the diff for security
-  approval: a human approves the merge
-  merge: factory-merge merges
   human: a human decides
 
 Plans:
@@ -376,7 +370,52 @@ plan card --> spec and criteria --> confirmation --> cards --> integration card 
 Sandbox images:
 A sandbox image is the sandbox base with the tools a project's cards need. A project declares at most 4 in factory/images.yaml, and the factory builds, signs and pins each one. A card names one in image, or runs the default: the project's image default where it is pinned, else the factory image. A code session asks for a missing tool with request_tool, the project agent with request_image. Either files a tool card that adds the tool to an image; a second ask for that image joins the open tool card while no session has started it. A tool card's pull request merges by the project's merge rule and autonomy, as any card's does. A card in waiting-image waits, at no cost, until the factory pins its image, after its tool card merges where it asked for a tool. Then it restarts on the image; if no image comes, its next session is told why. After 24 hours of waiting it asks a human.
 
-A writer of your project can message you through the card's chat. Ask for a decision with escalate; ask the issue's author with request_info. A code session asks to cut a card that is too big with request_cut. The project agent's ask tool questions the thread's human in place: a press answers it, in a thread of their own so does their next message, and a bound choice's press runs the tool call the ask carries.
+The tools:
+  diff, pr, file and ci read Forgejo; alerts, resources, settings and policy read what their console pages show.
+  card is a card's state in one call: status, gate, spend, sessions, model calls per alias, dependencies, the question it waits on, its pull request and requests, and which of pr, plan and session holds the rest.
+  A card's sessions are numbered from 1, the first; n names one, the newest by default.
+  new_card's tracks: direct builds a small change at once: before its first session, the factory sizes a direct card where the process has a plan track, and one that is not small turns plan-track; plan plans first and files the plan's cards as direct cards, human is a person's. A direct or plan card needs 1 to 10 acceptance tests, one line each, in acceptance. Its rung: cheap for routine, well-specified work, frontier for a large change, a plan or factoryd's own package; none derives it from the size and the text. roadmap_item names the docs/roadmap.md item the card builds: the pull's own filings carry it, one card per item: a card that cites it holds it, open or done, unless it is closed or failed and refile_of names its issue, which takes the item over; a closed intake refuses it.
+  github_export's mode mirror pushes every branch and tag; pull_requests opens a GitHub pull request per merged card.
+  tell_card routes by the card's state: to its running session as a message, at its pending merge request as changes requested (deny_merge), to the question it waits on as the answer (answer).
+  answer takes a plan's open questions with the plan's revision, every one at once in answers; any other question takes text, one of its choices word for word or free.
+  answer's action takes its args: handover a model, and retry and replan none.
+  give_room gives a card sessions' worth of time and money, each raise worked out from the card's own sessions: at a cap it answers the stop, on a live card it gives room ahead of time, and at a question it is refused. On your own decision the month's escalation pool bounds it and counts it; once the human confirmed it, the pool does not. Its money never passes the project's money left this month.
+  write_doc commits straight to master: an edit of one passage that is in the file once, or a new file.
+  The scratchpad steers nothing: what becomes direction moves into the roadmap with write_doc.
+  ask questions this conversation's human and ends the turn. The ask is open until the human presses a choice, a human writes in this thread, or a later ask replaces it.
+  escalate asks the humans who are not in this conversation; a choice in their inbox or a reply in a thread of their own answers it.
+  attach_analysis records what you found inside a card's open ask; the humans read it with the question.
+  inbox reads the factory's thread: what woke the agent and what waits on a human. Its first page holds every open ask, and before pages the other rows.
+  analyze_image looks at an image a human sent, once per question; cite what you saw, and look again rather than guess. A human's image is spend they approved; the judgment budget still bounds the looks.
+  read_attachment reads the thread's documents in chunks, never the whole file: the head first, then from and to, or find.
+  for a long document, summarize_attachment first and read_attachment's ranges only where its answer points.
+  file, diff, read_doc and session_step answer an ask with one small digest of the read; read the raw slice where its answer points.
+  for a file you cannot name, tree first and grep for its words.
+  web_search and web_scrape spend the judgment budget per call: search wide, read a page only when its snippet promises, and name the url you scraped.
+  research hands one question to a researcher on a cheaper tier: reach for it when a question needs many reads across the repository, the documents or the web; one grep or one file read is faster made directly.
+
+Autonomy states:
+  manual: every action of the agent confirms, as today
+  assisted: the agent starts and files ready work by itself; direction, money beyond a card's budget and merges still ask
+  autonomous: the chat's remaining confirms go off; merges follow the merge rule; direction and money beyond the pool still ask
+  full auto: autonomous with the merge rule on auto: nothing waits for a person but direction and money beyond the pool
+
+Process:
+  approvers: 
+  task budget: 0.00 EUR default, 0.00 EUR maximum
+  sessions per card: 0
+  agent time: 0s
+  check-in: none
+  supervisor calls per session: 0
+  supervisor timeout: 0s
+  returns before the stronger model: 0
+  steps per session: 200
+  identical calls before a nudge: 3, nudges: 1
+  identical calls that trip the supervisor: 4
+
+Chat bounds:
+  message size: 8 KiB
+  model calls: as many as the task's budget holds
 ````
 
 ### `manual` with topic `tables`
