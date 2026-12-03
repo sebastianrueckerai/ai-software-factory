@@ -4173,7 +4173,13 @@ task tokens.
 never pushes and never opens a pull request: at the session's end the
 worker commits the working tree and pushes it, and factoryd opens the pull
 request. A check-in stop pushes the work in progress, and the next
-session starts from it. A continued card's branch is created at the old
+session starts from it. Since 2026-12-03 a commit by the agent does the
+same within a minute (5cc33413): the worker's checkpoint names the agent's
+HEAD, and factoryd fetches the work from the pod and pushes it itself, so
+no credential enters the pod. Session 4 of card #2441 lost a commit of 18
+files when its pod died before the end push. An interim commit says
+`[skip ci]`, and a reattached session keeps the start its pod was made
+with. A continued card's branch is created at the old
 card's branch head (`ContinueBranch`), so its first session resumes on that
 work, and its base stays the old card's base. A session that resumes on a
 branch already holding its work and adds nothing counts as a pushed result (4e94cc3); before that
@@ -4304,7 +4310,12 @@ Sandbox hardening:
   three sessions of the first bug-lane round died with their unpushed work
   while a `go test` of factoryd ran beside the harness at 800 to 1370 MiB
   working set against the old 2 GiB. The kill reason itself was not
-  captured, since the pods were gone within seconds. The volumes are
+  captured, since the pods were gone within seconds. Since 2026-12-03 the
+  limit is 8Gi, the request 4Gi and the namespace ceiling 16Gi (47ae816f):
+  three sessions of card #2441 died at 4Gi, since a test build of
+  `internal/factoryd` peaks at 3.7 GB in one process. The request is the
+  p99 of the session pods' peak working set over 28 days, 4088 MiB. The
+  volumes are
   `home` 1 GiB, `tmp` 1 GiB and `workspace` 4 GiB, and the Go module cache
   lives in `home`. On the Stage 11 exit test the kubelet evicted 5 sessions
   that crossed 1 GiB there (modernc.org/sqlite with its libc is about 600
