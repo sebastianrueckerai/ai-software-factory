@@ -36,7 +36,7 @@ routines:
   - name: weekly-bump
     title: Weekly bump of the pinned outside inputs
     schedule:
-      - cron: "0 6 * * 1"          # Monday 06:00 in the factory's time zone
+      - cron: "0 6 * * 0"          # Sunday 06:00 in the factory's time zone
     files: human                   # human, agent, pull-request or report
     brief: routines/weekly-bump.md
     while_open: hold               # hold, fold or file
@@ -100,7 +100,7 @@ Each rule is construction, not a prompt.
 2. **Predictable.** A run is at a clock time or a count, "Mon 06:00", "every 20 merges", never "7 days after the last filing".
 3. **One open instance.** `hold` is the default. The ghost says "held: #781 is still open".
 4. **The card explains itself.** Source routine, the routine's name, the run's number, the last run's outcome and a link to the routine, on the face as a chip and in the drawer's provenance. The body comes from the brief file in the tree.
-5. **The poke names it.** The decider line reads "routine weekly-bump · every Monday 06:00".
+5. **The poke names it.** The decider line reads "routine weekly-bump · every Sunday 06:00".
 6. **Fan-out is one run.** A routine over many projects is one run with many cards, listed as one row. A run files at most one card per project.
 7. **Routine work whispers.** A run that files nothing or files an agent card is pulse material: every run of a project routine records one `routine_ran` event, and only a run that tells the inbox turns it into a poke, through the same queue as every other poke. A human card pokes as any Needs you card does.
 8. **A member can act.** Skip once and Run now are acts. Run now files the card at once, and the autonomy level decides who starts it. A change of schedule, a new routine and a deletion go through the chat's three tools, each one commit on the project's file after a confirm.
