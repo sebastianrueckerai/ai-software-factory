@@ -1889,7 +1889,10 @@ Besides its `version`, `policy.yaml` holds eleven sections:
   facts come from the manifest its build publishes; the factory image keeps
   its static facts, derived from the image and `sandboxRegistries`. A session
   that lacks a tool calls `request_tool` and waits for the image that carries
-  it (roadmap 281). A coding session of a card the planner can cut calls
+  it (roadmap 281). factoryd refuses at the call an ask that no image can
+  answer: an ask on the configuration repository, or one that needs a new
+  image when the project already declares its four. The session reads why
+  and goes on. A coding session of a card the planner can cut calls
   `request_cut` with its reason and the parts it sees, and the check-in
   judges the ask (6.6). A plan card whose agent time is used up gets half
   the cap as one fresh planner session carrying the paths the first read
@@ -2000,9 +2003,10 @@ offer (5.9). `prompts.Offered` keeps the class's tools that the step's
 profile names, the harness denies every other gateway tool by name (6.2),
 and the brief and the sandbox facts read the same list. A coding session
 is offered `analyze_image`, `delegate`, `deployment_health`, `digest`,
-`escalate`, `manual`, `request_cut`, `request_info`, `request_tool`,
-`web_scrape` and `web_search`. A planner step gets `analyze_image`,
-`digest`, `manual`, `web_scrape`, `web_search` and its own filing tool.
+`escalate`, `file_repro`, `manual`, `request_cut`, `request_info`,
+`request_tool`, `web_scrape` and `web_search`. A planner step gets
+`analyze_image`, `digest`, `manual`, `web_scrape`, `web_search` and its
+own filing tool.
 The prover gets `file_proofs` and `manual`, the map step `file_map` and
 `manual`, and screening and sizing `analyze_image`, `manual` and their
 filing tool. A test fails a profile tool that no shipped class lists, and
@@ -2677,13 +2681,17 @@ sandbox becomes a card.
 
 - **Status line**: what is the state. Per project, quantitative and always
   there: the project's state (working, waiting on you, idle, paused), the
-  cards working, the cards that need you, spend against the project's
-  monthly cap, and the GitHub mirror's state. Each figure opens its page:
-  the costs, the needs-you list, the mirror panel. Built: the state word is
-  "waiting on you" whenever a card waits on a human, else "working" while
-  a card runs, else "idle", and the project agent's snapshot
-  reads the same line. The spend is the project's ledger spend in the UTC
-  month against the project file's month cap, else the policy's. Stage 16
+  cards working, the cards and the chat's open asks that need you, spend
+  against the project's monthly cap, and the GitHub mirror's state. An ask
+  is a question with choices that the project agent puts to one human in a
+  thread. Each figure opens its page: the costs, the needs-you list, the
+  mirror panel. While an ask waits on the viewer, the needs-you figure
+  opens the thread of the newest open ask. Built: the state word is
+  "waiting on you" whenever a card waits on a human or an ask waits on the
+  viewer, else "working" while a card runs, else "idle", and the project
+  agent's snapshot reads the same line. The spend is the project's ledger
+  spend in the UTC month against the project file's month cap, else the
+  policy's. Stage 16
   added a Waiting count, where a card waiting on the provider counts, and
   "GitHub: <state>" at the end for a project with an export, which the
   registrar refreshes each minute.
@@ -3259,15 +3267,15 @@ the history and every depth come through a tool. What each part does:
   its cards.
   In the exit test the planner asked three questions, and its next revision
   took the three answers.
-- **The deploy gate**. Acceptance refuses a plan whose
-  objective has a Deploy line or a Deployment heading and whose cards'
-  directories own no deploy manifests. The member's accept gets a 409 that
-  says the planner is revising. Since the fix round it ends "The next
-  revision replaces this one: read the plan again before you accept." The
-  refused accept still signals the workflow, so the planner revises by
-  itself with the deploy-owner finding, as after a change request.
-  In the exit test it refused a revision without a deploy card, and the
-  planner's next revision put the card back.
+- **The deploy gate**. The planner's spec carries the field `deploy`: true
+  when the work changes the manifests under `deploy/`, such as a Secret, an
+  environment variable, a volume or a Service. When it is true, one card of
+  the plan has `deploy/` in its `directories`. factoryd checks this when
+  the planner files the plan. A plan that files its cards in rounds meets
+  the check in its last round. A plan without that card goes back to the
+  planner with the deploy-owner finding. The plan's comment marks the card
+  in a deploy column. In the exit test the gate refused a revision without
+  a deploy card, and the planner's next revision put the card back.
 - **The smoke test.** The ts-go template's CI runs `deploy/smoke.sh` after
   staging: healthz, the app page's root element, and an authenticated
   write that the deploy-owning card fills in. Promotion needs it. The
@@ -3603,11 +3611,22 @@ unless the human asked for a report. The rows keep their buttons, a
 proposal's Do it, undo and every choice button, which posts to
 `/chat/answer` since the typed path is closed, each labelled from the
 vocabulary (5.9). An `ask` from a turn in
-the inbox must carry choices. An unbound ask stands until a row answers
-it, a human's words or a pressed choice, since a poke or a wake's row
-answers nothing. A poke with choices, the failed card's "Try the failed
-card again" or "Not now", settles the same way, by a press or by its card
-moving on, never by the seen marker that settles an inform (Sebastian, 2026-11-04:
+the inbox must carry choices. An ask is open until a later row in its
+thread closes it: the human's press, a message that a human types in the
+thread, or a later ask, which replaces it. A poke, an escalation, a budget
+row or a wake's row closes nothing. An ask may bind one choice to a write
+tool call, and the same rule holds for it. The binding has no expiry: it
+lives as long as its ask is open. The press of the bound choice runs the
+offer's check again on the state at the press, then the call. A merge
+choice (`approve_merge`, `deny_merge`, `request_changes`) carries the
+approval request that the ask offered. A newer pending request refuses
+the press, and the refusal names it. An open ask needs its human as an
+escalation does: it counts in the thread switcher, the tab title and the
+board's "need you" cell for that human, and it sends that human the
+messenger copy of an escalation. A poke with choices, the failed card's
+"Try the failed card again" or "Not now", settles by a press, by the
+human's words or by its card moving on, never by the seen marker that
+settles an inform (Sebastian, 2026-11-04:
 out-of-date buttons vanish, a live one stays). A card with a parent,
 a plan's part, its proof writing or a successor, also moves on when its
 parent ends. A database check,
@@ -5356,9 +5375,26 @@ sizing task, as it has one screening task.
   and the bound, which the comment and the card carry.
 - **Migration gate.** When migration paths changed, it comments "schema
   migration: human review required" with the list, and the approval card
-  carries it.
+  carries it. A migration only adds. The release that rolled last, the
+  commit that `FACTORY_COMMIT` of `k8s/factoryd.yaml` names at `main`,
+  runs on the new schema beside the new pod during a roll, and alone after
+  a revert. So a migration may add a table, an index that is not unique,
+  or a column that is nullable or has a default. It may not drop, rename,
+  change a type, set NOT NULL on an existing column, or add a constraint
+  or a unique index to an existing table. The push rule
+  `RefuseRemovingMigrations`, which the worker's push and factoryd's
+  interim push run, refuses a push that adds such a statement. The test
+  `TestEveryMigrationOnlyAdds` scans every migration in CI, and the CI job
+  `rolled-on-head` runs the store tests of the release that rolled last on
+  the pull request's schema. A removal is a migration whose file name ends
+  in `_removal.sql`. The push rule and the test skip it, and the push rule
+  refuses it beside a change to a file that is no migration and no test.
+  The comment and the approval card show each removal on its own and say
+  that a revert does not bring back what a removal took away.
 - **Reproduction gate.** A task may carry a reproduction command, from the
-  first fenced `repro` block in the issue body or from `POST /tasks`. The
+  first fenced `repro` block in the issue body, from `POST /tasks`, or on a
+  card an alert filed, from the command the agent files with `file_repro`
+  (8). The
   gate runs it in a fresh task namespace with the worker image in repro mode:
   a read-only token on the repository, no gateway token, no push token and
   the sandbox's egress. The worker refuses to run unless the pull request's
@@ -5372,10 +5408,10 @@ sizing task, as it has one screening task.
   review found that otherwise an outsider's `true` would satisfy the gate.
   The re-review found that a git command could still pass at the head and
   fail at the base for any diff, so the fix in its second review round
-  gives the run the files only, without `.git`. When the agent finds a fault it cannot reproduce exactly, it ends
-  with a `not_reproduced` note naming the fault and why, the gate comments
-  it on the pull request, and the timeline records `not_reproduced`
-  instead of `skipped`.
+  gives the run the files only, without `.git`. When the agent fixes a
+  fault it cannot reproduce exactly, it files the fault and why with the
+  tool `file_repro` as `not_reproduced`. The gate comments it on the pull
+  request, and the timeline records `not_reproduced` instead of `skipped`.
   Since Stage 17 the gate's pod runs without the agents' shared cache:
   Go and npm cold in an 8Gi emptyDir at `/build`, `PATH`
   without `/cache`, `/bin/sh` by its absolute path. So an earlier session
@@ -5653,10 +5689,10 @@ these hold:
 
 1. The policy gate's class is `normal`, whose outcome is `auto`.
 2. The reproduction condition holds in one of two ways: a reproduction ran,
-   failed at the base and passed at the head, or the agent's
-   `not_reproduced` note names a fault it fixed. "Clear improvements with
-   no drawback just get done" applies whether or not the issue carried a
-   reproduction command.
+   failed at the base and passed at the head, or the `not_reproduced` that
+   the agent filed with `file_repro` names a fault it fixed. "Clear
+   improvements with no drawback just get done" applies whether or not the
+   issue carried a reproduction command.
 3. The model review answered `approve` with `strict_improvement: true`, on
    both routes, a proven reproduction included.
 4. Since Stage 9, the checks stage ran and passed, so a checks stage
@@ -6051,10 +6087,14 @@ the Stage 8 exit test). A SigNoz notification channel, created as code by the
 `signoz-objects` job, posts firing and resolved alerts to factoryd's `POST
 /webhooks/signoz`, with basic auth from the secret `signoz-webhook`. An
 alert names a symptom and never a command, so for an alert-filed issue the
-agent's own `repro` block counts as the reproduction under the same
-fail-at-base and pass-at-head check, and the review is told it came from the
-agent; an outside account's bug without a command gets no such
-credit.
+command that the agent files with the tool `file_repro` counts as the
+reproduction under the same fail-at-base and pass-at-head check, and the
+review is told it came from the agent. When the agent marks the command
+`in_test`, the test itself builds the state before the fix, and the gate
+runs the command at the head alone. An alert's card whose session filed
+nothing goes back to the agent with a finding that names `file_repro`, as
+red checks do, and the round cap sends it to a human. An outside
+account's bug without a command gets no such credit.
 factoryd maps the alert's `namespace` label to a project through the
 namespace's `factory/project` label. It files one issue per alert
 fingerprint in the project's repository, labelled `bug`, titled `alert:
