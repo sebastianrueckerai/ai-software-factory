@@ -1,6 +1,6 @@
 # The gate for tools with instructions, and the measure of the code map and the gate
 
-**Status:** Tasks 1 and 2 are merged into the code repository's main at `d59dc3cc` (2026-12-03). Task 3 is next.
+**Status:** Tasks 1 and 2 are merged into the code repository's main (2026-12-03). Task 3 is set up: the three Miniflux projects are registered, each cache capped at 2 GiB, and main's CI is green in all three. The cards wait for Sebastian's OK.
 
 **Decided on 2026-12-02:** the gate is not tested against a session without it. The first call of a complex tool hands out its instructions in every session, and the `gate` key and the session without the hand-out are deleted. The `guide` tool and the chat's `system` tool became the one tool `manual`, which lists the same instructions as topics. Tasks 5 and 6 are dropped, and Task 4 reads the gate's counts without variants, as monitoring. The run of cards measures the code map's arms only. [The coding agent's context](../context-coding-agent-2026-12-02.md) and [the project agent's context](../context-project-agent-2026-12-02.md) show the target.
 
