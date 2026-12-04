@@ -573,3 +573,29 @@ Sebastian decided this in words on 2026-12-01, with no round, after he found a f
 **What stays.** The pool's row and its Reset in the Spend section (C52). The `set_pool` tool: a human who types "raise the escalation pool to 90 EUR" gets the proposal with its Do it, as before.
 
 Why: the form was the chat's sending of a typed sentence, wrapped in fields. It showed a figure the Spend section already shows, at every turn, to a human with nothing to decide.
+
+## C54. A card that needs a human reads in three levels: a headline, a summary, and what each choice causes under its button, with the longer detail in a fold (2026-12-04, Sebastian)
+
+Sebastian picked this layout on 2026-12-04 from three layouts, without a design round. The audit of the handover prompts of 2026-12-03 named three candidates: A, the three levels with the detail in a fold, B, the four story lines with one new writer, and C, headline and summary on the card and the detail on a second panel. He chose A. The builder may refine its spacing and type in the lab. A change to what a level holds or to their order needs a new entry.
+
+This amends C46 in the ask block, the summary and the folds of the opened card.
+
+**Why.** Today about ten texts of a card that needs a human come from six writers, and no writer sees the finished card. Two pieces can state one fact. The human who opens the card did not follow the work, does not remember how the factory runs, and reads from the top until the human knows enough.
+
+**One writer.** One step writes the three levels in one call: the card editor. It gets the facts of the case as typed lines and the text that each step before it wrote. It decides nothing and changes nothing.
+
+**The headline.** The problem of the card in one sentence, at most 110 characters, in the ask block where C46 has the question. A reader who reads only this field knows what the card is about. The headline names what the problem is about in words that a human knows without the card. It uses no word of the factory, such as gate, door, rung, case, check-in or hand up, and no card number. It ends with a question only when the question names the real decision. It neither answers the decision nor recommends a choice.
+
+**The summary.** At most three sentences, in the place of C46's summary: what the card was to do, what stopped it, and why a human must decide. It repeats no fact of the headline.
+
+**What each choice causes.** One sentence under each button of the ask, in C46's effect line: what the choice causes, what it gains and what it costs in work, time or risk. The label of a button stays the text of its writer.
+
+**The detail.** One fold, "The detail", closed when the card opens, among C46's folds: what a careful decision needs and no level above holds, for example what was tried, what the evidence is, and what is not known. A card with an empty detail shows no fold.
+
+**What the card shows itself.** The editor writes none of these, because the card puts them next to its text: the money the card spent and the count of its sessions, the labels of the choices, the list of open findings, and the name of the step that recommends a choice. One exception: the headline may state the money and the sessions when they are the problem.
+
+**The texts of the steps before.** They stay in the folds under the name of their writer, unchanged. The story lines Planned, Happened, Left and View leave the opened card, and with them the two sentences that the brief writer put into lines that code built.
+
+**Checks at the call.** Code checks the lengths, one effect sentence for each choice, and that no sentence stands in two levels. A refusal names the field and the fault. A sum of money in the summary, an effect or the detail is refused.
+
+**Not built.** Nothing of this entry is in the code at the date of the entry.
