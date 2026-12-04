@@ -1,6 +1,6 @@
 # The coding agent's whole context
 
-**Status (2026-12-03):** what the code repository's main builds for a coding card, at `50d8923e`. The texts in sections 1, 3 and 5 are taken from main's code. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-04):** what the code repository's main builds for a coding card, at `43ed7878`. The texts in sections 1, 3 and 5 are taken from main's code. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, what the harness adds to it, the tool list, the first message. Everything after that enters only when the agent calls a tool.
 
