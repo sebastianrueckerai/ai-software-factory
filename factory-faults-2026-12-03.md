@@ -30,6 +30,7 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 22 | A project whose model calls go to the scripted model is refused by the model proxy: the key's model list does not carry the alias target | No | Open. Section 22 below |
 | 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Open. Section 23 below |
 | 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
+| 25 | main's check read the infra repository with a token that may only push packages, so main was red from the step's first commit | No | Fixed, forge and infra `41d71ce`: the token carries `read:repository`, and the seed re-mints one that lacks it |
 
 ## 3. More worker pods than the nodes' memory holds
 
@@ -263,3 +264,23 @@ the script's 8m50s.
 The fix is both halves: the bound is the whole second the run started in,
 `time.Now().UTC().Truncate(time.Second)`, and every query takes it inclusively, `created_at >= t0`.
 Truncating alone leaves the same row out.
+
+## 25. main's check could not read the infra repository
+
+main's `check` job reads the infra repository's factory tree at `INFRA_COMMIT`, so three tests that
+skipped in every run can compare this repository's copies against the tree it ships. The step fetches
+the tree with the Actions secrets `REGISTRY_USER` and `REGISTRY_PASSWORD`, which hold factory-admin
+and a token of that account. The token was minted with the single scope `write:package`, and git over
+HTTPS answers `403 Forbidden` to a token without `read:repository`. The account is an owner of the
+repository; the token was not allowed to read it.
+
+So main's check failed from the first commit that carried the step: `149e5197`, `2504e151` and
+`b76cda13`, each with `remote: Forbidden` and `fatal: ... error: 403` in the job's log, and every
+image job skipped behind it. The pull requests stayed green, because the step runs in main's check
+alone.
+
+The token now carries `write:package` and `read:repository`, proved against the live forge: a
+`git ls-remote` of the infra repository with it returns main's head. `scripts/seed-secrets.sh` mints
+it with both scopes and re-mints a token that lacks either, so a re-seed cannot bring the old one
+back. What is not reduced: the scope reads every repository of the forge, because it belongs to an
+admin account, which is the same account whose token already pushes every image.
