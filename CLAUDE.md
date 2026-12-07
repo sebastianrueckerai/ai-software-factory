@@ -1,6 +1,4 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
 
 ## What this project is
 
