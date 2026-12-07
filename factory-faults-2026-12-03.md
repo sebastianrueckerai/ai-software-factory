@@ -31,6 +31,7 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Open. Section 23 below |
 | 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
 | 25 | main's check read the infra repository with a token that may only push packages, so main was red from the step's first commit | No | Fixed, forge and infra `41d71ce`: the token carries `read:repository`, and the seed re-mints one that lacks it |
+| 26 | The check's infra checkout stood inside the module, so `go test ./...` ran the infra repository's own Go packages and the tree test wanted it among the Dockerfile's mounts | No | Fixed in pull request #2528: the checkout lies in `.infra`, which the go tool and that test both skip |
 
 ## 3. More worker pods than the nodes' memory holds
 
@@ -284,3 +285,21 @@ The token now carries `write:package` and `read:repository`, proved against the 
 it with both scopes and re-mints a token that lacks either, so a re-seed cannot bring the old one
 back. What is not reduced: the scope reads every repository of the forge, because it belongs to an
 admin account, which is the same account whose token already pushes every image.
+
+## 26. The infra checkout stood inside the module
+
+With the token fixed, main's check ran the suite and two tests failed, both because the step put the
+infra repository's tree in `infra/` beside the code, inside this module:
+
+- `infra/scripts/model-tiers/samples` `TestGetMakesAnEntryRecent`: `go test ./...` walked into the
+  infra repository's own Go packages. They are not this module's and do not pass here.
+- `internal/reproducible` `TestRunnerWarmCacheHoldsNoTestResultsAndNoSource`: it reads the
+  repository's top-level directories that hold a Go file and wants exactly those among
+  `Dockerfile.runner`'s warm-step mounts, so the new tree made it demand one more mount.
+
+The checkout lies in `.infra` from pull request #2528. The go tool skips a directory whose name
+starts with a dot, and `goTrees` in that test skips one as well, while `tar -c .` still carries it
+into the tests' container. `.dockerignore` names it too, so the order of the image build and the
+checkout cannot matter. Proved with the whole infra tree at `.infra`, its own `lru_test.go`
+included: `go list ./...` finds no package in it, `internal/reproducible` passes, and the three
+tests read `.infra/factory`.
