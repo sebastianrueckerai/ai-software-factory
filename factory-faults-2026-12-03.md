@@ -235,12 +235,15 @@ ladder that the direct track already has applies to the plan track too.
 ## 24. The load test's gates drop every card filed inside the run's first second
 
 `cmd/loadtest/main.go:165` sets `t0: time.Now().UTC()`, and every gate formats it with
-`time.RFC3339`, which cuts it to the second, then compares `created_at > t0`. A card filed in t0's
-own second is invisible to every gate that bounds itself by t0.
+`time.RFC3339`, which cuts it to the second, then compares `created_at > t0`. The rows the gates
+read carry whole seconds, so a card stamped with the second the run started in is never greater than
+the bound, and no gate that bounds itself by t0 sees it.
 
 In the run of 2026-12-07 that was 9 of the 24 cards. Gate g reported "15 of 24 filed cards became
 tasks" while all 24 existed in the database within four seconds of the start, and gate d read "15 of
 15 cards off" and never judged the 12 plan cards, whose real agent time was 61 to 79 seconds against
 the script's 8m50s.
 
-The fix is `time.Now().UTC().Truncate(time.Second)`.
+The fix is both halves: the bound is the whole second the run started in,
+`time.Now().UTC().Truncate(time.Second)`, and every query takes it inclusively, `created_at >= t0`.
+Truncating alone leaves the same row out.
