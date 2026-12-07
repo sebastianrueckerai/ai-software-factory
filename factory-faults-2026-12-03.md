@@ -25,8 +25,8 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 17 | A restart of the trusted runner's pod leaves main's job in flight as "running", and the next main run waits behind it | No | Open. Seen once, at 22:01 UTC, caused by this session's roll of the runner |
 | 18 | A line between a `# pin` marker and its image line breaks the infra check on main only: nothing ran the check before the push | No | Fixed, infra `d0a76ae` and `6b07ffe`: the check's steps are one script, and a pre-push hook runs it on the pushed commit before the push |
 | 19 | A bucket's size check reads only the first page of 1,000 keys, so the guard breaks when the bucket grows | No | Fixed, infra `eab2bcc`: all three checks sum the pages |
-| 20 | `TestABumpRunInFlightHoldsTheNextRun` reads the wall clock, so main's nightly fails in the two hours before the bump routine's cron slot | No | Open. Section 20 below |
-| 21 | The database cluster's backup store keeps objects 55 days old under a 30-day recovery window, and three daily backups failed without a card | No | Open. Section 21 below |
+| 20 | `TestABumpRunInFlightHoldsTheNextRun` reads the wall clock, so main's nightly fails in the two hours before the bump routine's cron slot | No | Fixed, code `4786ddad`: a routine run of the fake store begins at a fixed time |
+| 21 | The database cluster's backup store keeps the server directory the cluster left on its major upgrade, and three daily backups failed without a card | No | Fixed, infra `9e94744`: a nightly check of the store. The 1.84 GiB of the old directory waits for a decision |
 | 22 | A project whose model calls go to the scripted model is refused by the model proxy: the key's model list does not carry the alias target | No | Open. Section 22 below |
 | 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Open. Section 23 below |
 | 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
@@ -174,20 +174,35 @@ Two things to fix. The test must pin its clock in place of reading `time.Now()`.
 not return a bound that lies before its start: a run triggered by hand in the two hours before the
 slot would end its waits at once.
 
-## 21. The database backups keep more than their window, and three failed unseen
+## 21. The database backups keep the directory of the cluster's last generation, and three failed unseen
 
-The `cnpg/` prefix of `aisoftwarefactory-backups` holds 70.1 GiB in 7,893 objects, and its oldest
+The `cnpg/` prefix of `aisoftwarefactory-backups` holds 70.2 GiB in 7,957 objects, and its oldest
 object was written on 2026-10-13, 55 days before the measurement. `k8s/platform/cnpg/objectstore.yaml`
-sets `retentionPolicy: 30d`, and the backup runs daily at 02:00. Nothing deleted what fell out of the
-window.
+sets `retentionPolicy: 30d`, and the backup runs daily at 02:00.
+
+The window is applied. A full pass over the prefix, every page summed, shows two server directories:
+`sf-cluster/sf-cluster-v16`, the cluster's own, 7,761 objects and 68.39 GiB whose oldest base backup
+is 20261109, 28 days old, and `sf-cluster/sf-cluster-v15`, 196 objects and 1.84 GiB that the cluster
+left behind on its major upgrade. The plugin logs "Applying backup retention policy" every 30
+minutes, and it prunes the directory it is configured for, never the one before it. Of the 204
+objects older than 30 days, 196 are that directory and 8 are the base backup v16 keeps to reach the
+start of its window, which is what a recovery window means.
 
 Three of the 33 `Backup` objects of `sf-cluster` end in `failed` with
 `rpc error: code = Unknown desc = exit status 1`: `sf-cluster-daily-20261016020000`,
 `sf-cluster-daily-20261020020000` and `sf-cluster-daily-20261105020000`. No card was filed for any of
 them. The alert `Job failed` watches a CronJob's run, and a `Backup` is not one.
 
-Not investigated: whether the plugin `barman-cloud.cloudnative-pg.io` version 0.15.0 applies its
-retention at all, and what the three runs failed on.
+Both halves are checked nightly from 2026-12-07, by the CronJob `cnpg-backups` of infra `9e94744`:
+the store carries one server directory, and its newest base backup is younger than two days, which
+three failed nights cannot be. Both checks ran against the live store. The first fails today and
+names the directory to delete, so the first card it files asks for that decision. The second passes
+against the base backup of 20261207T020000 and fails against a one-hour bound.
+
+Open for a decision: the 1.84 GiB of `sf-cluster-v15`. Its cluster is gone and its window is long
+past, and deleting backups is not reversible, so it waits.
+
+Not investigated: what the three failed runs failed on. Their events are long expired.
 
 ## 22. A key that may use an alias may not use what the alias points to
 
