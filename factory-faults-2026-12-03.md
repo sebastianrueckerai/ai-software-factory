@@ -26,7 +26,7 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 18 | A line between a `# pin` marker and its image line breaks the infra check on main only: nothing ran the check before the push | No | Fixed, infra `d0a76ae` and `6b07ffe`: the check's steps are one script, and a pre-push hook runs it on the pushed commit before the push |
 | 19 | A bucket's size check reads only the first page of 1,000 keys, so the guard breaks when the bucket grows | No | Fixed, infra `eab2bcc`: all three checks sum the pages |
 | 20 | `TestABumpRunInFlightHoldsTheNextRun` reads the wall clock, so main's nightly fails in the two hours before the bump routine's cron slot | No | Fixed, code `4786ddad`: a routine run of the fake store begins at a fixed time |
-| 21 | The database cluster's backup store keeps the server directory the cluster left on its major upgrade, and three daily backups failed without a card | No | Fixed, infra `9e94744`: a nightly check of the store. The 1.84 GiB of the old directory waits for a decision |
+| 21 | The database cluster's backup store keeps the server directory the cluster left on its major upgrade, and three daily backups failed without a card | No | Fixed, infra `9e94744`: a nightly check of the store. The old directory is deleted, 196 objects and 1.84 GiB |
 | 22 | A project whose model calls go to the scripted model is refused by the model proxy: the key's model list does not carry the alias target | No | Open. Section 22 below |
 | 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Open. Section 23 below |
 | 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
@@ -199,8 +199,9 @@ three failed nights cannot be. Both checks ran against the live store. The first
 names the directory to delete, so the first card it files asks for that decision. The second passes
 against the base backup of 20261207T020000 and fails against a one-hour bound.
 
-Open for a decision: the 1.84 GiB of `sf-cluster-v15`. Its cluster is gone and its window is long
-past, and deleting backups is not reversible, so it waits.
+`sf-cluster-v15` is deleted, on Sebastian's word, 2026-12-07: 196 objects and 1.84 GiB. The store
+holds one server directory again, the current cluster's 7,765 objects and 68.41 GiB, whose newest
+base backup is 20261207T020000. Both checks of the nightly job pass against the live store.
 
 Not investigated: what the three failed runs failed on. Their events are long expired.
 
