@@ -2,7 +2,7 @@
 
 The project agent is the agent of the console's chat.
 
-**Status (2026-12-04):** what the code repository's main builds for the chat, at `43ed7878`. The texts in sections 1, 3 and 5 are taken from main's code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-08):** what the code repository's main plus pull request #2568 builds for the chat, at `82789674`. The texts in sections 1, 3 and 5 are taken from that code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, the facts of the thread, the tool list, the thread's messages. Everything after that enters only when the agent calls a tool.
 
@@ -168,10 +168,12 @@ chat_search: Search every thread of the project, every human's, for text, at mos
 inbox: The factory's thread: open asks first, then the newest rows, filtered by query, paged by before.
 watch_card: Watch a card: its moves wake this thread.
 unwatch_card: End this thread's watch on a card.
-set_timer: Set a one-shot timer that wakes this thread with its note.
+set_timer: Wake this thread later with a note, for a card, a time, or the human's answer once its ask closed.
 ````
 
 The line in square brackets is not in the context. It marks the complex tools for you.
+
+A turn that reads a wake's reply has one more core tool, `read_reply`: End the read of a wake's reply with its outcome. No other turn has it, and the count above leaves it out.
 
 ### Rare, 32 tools: only the name and the line, inside the description of `tool_schema`
 
@@ -432,4 +434,4 @@ Chat bounds:
 
 ## Not built yet
 
-Nothing. Main builds everything above.
+Nothing. Main plus pull request #2568 builds everything above.
