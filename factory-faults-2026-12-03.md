@@ -32,6 +32,8 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
 | 25 | main's check read the infra repository with a token that may only push packages, so main was red from the step's first commit | No | Fixed, forge and infra `41d71ce`: the token carries `read:repository`, and the seed re-mints one that lacks it |
 | 26 | The check's infra checkout stood inside the module, so `go test ./...` ran the infra repository's own Go packages and the tree test wanted it among the Dockerfile's mounts | No | Fixed in pull request #2528: the checkout lies in `.infra`, which the go tool and that test both skip |
+| 27 | The load test's precondition counts a project's chat task as a card left over, so no run can start after the project has had one chat | No | Fixed on branch `loadrun`: only a card of kind `agent` counts |
+| 28 | Reconcile reads a pull request's head on the agent's fork, so a pull request the factory opened from another fork is "not found" and the card fails at once | No | Fixed on branch `loadrun`: the head is read on the repository the pull request names |
 
 ## 3. More worker pods than the nodes' memory holds
 
@@ -303,3 +305,30 @@ into the tests' container. `.dockerignore` names it too, so the order of the ima
 checkout cannot matter. Proved with the whole infra tree at `.infra`, its own `lru_test.go`
 included: `go list ./...` finds no package in it, `internal/reproducible` passes, and the three
 tests read `.infra/factory`.
+
+## 27. The load test refused to start after its project had one chat
+
+The driver's preconditions refuse a run while a card of an earlier run is open, and the query counted
+every task of the project. A project's chat task is open for as long as the project lives, so from the
+moment yesterday's run created `t-chat-loadtest-2026-12`, every later run stopped with "cards of
+loadtest/loadtest are open from an earlier run: t-chat-loadtest-2026-12 running: close them first".
+Closing it is not an answer: the project agent's chat is not a leftover.
+
+Only a card counts now, `kind = 'agent'`, and the dry run reads PASS again.
+
+## 28. A pull request's head read on the wrong fork
+
+Reconcile reads the head of a card's open pull request to answer one question: is this head an interim
+commit, which no gate may judge, approve or merge. It read it on the agent's fork, `factory-agent/<name>`,
+because that is where a card's own work sits. A pull request the factory opens itself does not: the
+template update pushes from `factory-projects`' fork. So the read answered 404 and the card failed at
+once, its whole life two seconds long.
+
+Measured on 2026-12-08: of 36 template-update cards since 2026-10-13, 26 failed and 9 are done. Only
+today's failure carries a reason in the record, `reconcile: GET ...: forgejo: not found`; the other 25
+ended before a reason was recorded, which is its own fault and why this took a live run to see. The
+card today was the template update of `loadtest/loadtest`, filed because the infra push of the
+template's revert moved the shipped template.
+
+A pull request names the repository that holds its head, and that is where the interim check reads
+now, with the agent's fork as the fallback a card's own work uses. A test holds both paths.
