@@ -5362,9 +5362,12 @@ sizing task, as it has one screening task.
   rules wait until a project needs them. Class `normal` gains the outcome
   `auto`, which the decoder refuses on any other class. Since Stage 10
   protected files rank `high` too (Task 89): every ecosystem's manifests
-  and lockfiles, agent instruction files, `CODEOWNERS` and every top-level
-  dot file and directory, so a change to what installs, builds or
-  instructs the agent always waits for a human. Live: a pull request that
+  and lockfiles, `CODEOWNERS` and every top-level dot file and directory,
+  so a change to what installs or builds always waits for a human. Agent
+  instruction files (`AGENTS.md`, `CLAUDE.md`, `opencode.json` and
+  `opencode.jsonc` at any depth) rank `policy`, beside `factory/**`: an
+  agent may propose a change to what an agent is told, and a human
+  approves its merge. Live: a pull request that
   touched only `go.mod` went to the card as `high`. The policy gate also
   reads the diff for four Go shapes (an unconditional `t.Skip` added, a
   removed `Test` function, a build constraint added to an old test file, a
@@ -6465,7 +6468,7 @@ works `factory` and `demo-app`.
 | Loop nudge | The message factoryd sends into a running session after three identical calls in a row, before the same-call trip |
 | Message port | Port 8091 on a worker pod, where factoryd alone posts a message into the running session with a per-session bearer |
 | Sanitiser | `internal/sanitize`: strips hidden text outside code blocks from an outsider's text into the brief, and strips hidden text and neutralises mentions, closing keywords and off-list links in agent text out to Forgejo |
-| Protected files | Manifests, lockfiles, agent instruction files, `CODEOWNERS` and top-level dot files, which rank `high` in the policy gate |
+| Protected files | Manifests, lockfiles, `CODEOWNERS` and top-level dot files, which rank `high` in the policy gate, and agent instruction files, which rank `policy` and wait for a human |
 | Stricter wins | The rule that a project file may only tighten the policy's defaults and caps |
 | Month cap | `budget.month_eur`: the variable spend of every project and the factory in one UTC month; a task that meets it parks at a human card |
 | Cap reset | A human's restart of the day cap's, the month cap's or a project's month cap's count from the status panel; the cap stays, and no agent can press it (5.4) |
