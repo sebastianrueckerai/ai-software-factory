@@ -21,6 +21,8 @@ Five planes in a loop: signals (issues, telemetry, alerts) feed a durable contro
 
 Reliability comes from how an AI step is built, not from its prompt (Sebastian, 2026-10-12). Each step has a limited scope. It gets all the context it needs, including the history of the steps before it, all the tools it needs, tools to gather more, and a clear view of its goal. It checks its own work and corrects itself, and every refusal names the state and the fitting action, so it can. When a step goes wrong, fix it by construction: in code, in a tool's shape, in a check or in the configuration, and make a step that is too large smaller. A prompt rule is the last resort: needed at times, but brittle, and such rules accumulate. Stage 16's four principles above apply this to the chat. The roadmap's third guiding idea and `docs/architecture.md` section 1 carry it.
 
+Every decision has one fork in the road, at one point, built as well as it can be there (Sebastian, 2026-12-09). Never add a second check that decides the same question again. A later correction acts only on new evidence, such as a measured diff that outgrows its size. Choose the decider by the nature of the question: code for what can be measured (money, lines, time), the label model for what is fuzzy, a specialised agent for what is complex, a human in the rarest case. Never guard what cannot be measured: a bad guard is worse than none, and regular cleanup is sometimes the best answer.
+
 ## Design rounds
 
 The console's design runs as rounds by the process in [design/process.md](design/process.md): image models go wide, a vision critic judges, Sebastian picks, code follows. A round that designs one control or one feature uses the condensed form described there.
