@@ -1,6 +1,6 @@
 # Plan, 2026-12-09: packages by contract in the code repository, and the tests under them
 
-**Status:** second version, not started. Two independent reviews changed the first version:
+**Status:** second version, confirmed by Sebastian on 2026-12-09, not started. Two independent reviews changed the first version:
 an [architecture review](plan-modules-and-tests-2026-12-09/review-architecture/review.md) that
 did not know this plan, and a [review of the plan](plan-modules-and-tests-2026-12-09/review-of-plan/review.md).
 Section 11 lists what changed.
@@ -17,8 +17,8 @@ declarations, so cards collide whatever their feature.
 
 ## 1. Decisions
 
-Decisions 1, 5 and 6 replace an earlier decision of Sebastian's or cost something, and he
-did not yet confirm them. They need his word before phase 1. Decision 7 is his.
+Sebastian confirmed these decisions on 2026-12-09. Decisions 1, 5 and 6 replace an earlier
+decision of his or cost something. Decisions 7 and 10 are his.
 
 1. **The split and the pruning are one pass.** This replaces "pruning first, the split last"
    of 2026-12-07. The split does not wait for the week of reservation data. The memory limit
@@ -46,6 +46,9 @@ did not yet confirm them. They need his word before phase 1. Decision 7 is his.
    guide stays as it is.
 9. **The console is not cut in this plan.** Its store methods move with the store. The cut
    of `Console` (446 methods) gets its own plan when phase 2 has shown what the recipe costs.
+10. **The work runs outside the factory, in sessions.** One exception: after the trial of
+    phase 0, the fresh suite of each further part is a card filed to the factory. Its proof
+    is measured, so it fits the gates, and the factory then rebuilds its own tests.
 
 ## 2. What was measured
 
@@ -391,13 +394,7 @@ shared type breaks tests in many packages, and the session finds them through `c
   day, and 80% of them change `internal/factoryd`. The in-place pull requests stay small for
   that reason. Intake closes only for the moves of phase 3.
 
-## 9. Open questions and what is not verified
-
-For Sebastian:
-
-- **Who writes the fresh suites.** A session outside the factory does the trial. For the
-  rest I recommend cards filed to the factory: the proof is measured, so it fits the gates,
-  and the factory then rebuilds its own tests.
+## 9. What is not verified
 
 Not verified:
 
