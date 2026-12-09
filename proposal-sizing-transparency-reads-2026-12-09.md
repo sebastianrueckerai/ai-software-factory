@@ -1,6 +1,6 @@
 # Proposal: the track decided once, live sessions, and fewer code reads
 
-Written 2026-12-09 after card #2621, whose analysis is [analysis-card-2621-2026-12-09.md](analysis-card-2621-2026-12-09.md). Code paths are in the code repository, and `infra:` paths in the infra repository.
+Written 2026-12-09 after card #2621, whose analysis is [analysis-card-2621-2026-12-09.md](analysis-card-2621-2026-12-09.md). The case is captured for replay in [test-cases/2026-12-09-card-2621-inbox-clear/](test-cases/2026-12-09-card-2621-inbox-clear/README.md) (local only, not committed): the chat thread, the issue, the code commit, the five transcripts, every model call and two scripts that collect and measure a new run. The measures in section 6 are checked against it. Code paths are in the code repository, and `infra:` paths in the infra repository.
 
 ## Summary
 
@@ -128,7 +128,9 @@ The planner class has 30 minutes of agent time for the whole card ([infra policy
 | 4 | Reasoning and steps on the session tab | During a call over 30 s the card shows the now line and the reasoning so far |
 | 5 | The planner's time per session | No planner session cut by the card's total time |
 
-Each item is one pull request, in this order. Item 1 is the largest: about 15 files over `internal/policy`, `internal/factoryd` and `internal/console`, plus the policy file.
+Each item is one pull request, in this order.
+
+**The replay.** After items 1 and 3, the same intent is filed again from the captured case, once on the direct track and once on the plan track, and measured with its `tools/measure.py`. The baseline: 49 min 13 s, 2.35 EUR, 77 calls, 4.64 million prompt tokens, no code. The real fix is 325 changed lines, 269 of them tests, which fits the direct bound of 600. A replay needs what does not exist yet: a copy of the code repository at `5564add0` without the CI file that pushes images, its project file, a driver that files one issue on a chosen track, and fixed answers to the planner's questions. The case's README lists them. Item 1 is the largest: about 15 files over `internal/policy`, `internal/factoryd` and `internal/console`, plus the policy file.
 
 ## Not verified
 
