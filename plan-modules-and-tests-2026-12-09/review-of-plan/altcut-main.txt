@@ -1,0 +1,4 @@
+the plan's cut, phase order: 22 packages, largest [('workflow', 14782), ('ladder', 13990)]; references between packages 7779; upward 2869, of them behaviour 883
+run engine as one package: 17 packages, largest [('engine', 66107), ('digest', 9339)]; references between packages 4889; upward 1852, of them behaviour 552
+run engine and digest as one: 16 packages, largest [('engine', 75446), ('upkeep', 7045)]; references between packages 4113; upward 1665, of them behaviour 484
+session apart, the rest of the engine and digest as one: 17 packages, largest [('engine', 63132), ('session', 12314)]; references between packages 4902; upward 1893, of them behaviour 567

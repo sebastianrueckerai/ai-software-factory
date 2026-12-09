@@ -1,0 +1,23 @@
+misc       up names    0  behaviour    0 data    0 | sites behaviour    0 data    0
+objects    up names    7  behaviour    4 data    3 | sites behaviour    7 data    6
+kube       up names   62  behaviour    4 data   58 | sites behaviour    4 data  172
+metrics    up names   76  behaviour    9 data   67 | sites behaviour   15 data  164
+forge      up names   78  behaviour   26 data   52 | sites behaviour   48 data  207
+store      up names  226  behaviour   81 data  145 | sites behaviour  109 data  338
+projects   up names   50  behaviour   16 data   34 | sites behaviour   31 data   92
+routines   up names   70  behaviour   27 data   43 | sites behaviour   37 data   97
+chain      up names   94  behaviour   32 data   62 | sites behaviour   45 data  126
+freeze     up names   99  behaviour   29 data   70 | sites behaviour   83 data  222
+roll       up names  136  behaviour   53 data   83 | sites behaviour  141 data  491
+messenger  up names  126  behaviour   36 data   90 | sites behaviour   68 data  189
+upkeep     up names  146  behaviour   40 data  106 | sites behaviour   97 data  500
+intake     up names  137  behaviour   58 data   79 | sites behaviour   94 data  181
+agentdoc   up names  333  behaviour   69 data  264 | sites behaviour  106 data  567
+proofs     up names  189  behaviour   62 data  127 | sites behaviour  114 data  424
+session    up names  193  behaviour   72 data  121 | sites behaviour  114 data  303
+gates      up names  268  behaviour   80 data  188 | sites behaviour  193 data  601
+planning   up names  248  behaviour   99 data  149 | sites behaviour  234 data  514
+ladder     up names  185  behaviour   73 data  112 | sites behaviour  172 data  364
+workflow   up names   30  behaviour   13 data   17 | sites behaviour   21 data   36
+digest     up names    0  behaviour    0 data    0 | sites behaviour    0 data    0
+total up names 2753, behaviour 883, data 1870; sites behaviour 1733, data 5594

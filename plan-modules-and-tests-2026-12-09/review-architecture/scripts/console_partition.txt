@@ -1,0 +1,7 @@
+# Proposed packages for internal/console: package <- file stems.
+@order web | board actions docs | chat
+web: console oauth access events session_store ports projects messengers notifications digest_handler stamp markup moment buttons prompts mcp
+actions: actions board_actions approvals autonomy capreset ledger answer edits
+board: board cases opened faceview facekinds life refs resources room routine_drawer routines metrics alerts pool inbox inbox_kinds
+chat: chat chat_budget chat_codemap chat_page_tools chat_reads chat_search chat_sessions chat_title chat_tokens chat_tools compact threads wake wakereply watches notes analysis research tell_card tool_checks toolschema routine_tools filing_flags
+docs: agentdoc docs_merge docs_read docs_render docs_write

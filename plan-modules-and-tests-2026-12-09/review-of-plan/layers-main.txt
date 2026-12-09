@@ -1,0 +1,123 @@
+package    layer | up: names(beh/data) sites(beh/data) | same layer: names(beh/data) sites(beh/data)
+misc       0 |    0/   0      0/    0 |    0/   0      0/    0
+forge      1 |   20/  38     39/  149 |   12/  21     44/   80
+kube       1 |    4/  57      4/  147 |    0/   5      0/   25
+metrics    1 |    5/  36     11/   46 |    4/  33      4/  118
+objects    1 |    1/   0      3/    0 |    3/   3      4/    6
+store      1 |   81/ 155    109/  338 |    8/  13     26/   24
+agentdoc   2 |   69/ 316    106/  567 |    9/  26      9/   37
+chain      2 |   18/  41     29/   80 |   18/  31     35/  112
+freeze     2 |   24/  56     71/  187 |    7/  21     15/   37
+intake     2 |   58/  83     94/  181 |   12/  26     19/   67
+messenger  2 |   36/  94     68/  189 |    4/   3      4/    3
+projects   2 |   10/  15     19/   53 |    6/  19     12/   39
+roll       2 |   46/  72    124/  472 |   17/  34     31/   72
+routines   2 |    9/  26     17/   63 |   21/  22     24/   46
+upkeep     2 |   32/  91     85/  433 |   55/  62    166/  236
+gates      3 |   38/  96    141/  177 |   96/ 214    138/ 1094
+ladder     3 |   73/ 115    172/  364 |   75/ 151    223/  747
+planning   3 |   85/ 121    213/  425 |   57/  93    141/  506
+proofs     3 |    9/   9     24/   12 |   53/ 121     90/  412
+session    3 |   37/  45     72/  148 |   46/  90     56/  170
+digest     4 |    0/   0      0/    0 |    8/  23      9/   43
+workflow   4 |    0/   0      0/    0 |   13/  17     21/   36
+total        |  655/1466   1401/ 4031 |  524/1028   1071/ 3910
+pairs of packages with behaviour references in both directions:
+  agentdoc <-> gates : 17 / 2 names
+  agentdoc <-> session : 24 / 2 names
+  chain <-> forge : 27 / 1 names
+  chain <-> gates : 1 / 3 names
+  chain <-> kube : 28 / 1 names
+  chain <-> ladder : 6 / 5 names
+  chain <-> projects : 4 / 1 names
+  chain <-> roll : 2 / 1 names
+  chain <-> session : 7 / 5 names
+  chain <-> store : 4 / 1 names
+  chain <-> upkeep : 7 / 10 names
+  chain <-> workflow : 3 / 5 names
+  digest <-> freeze : 3 / 6 names
+  digest <-> gates : 22 / 15 names
+  digest <-> intake : 5 / 15 names
+  digest <-> ladder : 39 / 44 names
+  digest <-> messenger : 4 / 13 names
+  digest <-> planning : 13 / 16 names
+  digest <-> projects : 2 / 1 names
+  digest <-> proofs : 9 / 1 names
+  digest <-> roll : 3 / 4 names
+  digest <-> session : 5 / 10 names
+  digest <-> store : 28 / 10 names
+  digest <-> workflow : 8 / 13 names
+  forge <-> gates : 1 / 26 names
+  forge <-> intake : 3 / 20 names
+  forge <-> planning : 1 / 18 names
+  forge <-> projects : 5 / 72 names
+  forge <-> roll : 2 / 39 names
+  forge <-> session : 4 / 10 names
+  forge <-> store : 6 / 3 names
+  forge <-> workflow : 3 / 41 names
+  freeze <-> gates : 1 / 2 names
+  freeze <-> intake : 4 / 2 names
+  freeze <-> ladder : 13 / 12 names
+  freeze <-> roll : 1 / 1 names
+  freeze <-> session : 3 / 1 names
+  freeze <-> workflow : 1 / 10 names
+  gates <-> intake : 7 / 2 names
+  gates <-> ladder : 22 / 24 names
+  gates <-> metrics : 6 / 1 names
+  gates <-> planning : 20 / 23 names
+  gates <-> projects : 2 / 1 names
+  gates <-> proofs : 16 / 36 names
+  gates <-> roll : 5 / 5 names
+  gates <-> session : 38 / 14 names
+  gates <-> store : 69 / 10 names
+  gates <-> upkeep : 1 / 3 names
+  gates <-> workflow : 23 / 37 names
+  intake <-> ladder : 23 / 11 names
+  intake <-> planning : 10 / 10 names
+  intake <-> projects : 4 / 2 names
+  intake <-> roll : 6 / 5 names
+  intake <-> session : 2 / 4 names
+  intake <-> store : 37 / 1 names
+  intake <-> workflow : 6 / 16 names
+  kube <-> roll : 1 / 4 names
+  kube <-> session : 1 / 36 names
+  kube <-> workflow : 1 / 6 names
+  ladder <-> messenger : 8 / 11 names
+  ladder <-> metrics : 2 / 1 names
+  ladder <-> planning : 18 / 14 names
+  ladder <-> projects : 4 / 6 names
+  ladder <-> proofs : 11 / 1 names
+  ladder <-> roll : 8 / 14 names
+  ladder <-> routines : 3 / 2 names
+  ladder <-> session : 22 / 12 names
+  ladder <-> store : 89 / 37 names
+  ladder <-> upkeep : 2 / 10 names
+  ladder <-> workflow : 29 / 28 names
+  messenger <-> session : 6 / 9 names
+  messenger <-> store : 16 / 1 names
+  metrics <-> projects : 1 / 1 names
+  metrics <-> workflow : 1 / 7 names
+  planning <-> proofs : 3 / 9 names
+  planning <-> roll : 4 / 7 names
+  planning <-> session : 17 / 9 names
+  planning <-> store : 70 / 7 names
+  planning <-> workflow : 69 / 39 names
+  projects <-> roll : 2 / 8 names
+  projects <-> session : 2 / 3 names
+  projects <-> store : 3 / 1 names
+  projects <-> upkeep : 1 / 17 names
+  proofs <-> session : 7 / 11 names
+  proofs <-> store : 25 / 1 names
+  proofs <-> workflow : 8 / 2 names
+  roll <-> session : 3 / 4 names
+  roll <-> store : 25 / 1 names
+  roll <-> upkeep : 2 / 6 names
+  roll <-> workflow : 13 / 10 names
+  routines <-> store : 9 / 1 names
+  routines <-> upkeep : 10 / 10 names
+  routines <-> workflow : 3 / 4 names
+  session <-> store : 35 / 1 names
+  session <-> upkeep : 7 / 8 names
+  session <-> workflow : 27 / 43 names
+  store <-> workflow : 9 / 82 names
+  upkeep <-> workflow : 9 / 23 names

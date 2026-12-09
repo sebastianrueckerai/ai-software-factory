@@ -1,0 +1,17 @@
+declared in production code of internal/factoryd, by kind (exported / unexported):
+  func      476 /  1626
+  method   2175 /  1548
+  type      672 /   295
+  const     841 /   886
+  var        92 /   376
+  field    3757 /  1145
+unexported names that production code of another candidate package references (they must be exported):
+  func      399 names,   1366 sites
+  method    293 names,    825 sites
+  type       78 names,    255 sites
+  const     187 names,    494 sites
+  var        61 names,    146 sites
+  field     222 names,   2571 sites
+  total 1240 names, 5657 sites
+unexported names that test files reference (decision 3 makes each one exported, reached another way, or its test rewritten): 1443; by kind: {'field': 262, 'const': 306, 'method': 272, 'func': 411, 'var': 87, 'type': 105}
+   of them exported anyway by the cut: 529

@@ -1,0 +1,27 @@
+tables: 69; named in SQL of internal/factoryd: 60
+tables written by two or more candidate packages: 9
+   tasks                forge intake messenger planning roll store workflow
+   cases                digest freeze intake ladder
+   approval_requests    gates ladder store
+   alerts               chain intake
+   case_steps           freeze ladder
+   events               ladder store
+   chat_conversations   freeze messenger
+   chat_tokens          freeze messenger
+   project_mirrors      forge projects
+tables read or written by two or more candidate packages: 23
+   tasks                16: chain forge freeze gates intake ladder messenger metrics planning projects proofs roll routines store upkeep workflow
+   events               8: digest gates ladder messenger metrics proofs roll store
+   cases                6: digest freeze intake ladder metrics store
+   alerts               4: chain intake metrics roll
+   plan_revisions       4: gates ladder metrics planning
+   case_steps           3: freeze ladder metrics
+   approval_requests    3: gates ladder store
+   merge_queue          3: gates store workflow
+   project_mirrors      2: forge projects
+   chat_conversations   2: freeze messenger
+   task_deps            2: planning store
+   queue_pauses         2: roll workflow
+   intake_events        2: roll store
+   releases             2: metrics roll
+SQL statements that name two or more tables: 85; by package: [('store', 17), ('metrics', 16), ('messenger', 12), ('ladder', 9), ('roll', 6), ('planning', 5), ('gates', 5), ('digest', 3)]

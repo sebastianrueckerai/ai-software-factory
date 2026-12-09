@@ -1,0 +1,5 @@
+Runner.Merge                 type checker:    0 tests (0 call it directly) | codemap:    0, of them right    0
+Runner.GateAudit             type checker:    0 tests (0 call it directly) | codemap:    0, of them right    0
+Runner.RunReport             type checker:    0 tests (0 call it directly) | codemap:    0, of them right    0
+Runner.RollCommit            type checker:    0 tests (0 call it directly) | codemap:    0, of them right    0
+PGStore.Task                 type checker:   42 tests (37 call it directly) | codemap:    0, of them right    0

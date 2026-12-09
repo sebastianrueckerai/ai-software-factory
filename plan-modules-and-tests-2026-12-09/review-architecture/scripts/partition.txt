@@ -1,0 +1,37 @@
+# Proposed packages for internal/factoryd: package <- file stems (production files).
+# store.go, activities.go and the workflow files are split by declaration, see partition.py.
+# @order lists the layers, lowest first; a package may reference its own and lower layers only.
+@order forge kube objects model notify | card | ask | ci checks session budget intake | plan gate review criteria delivery alerts provider routines upkeep follow mirror docs projects chatstore | brief digest figures | ladder | taskflow | runtime fixtures
+card: store event_store events event_bus kinds project title cardblock groups deps tracks terms report
+forge: forgejo forgejoproject hostkey github
+kube: kube podlog places
+objects: s3 sigv4 timeline session
+model: litellm supervisor answer answers label digest image_look operator
+notify: telegram discord sender messenger_store
+session: runner sandbox supervise checkin death sessiondeath sessiontime livesession wippush carry limits facts opencode proxy message surge repomap pushrules evidence room roomwait roomtext delegate design completion
+ask: cases cases_events caseface escalation humanquestion chat_escalation cardhold ask_anchors settle
+ladder: ladder rung1 rung2 runganswer rungconv act actions actionform casefacts cases_heal faces faces_copy wakes wakereply pokes roomfacts
+gate: gates gatesupervisor gatetrigger gatewatch
+review: reviewfan reviewdiff claims cheat audit
+criteria: criteria verdict proofjudgment proofsatmain prover judgement holdout
+checks: failedtests junit killedcheck
+plan: plan planguard planmap planparts replan rounds namer toplan ready sizing thin
+delivery: queue land roll rolltask rollrevert rollwait revert grouprevert release releaseapi releasekeeper mainfix chainpoll deployment_health receipt
+follow: followmove followpass followfail
+ci: ci cimetrics buildvm registry
+intake: intake intake_switch refusal
+alerts: signozwebhook alerts projectalerts monitor incidents kernelline platformcard clusterstore clusterfacts dephealth
+provider: provideroutage providerfreeze freezecard retryswitch retrywait
+routines: routines routine_run routine_schedules routine_store routine_workflow
+upkeep: bumppass bumptrial bumpadapt scanpass scan_pod templateupdate imager upstream_pod update_pod toolpark branchsweep schemasync
+mirror: mirror
+docs: agentdoc agentdocloop
+budget: monthcap chat_budget_card
+projects: policy register remove
+brief: cardbrief cardbrief_read source_briefs session_brief
+digest: carddigest carddigest_detail carddigest_flags carddigest_render carddigest_timeline boarddigest cardpages card_editor
+figures: metrics analytics
+chatstore: chat chat_tokens console_store console_sessions notes
+taskflow: workflow workflow_stages bounded temporal activities
+runtime: passes workgate spans meters platform_unix meaning prompts
+fixtures: fixture fixture_export fixture_mask context_export contextfixture faceexport pgexport pgexport_faces pgexport_freezecard pgexport_pg_split_move_2d pgexport_pg_split_move_3d pgexport_pg_split_move_3e pgexport_pg_split_move_3f pgexport_pg_split_move_3g

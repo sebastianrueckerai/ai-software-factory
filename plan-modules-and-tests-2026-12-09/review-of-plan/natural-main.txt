@@ -1,0 +1,3 @@
+calls between Runner methods of two files (shared helpers left out): 444; cross a candidate package: 285 (64%); with shuffled labels: mean 90%, lowest of 300 77%
+behaviour references between two production files (distinct names per file pair): 4552; cross a candidate package: 77%; with shuffled labels: mean 94%, lowest of 100 91%
+the same inside the run engine (session, proofs, gates, planning, ladder, workflow): 1486; cross: 54%; shuffled: mean 81%, lowest 72%

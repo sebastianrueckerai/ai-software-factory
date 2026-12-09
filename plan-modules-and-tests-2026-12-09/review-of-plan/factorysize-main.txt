@@ -1,0 +1,14 @@
+== upward by the layer table
+   data seeds 480; with the types and constants their declarations need: 378 types (6678 lines), 289 constants (611 lines)
+   methods on those types: 1595 (43509 lines); movable as they are (no I/O, reach only moved code): 226 (1752 lines); must be rewritten or the type cannot move: 1369 (41757 lines)
+   types with methods that cannot move with them: 59; largest: [('Runner', 700), ('taskRun', 180), ('Forgejo', 160), ('ChainPoller', 47), ('Registrar', 37), ('Imager', 20), ('Supervisor', 16), ('Timeline', 16), ('UpstreamPod', 15), ('Opencode', 11), ('CardEditor', 9), ('ForgejoConfig', 8), ('LiteLLMAdmin', 8), ('GateWatch', 8)]
+   candidate packages the moved types and constants come out of: [('workflow', 173), ('ladder', 84), ('session', 79), ('digest', 74), ('gates', 72), ('intake', 30), ('planning', 30), ('kube', 27), ('store', 15), ('projects', 14), ('chain', 14), ('proofs', 12), ('upkeep', 10), ('roll', 10), ('freeze', 6), ('routines', 6), ('forge', 5), ('messenger', 2), ('metrics', 2), ('objects', 1), ('agentdoc', 1)]
+   files they come out of: 125 of 227
+== upward or sideways (the rule "imports only lower layers")
+   data seeds 765; with the types and constants their declarations need: 461 types (7508 lines), 459 constants (985 lines)
+   methods on those types: 2205 (52350 lines); movable as they are (no I/O, reach only moved code): 266 (2069 lines); must be rewritten or the type cannot move: 1939 (50281 lines)
+   types with methods that cannot move with them: 63; largest: [('Runner', 700), ('PGStore', 565), ('taskRun', 180), ('Forgejo', 160), ('ChainPoller', 47), ('Registrar', 37), ('Imager', 20), ('Supervisor', 16), ('Timeline', 16), ('UpstreamPod', 15), ('Opencode', 10), ('CardEditor', 9), ('ForgejoConfig', 8), ('LiteLLMAdmin', 8)]
+   candidate packages the moved types and constants come out of: [('workflow', 178), ('gates', 137), ('session', 111), ('ladder', 110), ('digest', 74), ('planning', 50), ('intake', 42), ('kube', 30), ('proofs', 30), ('store', 26), ('upkeep', 24), ('roll', 23), ('chain', 23), ('projects', 18), ('routines', 10), ('freeze', 9), ('messenger', 8), ('metrics', 8), ('forge', 5), ('agentdoc', 3), ('objects', 1)]
+   files they come out of: 142 of 227
+== data used from another candidate package (phase 1 wording): 1155 types and constants
+== of the 667 types and constants referenced upward: 565 (5139 lines) have one lowest user package and could move down to it; 102 (2150 lines) are used by two packages of the lowest layer and need a base package

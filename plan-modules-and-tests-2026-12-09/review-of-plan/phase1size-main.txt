@@ -1,0 +1,6 @@
+types and constants that move: 608
+  production, internal/factoryd        sites   8334 in  191 files
+  production, other packages           sites   1021 in   49 files
+  test, internal/factoryd              sites  16290 in  264 files
+  test, other packages                 sites   3480 in  150 files
+  total sites 29125 in 654 files

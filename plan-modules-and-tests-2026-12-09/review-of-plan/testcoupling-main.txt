@@ -1,0 +1,32 @@
+package   testfiles | use helper of a test file in another package | use fakeStore | touch Runner | private names: home / other package
+-            34 |   20 |    3 |    2 |    0 /    9 | movable as is: 14
+agentdoc     11 |    4 |    0 |    1 |    6 /    5 | movable as is: 4
+chain         8 |    7 |    3 |    3 |    8 /    5 | movable as is: 0
+digest       11 |    8 |    5 |    6 |    6 /    5 | movable as is: 3
+forge        12 |    7 |    4 |    3 |   10 /    4 | movable as is: 0
+freeze        8 |    8 |    6 |    2 |    5 /    5 | movable as is: 0
+gates        25 |   20 |   13 |   15 |   21 /   20 | movable as is: 0
+intake       10 |    8 |    8 |    3 |    5 /    4 | movable as is: 2
+kube         12 |    8 |    1 |    1 |    6 /    5 | movable as is: 2
+ladder       26 |   22 |   14 |   15 |   20 /   17 | movable as is: 2
+messenger    13 |   11 |    1 |    1 |    6 /    3 | movable as is: 2
+metrics       7 |    2 |    0 |    0 |    3 /    0 | movable as is: 2
+misc          1 |    0 |    0 |    0 |    0 /    1 | movable as is: 0
+objects       3 |    1 |    0 |    0 |    3 /    1 | movable as is: 0
+planning     17 |   17 |   15 |   16 |   13 /   10 | movable as is: 0
+projects     11 |   10 |    3 |    0 |    4 /    4 | movable as is: 0
+proofs        5 |    5 |    4 |    5 |    5 /    5 | movable as is: 0
+roll         13 |   13 |    7 |    4 |   10 /    3 | movable as is: 0
+routines      5 |    5 |    5 |    3 |    1 /    3 | movable as is: 0
+session      25 |   19 |    9 |   11 |   22 /   13 | movable as is: 2
+store        26 |   16 |   11 |    6 |    7 /   10 | movable as is: 6
+upkeep       13 |   12 |    7 |    9 |   13 /    9 | movable as is: 0
+workflow     27 |   22 |   16 |   12 |   15 /   11 | movable as is: 2
+total       323 |  245 |  135 |  118 |  189 /  152 | movable as is: 41
+distinct helpers used across candidate packages: 1257
+most used: [(('store_test', '', 'tasks'), 100), (('store_test', '', 'fakeStore'), 83), (('session_test', '', 'fakeObjectStore'), 81), (('store_test', '', 'newFakeStore'), 66), (('store_test', 'fakeStore', 'CreateTask'), 51), (('store_test', '', 'events'), 47), (('activities_test', '', 'execActivity'), 47), (('store_test', '', 'pgStore'), 40), (('runner_test', '', 'newFakeKube'), 39), (('store_test', 'fakeStore', 'Task'), 37), (('intake_test', '', 'fakeWorkflows'), 35), (('supervisor_test', '', 'fakeLiteLLM'), 33), (('supervisor_test', '', 'testSupervisorModel'), 32), (('supervisor_test', 'fakeLiteLLM', 'srv'), 30), (('supervisor_test', '', 'content'), 27)]
+distinct private production names that test files use: 1181
+test files with a home package: 289; pull request 1 cannot move them with a diff of imports and qualifiers only: 245
+   reasons (a file can have several): helper from a test file of another package 225, private name of another package 143, Runner 116
+   test lines in those files: 193523 of 204004
+   still blocked when every fake of kube, forge, objects and metrics is already importable: 243 (193046 test lines)

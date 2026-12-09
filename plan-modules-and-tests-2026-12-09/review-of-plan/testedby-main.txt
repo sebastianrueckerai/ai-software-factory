@@ -1,0 +1,8 @@
+production funcs and methods: 5795; a test reaches (through test code) 1874; exported among those 1199; unexported 675
+   reached by no test through test code: 3921
+   tests per reached symbol: median 2, p90 11, max 1400; symbols with over 50 tests: 39
+codemap, exact references only: symbols with an answer 653 of 1874 that have one; pairs found 4552 of 17049 (recall 27%), pairs wrong 112 (precision 98%)
+   missed entirely: 1221, of them methods 1194
+codemap, with by-name matches: symbols with an answer 1119 of 1874 that have one; pairs found 7626 of 17049 (recall 45%), pairs wrong 1538 (precision 83%)
+   missed entirely: 755, of them methods 732
+exported Runner methods: 202; with tests by the type checker 99; with any test by codemap 75

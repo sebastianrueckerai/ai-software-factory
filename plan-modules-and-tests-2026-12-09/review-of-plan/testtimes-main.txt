@@ -1,0 +1,10 @@
+packages: {'pg': ('pass', 70.441), 'factoryd': ('pass', 288.314)}
+results: {('factoryd', 'pass'): 4824, ('pg', 'pass'): 410, ('factoryd', 'skip'): 31}
+factoryd, reaches postgres         n   345  sum    34.2 s  mean   99.1 ms  median    50 ms  p90    260 ms  max    1.1 s
+factoryd, reaches fake             n  2332  sum   221.7 s  mean   95.1 ms  median     0 ms  p90     70 ms  max   12.3 s
+factoryd, reaches none             n  2147  sum    29.3 s  mean   13.7 ms  median     0 ms  p90     10 ms  max    2.8 s
+factoryd/pg (all on Postgres)      n   410  sum    70.3 s  mean  171.6 ms  median    70 ms  p90    250 ms  max   28.9 s
+every Postgres test, both packages n   755  sum   104.5 s  mean  138.5 ms  median    60 ms  p90    260 ms  max   28.9 s
+2,340-test move, by the plan (median x count): 117 s; by the mean of the 345: 231 s; by the mean of all Postgres tests: 323 s; the fake tests take 222 s today
+factoryd Postgres tests: fastest 30 ms, p10 30 ms, p25 40 ms
+fake tests: share under 10 ms 64%; the slowest 5% hold 87% of their time

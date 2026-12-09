@@ -1,0 +1,6 @@
+upward data names (measure.py order): 2047
+  plain const                  names   563  sites  1127
+  plain field                  names  1108  sites  4155
+  plain type                   names   338  sites  1509
+  service type or its field    names    38  sites   465
+  by service type: [(11, 265, 'PGStore'), (10, 165, 'Runner'), (6, 13, 'Timeline'), (2, 2, 'Namer'), (1, 9, 'Registrar'), (1, 3, 'Completion'), (1, 2, 'BuildVMs'), (1, 1, 'taskRun'), (1, 1, 'SigNoz'), (1, 1, 'GateWatch'), (1, 1, 'Forgejo'), (1, 1, 'ChainPoller')]
