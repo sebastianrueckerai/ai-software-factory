@@ -7,7 +7,7 @@ Written 2026-12-09 after card #2621, whose analysis is [analysis-card-2621-2026-
 1. **Whoever files a card decides its track: direct or plan.** The card size goes. Budget, agent time and the line bound come from the track.
 2. **One measured correction:** when a direct card's diff passes the direct track's line bound, the check-in decides whether it goes on or is replanned. The push rule and the merge gate stop checking the same number.
 3. **A session shows what it does while it runs:** reasoning, tool calls and a "now" line on the card, with older steps folded.
-4. **Planner steps hand on what they read,** and they read code with the code tools, not the shell.
+4. **The code is explored once and remembered.** The repo-map step becomes an exploration step on `small` that files a code memory: the places that matter, with their excerpts. Every later step starts from it and adds only what it finds new.
 5. **Display limits leave the model's input,** so no filing loops on a length refusal.
 
 ## 1. The track, decided once
@@ -70,28 +70,43 @@ The line bound is checked in three places: the worker's push rule, the superviso
 3. **A "now" line written by code:** "thinking 3 min 51 s, 116k tokens in context" or "reading internal/console/chat.go 380-620". It comes from the bus, as the chat's thinking line does.
 4. **The path above the log:** "plan: step 2 of 4, spec" ([planparts.go:52-62](../ai-software-factory-code/internal/factoryd/planparts.go)).
 
-## 3. Fewer code reads, and nothing thrown away between steps
+## 3. The code is explored once and remembered
 
-### Measured on #2621 (transcripts read)
+### Today
 
-- `internal/console/chat.go` was read 26 times across five sessions, and `internal/factoryd/chat.go` 21 times.
-- The second criteria session read the same ranges as the first.
-- The planners ran 56 `rg`, `sed` and `cat` commands, against 4 `outline` calls.
-- The spec session had found the two faults by 11:43. The issue the project agent wrote at 11:27 already named both.
+- **The repo map carries over, but holds nothing about the card.** The repo-map step runs first on `small` and files directories, conventions and the check command ([planmap.go:117](../ai-software-factory-code/internal/factoryd/planmap.go), [answers.go:87](../ai-software-factory-code/internal/answers/answers.go)). Every planner session gets it as `REPO_MAP` ([runner.go:3450](../ai-software-factory-code/internal/factoryd/runner.go)).
+- **Every step rebuilds the picture of the relevant code from scratch.** On #2621:
+  - `internal/console/chat.go` was read 26 times across five sessions, and `internal/factoryd/chat.go` 21 times.
+  - The second criteria session read the same ranges as the first.
+  - The planners ran 56 `rg`, `sed` and `cat` commands, against 4 `outline` calls.
+  - The spec session found by 11:43 the two faults the project agent had named in the issue at 11:27.
+- **Only filed parts travel.** `earlierParts` passes the filed spec and criteria to later steps ([planparts.go:433-451](../ai-software-factory-code/internal/factoryd/planparts.go)), not the code a step read.
 
-### Proposal
+### Proposal: one code memory, built once
 
-1. **No shell for the planner profiles.** They keep `read`, `outline`, `grep`, `glob` and the gateway's code tools. Every read then has a path and a range that code can record. Files: `internal/prompts/profiles/planner-*.yaml`.
-2. **The read set travels.**
-   - When a session ends, code derives its read set from the transcript: path, range and times read.
-   - The next step's context gets "Code already read", one line per range, most read first, with no content. The step fetches depth with `read`.
-   - When the project agent files a card, its own reads become the first read set, from the chat's stored tool calls.
-   - Files: [planparts.go](../ai-software-factory-code/internal/factoryd/planparts.go), [plan.go:3066](../ai-software-factory-code/internal/factoryd/plan.go) `planGuide`.
-3. **Conclusions travel too.**
-   - `earlierParts` passes the filed parts already ([planparts.go:433-451](../ai-software-factory-code/internal/factoryd/planparts.go)).
-   - The spec part gains one field, `sites`: the places that change, with path, range and one line each.
-4. **One session per step stays.** A shared session would carry about 150,000 tokens into the cards step on every call.
-5. **No research subagent now.** Measure again after items 1 to 3 first. Sessions already have `digest` on `small` and did not call it.
+1. **The repo-map step becomes the exploration step.**
+   - It is still the first step, on `small`, with the code tools: `outline`, `grep`, `read` and the gateway's code tools, and no shell.
+   - Its input is the card's intent and, when the project agent filed the card, the chat's own reads from its stored tool calls.
+   - It files the directory map as today, plus a **code memory**: each place that matters for the card, with path, range, the excerpt and one line on why it matters.
+   - It is one specialised agent with one job. Its profile says what a useful excerpt is, and its filing tool refuses a memory with no excerpts.
+2. **The code memory is the one hand-over between steps.** It replaces the read list, so there is one mechanism, not two.
+   - Every later step starts from it: spec, criteria and cards on the plan track, and the coding session on either track.
+   - A step that reads something the memory lacks adds it with one tool, `remember`: path, range, excerpt and why. The next step sees the addition. Nothing is read twice to rebuild what an earlier step knew.
+   - The memory is stored with the card, so a session restarted after its time limit resumes from it.
+3. **Each step's brief takes what it needs from the memory.**
+   - Spec and cards: the whole memory.
+   - Criteria: the spec's change sites and their excerpts. Criteria judges behaviour more than code.
+   - The coding session: the whole memory and the spec's change sites.
+4. **The direct track needs no exploration step.** When the project agent filed the card, its reads are the code memory, and the coding session starts from them. A direct card a human filed without reads starts with the exploration step, then codes.
+5. **No shell for the planner profiles.** Their reads go through the code tools, which return excerpts and leave a record. Files: `internal/prompts/profiles/planner-*.yaml`.
+6. **One session per step stays.** A shared session would carry about 150,000 tokens into the cards step on every call. The memory carries what matters at a fraction of that.
+
+### Files
+
+- The exploration step's answer and filing: [answers.go](../ai-software-factory-code/internal/answers/answers.go), [planmap.go](../ai-software-factory-code/internal/factoryd/planmap.go), `internal/prompts/profiles/repo-map.yaml`.
+- The `remember` tool: the gateway's tools ([tools.go](../ai-software-factory-code/internal/gateway/tools.go)).
+- The memory in each brief: [runner.go:3450](../ai-software-factory-code/internal/factoryd/runner.go), [plan.go:3066](../ai-software-factory-code/internal/factoryd/plan.go) `planGuide`.
+- The chat's reads into the card: the chat's `new_card` filing ([chat_tools.go](../ai-software-factory-code/internal/console/chat_tools.go)).
 
 ## 4. Display limits leave the model's input
 
@@ -109,7 +124,7 @@ The planner class has 30 minutes of agent time for the whole card ([infra policy
 |---|---|---|
 | 1 | The track decided once: the filer decides, the track step only for an issue without one, size removed | No sizing row for a card that has a track. A direct card's first session starts within a minute of filing |
 | 2 | Display limits out of the schema | No length refusal in any filing |
-| 3 | No shell for the planners, and the read set travels | A criteria session's prompt tokens fall by half against #2621's 1.6 million |
+| 3 | The exploration step and the code memory, no shell for the planners | A file range read once in a card's whole run. A criteria session's prompt tokens at most half of #2621's 1.6 million. A direct card filed by the chat starts coding with no exploration step |
 | 4 | Reasoning and steps on the session tab | During a call over 30 s the card shows the now line and the reasoning so far |
 | 5 | The planner's time per session | No planner session cut by the card's total time |
 
