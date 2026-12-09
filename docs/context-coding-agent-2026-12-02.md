@@ -1,6 +1,6 @@
 # The coding agent's whole context
 
-**Status (2026-12-08):** what the code repository's main plus pull request #2568 builds for a coding card, at `82789674`. The texts in sections 1, 3 and 5 are taken from that code. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-09):** what the code repository's main builds for a coding card, at `74e62ed1`. The texts in sections 1, 3 and 5 are taken from that code. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, what the harness adds to it, the tool list, the first message. Everything after that enters only when the agent calls a tool.
 
@@ -338,4 +338,4 @@ The text names "due.go:88". Lines move with a merge. Name the function or the ty
 
 ## Not built yet
 
-Nothing. Main plus pull request #2568 builds everything above. The pull request is not merged yet.
+Nothing. Main builds everything above.
