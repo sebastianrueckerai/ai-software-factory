@@ -1,0 +1,21 @@
+forge: forgejo forgejoproject github mirror land
+kube: kube podlog clusterfacts clusterstore hostkey kernelline
+objects: s3 sigv4
+workflow: workflow workflow_stages temporal queue surge
+planning: plan replan planparts planmap rounds deps toplan planguard
+session: runner opencode checkin supervise supervisor wippush session livesession sandbox sessiondeath death
+gates: gates verdict criteria receipt audit reviewfan reviewdiff gatewatch gatesupervisor gatetrigger claims cheat
+proofs: prover proofjudgment proofsatmain holdout evidence
+ladder: ladder act rung1 rung2 casefacts cases cases_events cases_heal escalation humanquestion runganswer chat_escalation actions
+digest: carddigest carddigest_detail carddigest_timeline carddigest_flags carddigest_render cardbrief cardbrief_read boarddigest cardpages faces faces_copy caseface
+intake: intake signozwebhook alerts projectalerts intake_switch
+roll: rolltask roll rollrevert rollwait releasekeeper release releaseapi deployment_health revert grouprevert mainfix
+chain: chainpoll ci cimetrics failedtests junit killedcheck
+projects: register registry project remove templateupdate schemasync policy
+routines: routines routine_store routine_run routine_schedules routine_workflow
+upkeep: upstream_pod bumptrial bumppass bumpadapt scan_pod scanpass update_pod followmove followpass followfail buildvm imager image_look
+messenger: chat messenger_store telegram discord sender wakes pokes wakereply message
+freeze: freezecard monthcap provideroutage providerfreeze retryswitch chat_budget_card chat_tokens
+agentdoc: agentdoc agentdocloop fixture fixture_export fixture_mask context_export contextfixture
+store: store event_store console_store console_sessions events event_bus timeline
+metrics: metrics meters spans analytics
