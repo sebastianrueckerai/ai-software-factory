@@ -2,7 +2,7 @@
 
 The project agent is the agent of the console's chat.
 
-**Status (2026-12-09):** what the code repository's main builds for the chat, at `74e62ed1`. The texts in sections 1, 3 and 5 are taken from that code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
+**Status (2026-12-10):** what the code repository's main builds for the chat, at `099553de7`. The texts in sections 1, 3 and 5 are taken from that code, the project's part from the console's test project. Section "Not built yet" at the end lists what main does not do yet.
 
 The context has four parts, in this order: the system prompt, the facts of the thread, the tool list, the thread's messages. Everything after that enters only when the agent calls a tool.
 
@@ -118,7 +118,7 @@ No card is open.
 
 The chat has 82 tools in three groups. A human's role and the project decide which of them a thread has.
 
-### Core, 46 tools: each with its line and its fields, in every turn
+### Core, 46 tools: each with its line, in every turn
 
 `manual` first, then the four complex tools.
 
@@ -168,12 +168,263 @@ chat_search: Search every thread of the project, every human's, for text, at mos
 inbox: The factory's thread: open asks first, then the newest rows, filtered by query, paged by before.
 watch_card: Watch a card: its moves wake this thread.
 unwatch_card: End this thread's watch on a card.
-set_timer: Wake this thread later with a note, for a card, a time, or the human's answer once its ask closed.
+set_timer: Wake this thread later with a note, at a time or after the human's answer once its ask closed.
 ````
 
 The line in square brackets is not in the context. It marks the complex tools for you.
 
 A turn that reads a wake's reply has one more core tool, `read_reply`: End the read of a wake's reply with its outcome. No other turn has it, and the count above leaves it out.
+
+### The fields of the complex tools
+
+The line of each complex tool is above. Its fields are these, as the wire carries them.
+
+`new_card`
+
+````
+{
+ "properties": {
+  "acceptance": {
+   "description": "acceptance tests, one line each",
+   "items": {
+    "type": "string"
+   },
+   "maxItems": 10,
+   "minItems": 1,
+   "type": "array"
+  },
+  "attachments": {
+   "description": "thread's images to attach (img1, as their rows show)",
+   "items": {
+    "type": "string"
+   },
+   "maxItems": 4,
+   "type": "array"
+  },
+  "body": {
+   "description": "Markdown, left out with the title to retry a kept card",
+   "type": "string"
+  },
+  "carry_pr": {
+   "description": "pull request the card carries: its head is in the clone",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "image": {
+   "description": "a pinned sandbox image to run on, none for the default",
+   "type": "string"
+  },
+  "memory": {
+   "description": "places this thread read with file that the card needs",
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "from": {
+      "description": "the range's first line",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "path": {
+      "description": "the file's path, as file read it",
+      "type": "string"
+     },
+     "to": {
+      "description": "the range's last line",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "why": {
+      "description": "one line: what the card's work needs from this place",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "from",
+     "to",
+     "why"
+    ],
+    "type": "object"
+   },
+   "maxItems": 20,
+   "type": "array"
+  },
+  "refile_of": {
+   "description": "issue of the closed or failed card it replaces",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "roadmap_item": {
+   "description": "roadmap item the card builds: one card per item",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "rung": {
+   "description": "model rung it starts on",
+   "enum": [
+    "cheap",
+    "frontier"
+   ],
+   "type": "string"
+  },
+  "rung_reason": {
+   "description": "why that rung, one line",
+   "type": "string"
+  },
+  "summary": {
+   "description": "what gets built, what it changes, how it is checked, under 600 characters",
+   "type": "string"
+  },
+  "task_id": {
+   "description": "card whose case this filing answers",
+   "type": "string"
+  },
+  "title": {
+   "description": "the work, verb first, plain words, under 70 characters",
+   "type": "string"
+  },
+  "track": {
+   "description": "how the card's work runs",
+   "enum": [
+    "direct",
+    "plan",
+    "human"
+   ],
+   "type": "string"
+  },
+  "track_reason": {
+   "description": "why that track, one line",
+   "type": "string"
+  },
+  "why": {
+   "description": "one sentence: why this work exists",
+   "type": "string"
+  }
+ },
+ "type": "object"
+}
+````
+
+`edit`
+
+````
+{
+ "properties": {
+  "body": {
+   "description": "new text, left out with the title to retry a kept edit",
+   "type": "string"
+  },
+  "summary": {
+   "description": "what gets built, what it changes, how it is checked, under 600 characters",
+   "type": "string"
+  },
+  "task_id": {
+   "description": "card's task id, issue number or console link",
+   "type": "string"
+  },
+  "title": {
+   "description": "the work, verb first, plain words, under 70 characters",
+   "type": "string"
+  },
+  "why": {
+   "description": "one sentence: why this work exists",
+   "type": "string"
+  }
+ },
+ "required": [
+  "task_id"
+ ],
+ "type": "object"
+}
+````
+
+`escalate`
+
+````
+{
+ "properties": {
+  "act": {
+   "description": "command or press a human does that the factory cannot",
+   "type": "string"
+  },
+  "ask": {
+   "description": "question the humans answer, left out to retry a kept ask",
+   "type": "string"
+  },
+  "choice": {
+   "description": "which of choices you would pick, as written",
+   "type": "string"
+  },
+  "choices": {
+   "description": "answers the humans may press, each once",
+   "items": {
+    "maxLength": 60,
+    "type": "string"
+   },
+   "maxItems": 5,
+   "minItems": 2,
+   "type": "array"
+  },
+  "info": {
+   "description": "facts a reader needs, with what would change your mind",
+   "type": "string"
+  },
+  "recommendation": {
+   "description": "answer you would pick and where you read it",
+   "type": "string"
+  },
+  "task_id": {
+   "description": "card or plan the ask is about",
+   "type": "string"
+  },
+  "why": {
+   "description": "one sentence: why this work exists",
+   "type": "string"
+  }
+ },
+ "type": "object"
+}
+````
+
+`ask`
+
+````
+{
+ "properties": {
+  "args": {
+   "description": "bound tool's arguments as it reads them",
+   "type": "object"
+  },
+  "ask": {
+   "description": "question, with its state and numbers",
+   "type": "string"
+  },
+  "choice": {
+   "description": "choice whose press runs the bound tool call",
+   "type": "string"
+  },
+  "choices": {
+   "description": "answers the human may press",
+   "items": {
+    "maxLength": 60,
+    "type": "string"
+   },
+   "maxItems": 5,
+   "minItems": 2,
+   "type": "array"
+  },
+  "tool": {
+   "description": "write tool the bound press runs, none for a plain ask",
+   "type": "string"
+  }
+ },
+ "required": [
+  "ask",
+  "choices"
+ ],
+ "type": "object"
+}
+````
 
 ### Rare, 32 tools: only the name and the line, inside the description of `tool_schema`
 
@@ -315,7 +566,7 @@ The closing line names the tool that was called. `manual` gives the text without
 
 ### `manual` with topic `factory`
 
-The call answers with the console's system text, which the console builds per project. Below is that text as the console builds it for its test project, 1478 words. The test project has no process, so its gates are intake, session and human, and its process settings are the empty policy's.
+The call answers with the console's system text, which the console builds per project. Below is that text as the console builds it for its test project, 1486 words. The test project has no process, so its gates are intake, session and human, and its process settings are the empty policy's.
 
 ````
 Signals and humans file cards; a card runs agent sessions in a sandbox; its pull request passes the gates (checks, policy, review, audit, approval), merges and deploys; a human steers through the chat, and every tool here is one of the console's actions.
@@ -376,7 +627,7 @@ The tools:
   diff, pr, file and ci read Forgejo; alerts, resources, settings and policy read what their console pages show.
   card is a card's state in one call: status, gate, spend, sessions, model calls per alias, dependencies, the question it waits on, its pull request and requests, and which of pr, plan and session holds the rest.
   A card's sessions are numbered from 1, the first; n names one, the newest by default.
-  new_card's tracks: direct builds a small change at once: before its first session, the factory sizes a direct card where the process has a plan track, and one that is not small turns plan-track; plan plans first and files the plan's cards as direct cards, human is a person's. A direct or plan card needs 1 to 10 acceptance tests, one line each, in acceptance. Its rung: cheap for routine, well-specified work, frontier for a large change, a plan or factoryd's own package; none derives it from the size and the text. roadmap_item names the docs/roadmap.md item the card builds: the pull's own filings carry it, one card per item: a card that cites it holds it, open or done, unless it is closed or failed and refile_of names its issue, which takes the item over; a closed intake refuses it.
+  new_card's tracks: the track decides the card's budget, its agent time and its line bound, and no later step decides it again. direct builds the change at once, within the direct track's line bound; past the bound the check-in decides once whether the card goes on or is replanned. plan plans first and files the plan's cards as direct cards. human is a person's. A direct or plan card needs 1 to 10 acceptance tests, one line each, in acceptance. Its rung: cheap for routine, well-specified work, frontier for hard work, a plan or factoryd's own package; none is cheap. roadmap_item names the docs/roadmap.md item the card builds: the pull's own filings carry it, one card per item: a card that cites it holds it, open or done, unless it is closed or failed and refile_of names its issue, which takes the item over; a closed intake refuses it.
   github_export's mode mirror pushes every branch and tag; pull_requests opens a GitHub pull request per merged card.
   tell_card routes by the card's state: to its running session as a message, at its pending merge request as changes requested (deny_merge), to the question it waits on as the answer (answer).
   answer takes a plan's open questions with the plan's revision, every one at once in answers; any other question takes text, one of its choices word for word or free.
