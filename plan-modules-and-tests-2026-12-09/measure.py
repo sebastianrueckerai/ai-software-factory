@@ -14,6 +14,42 @@ infd = lambda f: f.startswith(P) and '/' not in f[len(P):]
 ist = lambda f: f.endswith('_test.go')
 b = lambda f: f[len(P):-3]
 loc = {f[:-3]: sum(1 for _ in open(ROOT + P + f)) for f in os.listdir(ROOT + P) if f.endswith('.go')}
+
+# The parts. A file belongs to a part by its directory once the part moved
+# (internal/<part>/), and by its prefix inside internal/factoryd (<part>.go,
+# <part>_*.go). Other files keep their candidate package below.
+PARTS = ['card', 'ask', 'objects', 'kube', 'forge', 'worker', 'upkeep', 'roll', 'messenger', 'intake', 'projects', 'chain',
+         'agentdoc', 'metrics', 'freeze', 'routines', 'workflow', 'ladder', 'gates', 'session', 'digest', 'planning', 'proofs']
+
+
+def part_of(f):
+    for q in PARTS:
+        if f.startswith('internal/%s/' % q) or infd(f) and (b(f) == q or b(f).startswith(q + '_')):
+            return q
+
+
+
+if len(sys.argv) > 3 and sys.argv[2] == '--move':
+    # The proof of a move: every name a part's code reaches in the rest of
+    # internal/factoryd. It must be 0 before the part moves.
+    q = sys.argv[3]
+    mine = sorted({f for f in {r[0] for r in refs} | {d[0] for d in decls} if part_of(f) == q})
+    up = collections.defaultdict(set)
+    for fr, encl, to, pkg, owner, name, kind in refs:
+        if fr in mine and infd(to) and part_of(to) != q:
+            up['test' if ist(fr) else 'production'].add((kind, (owner + '.' if owner else '') + name, to, fr))
+    if not mine:
+        sys.exit('no file belongs to part %s: name its files %s.go or %s_*.go in internal/factoryd, or move them to internal/%s/' % (q, q, q, q))
+    print('== move %s: %d files (%s)' % (q, len(mine), ', '.join(sorted({os.path.dirname(f) for f in mine}))))
+    for side in ('production', 'test'):
+        s = up[side]
+        print('== upward names from %s code: %d; of them behaviour: %d, data: %d' % (
+            side, len({x[1] for x in s}), len({x[1] for x in s if x[0] in ('func', 'method', 'var')}),
+            len({x[1] for x in s if x[0] not in ('func', 'method', 'var')})))
+        for kind, name, to, fr in sorted(s, key=lambda x: (x[0] not in ('func', 'method', 'var'), x[1], x[2], x[3])):
+            print('  %s %s  %s  <- %s' % (kind, name, to, fr))
+    sys.exit(1 if up['production'] else 0)
+
 prod = sorted(f for f in loc if not f.endswith('_test'))
 BEHAVIOUR = ('func', 'method', 'var')
 
@@ -89,12 +125,13 @@ exported = {(o, n) for f, _, o, n, k in decls if infd(f) and not ist(f) and n[:1
 outside = {(o, n) for fr, _, to, _, o, n, k in refs if infd(to) and not infd(fr) and not ist(fr) and k != 'field'}
 print('== exported names: %d; used by production code of another package: %d' % (len(exported), len(exported & outside)))
 
-# Candidate packages: the seeds, then every other file joins the package it shares most names with.
-pk = {}
+# Candidate packages: the parts by directory and prefix, the seeds, then
+# every other file joins the package it shares most names with.
+pk = {f: part_of(P + f + '.go') for f in loc if not f.endswith('_test') and part_of(P + f + '.go')}
 for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seeds.txt')):
     p, fs = line.split(':')
     for f in fs.split():
-        pk[f] = p
+        pk.setdefault(f, p)
 users, E = collections.defaultdict(set), collections.defaultdict(set)
 for fr, encl, to, pkg, owner, name, kind in refs:
     if infd(fr) and infd(to) and not ist(fr) and not ist(to):

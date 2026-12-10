@@ -1,6 +1,7 @@
 # Plan, 2026-12-09: packages by contract in the code repository, and the tests under them
 
-**Status:** second version, confirmed by Sebastian on 2026-12-09, not started. Two independent reviews changed the first version:
+**Status:** second version, confirmed by Sebastian on 2026-12-09. Phase 0 started on 2026-12-10.
+Section 12 holds what the trial changed in this plan, and why. Two independent reviews changed the first version:
 an [architecture review](plan-modules-and-tests-2026-12-09/review-architecture/review.md) that
 did not know this plan, and a [review of the plan](plan-modules-and-tests-2026-12-09/review-of-plan/review.md).
 Section 11 lists what changed.
@@ -89,13 +90,13 @@ Fifteen packages under `internal/`, plus one for the sandbox worker.
 
 | Group | Packages | Lines today | `Runner` methods today |
 |---|---|---|---|
-| Kernel | `card`: task, project, event, the signal contract, and the tables `tasks`, `events`, `projects` | taken from the rows below | 0 |
+| Kernel | `kernel`: task, project, event, the signal contract, and the tables `tasks`, `events`, `projects` | taken from the rows below | 0 |
 | Case model | `ask`: the case, its kinds, and how a part opens one | taken from `ladder` | not measured |
 | Clients of outside systems | `objects` (510), `kube` (3,224), `forge` (4,331) | 8,065 | 3 |
 | Parts beside the engine | `upkeep` (7,036), `roll` (6,348), `messenger` (5,146), `intake` (4,987), `projects` (4,797), `chain` (4,581), `agentdoc` (4,307), `metrics` (3,448), `freeze` (3,237), `routines` (1,628) | 45,515 | 122 |
 | Sandbox worker | `worker`: the push rules, the opencode adapter and the evidence checks that `cmd/agent-worker` needs | part of `session` | 0 |
 
-- **The kernel stays small.** A name goes to `card` only when two or more parts use it. A
+- **The kernel stays small.** A name goes to `kernel` only when two or more parts use it. A
   name with one user goes to that user. The review of the plan measured that 565 of 667
   names fit in their lowest user.
 - **`ask` exists because the parts beside the engine open cases.** `intake`, `roll` and
@@ -143,7 +144,7 @@ hold:
 The Go compiler refuses an import cycle. It does not refuse an import in the wrong
 direction, so `check` gets three rules over the output of `go list`:
 
-- `card` and `ask` import no client, no part and not the engine. `card` does not import
+- `kernel` and `ask` import no client, no part and not the engine. `kernel` does not import
   `ask`.
 - A client imports no part and not the engine.
 - Nothing except `cmd/factoryd` and `internal/console` imports the engine.
@@ -171,6 +172,10 @@ line in its own part, not a line in a function that 66 units changed in 30 days.
 
 - **A test sees exported names only.** Every fresh test file declares `package x_test`. A
   pure helper that needs its own tests belongs in its own small package.
+- **The fresh suite of a part lives in the part's own directory from the start:**
+  `internal/<part>/` for a part that moves, `internal/factoryd/<part>/` for a part of the
+  engine. Until the part moves, that directory holds test files only, and they import
+  `internal/factoryd`. Section 12 holds the reason.
 - **A test gets only what its part's type takes.** A test of a gate that reads no stored data
   builds no store.
 - **Stored data means Postgres.** `schematest` gives each package its own database in 0.3 s.
@@ -207,15 +212,23 @@ point.
    the end of phase 2.
 3. Rename the part's files to the part's prefix.
 
-Proof: no test changes except the helper that builds a `Runner`. `go test -race` passes.
-The replay tests pass. The set of registered activity names is unchanged.
+Proof: no test changes except the function that builds a `Runner` and its parts.
+`go test -race` passes. The replay tests pass. The set of registered activity names is
+unchanged.
+
+A part's pull request 1 lands after every part it calls has its type, and a part beside the
+engine drops its calls into the engine first. The engine's seven parts get their types in
+one pull request made by a tool. Section 12 holds the measure behind both rules.
 
 ### Pull request 2: the fresh suite
 
-1. Write the part's tests fresh, as `package factoryd_test`, against the part's exported
-   entry points. The names and assertions of the old tests are the list of behaviours. Their
-   setup code is not reused.
-2. Compare the statements that each suite runs in the part's files, with `go test -cover`.
+1. Write the part's tests fresh, as `package <part>_test` in the part's directory of
+   section 4, against the part's exported entry points. The names and assertions of the old
+   tests are the list of behaviours. Their setup code is not reused.
+2. Compare the statements that each suite runs in the part's files:
+   `go test -coverpkg=./internal/factoryd -coverprofile=new.cover ./internal/<part>/`, the
+   old tests with `-coverprofile=old.cover ./internal/factoryd/`, then
+   `python3 plan-modules-and-tests-2026-12-09/suites.py old.cover new.cover <the part's files>`.
 3. Delete the old tests whose home is this part, and the part's `Pg*` names. An old test
    file that spans parts goes when its last part is done.
 
@@ -248,9 +261,14 @@ Proof: the process registers the same activity names, passes and routes as befor
 
 ### Pull request 5: the move, for a part that becomes a package
 
-1. Run the measure of phase 0. It must print 0 upward names for the part before the move.
+1. Run the measure of phase 0. It must print 0 upward names for the part before the move:
+   `python3 measure.py <code repository> --move <part>` after steps 2 and 3 of section 10.
+   It exits 1 and lists each name while one is left, and it refuses a part that has no file.
 2. A tool moves the files to `internal/<part>/` and changes imports and qualifiers. No
-   alias stays behind.
+   alias stays behind. The fresh suite already sits there, and the tool changes its
+   qualifiers from `factoryd` to the part. The tool is
+   [move](plan-modules-and-tests-2026-12-09/move/main.go):
+   `go run . <code repository> internal/<part> <file>... <file>:<Name>@<dest file>...`.
 3. Change the qualifiers in `acceptance`, `internal/facefixtures` and `internal/console`.
 
 Proof:
@@ -294,6 +312,9 @@ the rest into this plan then. Without the trial no estimate is worth writing.
 
 ### Phase 1: the ground, in place
 
+0. Every test and `NewRunner` build a `Runner` through one function, which also builds the
+   part types from the `Runner`'s fields. A tool changes the 144 test sites that write a
+   `Runner` literal.
 1. One pull request creates every part type, empty and embedded in `Runner`. From then on
    every new method has a home, and the ratchet can hold.
 2. The eight helper methods that six or more files call (`task`, `record`, `Clock`,
@@ -307,8 +328,11 @@ the rest into this plan then. Without the trial no estimate is worth writing.
 Pull requests 1 to 4 for each of the 23 parts. Parts run in parallel on their own files.
 They meet only in single lines of `Runner`, `Store` and `main()`.
 
-- Order: the clients and the parts beside the engine first. The engine parts follow when
-  the replay of live histories exists. `activities.go` goes first there: each of its 74
+- Order: the clients and the parts beside the engine first, each after the parts it calls,
+  and each after its calls into the engine are gone. The engine parts follow when the replay
+  of live histories exists, their types in one pull request made by a tool.
+- The pass table of phase 5 comes first for `routines`, because `routines` and `upkeep`
+  call each other through the passes and the bump's loop (section 12). `activities.go` goes first there: each of its 74
   methods goes to the part that owns the state it changes.
 - For the engine, no activity changes its name, its arguments or its result, and no
   workflow command changes its order.
@@ -320,7 +344,7 @@ At the end of this phase `Runner`, `Store`, `PGStore`, `fakeStore`, `RegisterAct
 
 ### Phase 3: the moves
 
-Pull request 5 for `card`, `ask`, the three clients, `worker` and the ten parts beside the
+Pull request 5 for `kernel`, `ask`, the three clients, `worker` and the ten parts beside the
 engine, from the bottom up. A part that still has an upward name stays in the engine
 package, and this plan gets a line with the count and the reason.
 
@@ -405,7 +429,7 @@ Not verified:
 - The cost of the recipe per part, and so the length of the whole plan. About 100 pull
   requests follow from 23 parts.
 - The cost of Postgres tests on the CI runner with the race detector.
-- The size of `card` and `ask`. The candidate map works by file, and a file can hold
+- The size of `kernel` and `ask`. The candidate map works by file, and a file can hold
   declarations of two parts.
 - Which of the 9 shared tables need a transaction over two owners.
 - That `outline` of a test file lists its test names in every language of the code map.
@@ -445,7 +469,7 @@ It passed: 4,816 tests and 31 skips in `factoryd` in 283 s, and 410 tests in `pg
 | Cut and move a package in one step | Split in place, move afterwards | 179 files form one cycle. 245 of 289 test files cannot move unchanged |
 | 21 packages, the engine cut six ways | 15 packages and a worker package. The engine stays one package with seven parts | The six-way cut causes 331 of the 883 upward behaviour names |
 | `digest` is its own package | `digest` stays in the engine package | The engine calls it by 87 names and it reads the engine's types |
-| One base package for shared types | A small kernel `card` and the case model `ask` | 565 of 667 names fit in their lowest user. Parts beside the engine open cases |
+| One base package for shared types | A small `kernel` and the case model `ask` | 565 of 667 names fit in their lowest user. Parts beside the engine open cases |
 | The registries were not named | Each part registers itself | 34% of merged units changed a shared declaration |
 | "The compiler enforces the layers" | Three import rules and three ratchets in `check` | The compiler refuses cycles only |
 | Convert each test to an external test | Write each part's tests fresh, with the old tests as the measure | Most tests change their setup in any case |
@@ -454,3 +478,98 @@ It passed: 4,816 tests and 31 skips in `factoryd` in 283 s, and 410 tests in `pg
 | The audit deletes on the score | A test is a candidate, removed one at a time, with four kinds never proposed | The first rule deleted both of two equal tests, and tests the measure cannot see |
 | The console gets the same review in phase 5 | Its store methods move. Its cut is a later plan | Too much for one plan |
 | Fuzz targets required per package | The session decides | The aims do not need a rule |
+
+## 12. What the trial changed
+
+The trial of phase 0 ran from 2026-12-10 on code main `a1c097084` and later. Each change
+below has its measure. Section 10's recipe on `a1c097084` printed numbers within 1% of
+`3e3b97c7c`: [measure-a1c097084.txt](plan-modules-and-tests-2026-12-09/measure-a1c097084.txt).
+
+### The fresh suite sits in a test directory of its own
+
+A test file of `package factoryd_test` inside `internal/factoryd` makes `go vet` compile the
+package with all its tests in one process. Measured with a clean build cache: 5.3 GB peak
+with such a file, 1.1 GB without. The CI pod has 5 GiB, and `TestNoExternalTestPackage`
+refuses such a file for this reason. So the fresh suite of a part lives in the part's own
+directory from the start (section 4), as `package <part>_test`, and imports
+`internal/factoryd` until the part moves. `go vet` of `internal/factoryd` and
+`internal/objects` with the fresh `objects` suite peaks at 1.2 GB. The comparison of section
+5 then needs `-coverpkg=./internal/factoryd`.
+
+### The kernel is called `kernel`
+
+The local variable `card` shadows a package of that name at 346 places of
+`internal/factoryd`, for the first two kernel names alone. The move tool refused the move
+and listed them. `internal/kernel` has 0 such places. The case model `ask` has the same
+risk: 1,067 lines name a local `ask`. Its name is chosen when it is made, by the tool's count.
+
+### Pull request 1 cannot run per part inside one cycle
+
+Two facts of the code break pull request 1 as section 5 writes it.
+
+- **Calls between parts form one cycle.** Through `Runner` methods alone, 12 parts form one
+  strongly connected group: the engine's seven, the store files, `messenger`, `roll`,
+  `routines` and `upkeep`. When a part's methods move to its type, every `Runner` method
+  they call that still sits on `Runner` must move too, or the type needs a pointer back to
+  `Runner`. Measured per part, the methods that must move together: `routines` 35, `digest`
+  20, `messenger` 28, `upkeep` 73, `roll` 80, `proofs` 133, `planning` 230, `session` 227,
+  `ladder` 255, `gates` 378, `workflow` 589. Only `chain`, `forge` and `metrics` move alone.
+- **Tests build `Runner` from field literals.** 144 test sites write
+  `&Runner{cfg: ..., store: ..., forgejo: ...}`. A part type that holds its own copy of those
+  fields gets none of them, so "no test changes except the helper that builds a `Runner`"
+  cannot hold.
+
+The changed recipe:
+
+1. Phase 1 adds one step before the others: every test and `NewRunner` build a `Runner`
+   through one function that also builds the part types from the `Runner`'s fields. The 144
+   test sites change once, by a tool. From then on, a part's pull request 1 adds one line to
+   that function, and its proof holds as written.
+2. A part beside the engine drops its calls into the engine before its pull request 1, by
+   moving code to where it belongs or by handing a value down. This is the work that pull
+   request 5 step 1 needs in any case. It is done first here, because it is also what takes
+   the part out of the cycle.
+3. A part's pull request 1 lands after every part it calls has its type. The order follows
+   the call graph between parts, the part that is called first.
+4. The engine's seven parts, and every part that stays in the engine package, get their
+   types in one pull request made by a tool: each method goes to the type that its file's
+   prefix names, each type holds the fields its methods read and a pointer to each part it
+   calls, and no method body changes otherwise. Its proof is the proof of pull request 1.
+
+### `routines` is not the trial of the whole recipe
+
+`routines` is inside the cycle. `RoutineRun` calls five passes of `upkeep` and `agentdoc`, and
+`RoutineRunWorkflow` hands a bump's run to `upkeep`'s `bumpLoop`, which reads `routines`'
+`routineRunBound` in turn. The six passes return six different shapes. The part leaves the
+cycle only through the pass table of phase 5, where each part registers its passes, and that
+table decides where the bump's loop lives in workflow code that open histories replay. So the
+pass table comes first for `routines`, as the first step of phase 2, and its recipe follows.
+`objects` runs the recipe to its move and its mutation run in the trial.
+
+### A bug found by the fresh suite
+
+The S3 client signed `host:80` for an `http` endpoint without a port, while Go sends the bare
+host, so a store refuses every request (a bracketed IPv6 host fails the same way). The live
+endpoint is `https`, so production did not hit it. The fresh `objects` suite reproduced the
+403 and the fix signs the host the request carries.
+
+### The tools of the trial
+
+- [move](plan-modules-and-tests-2026-12-09/move/main.go) moves files or single declarations
+  to a package below, changes qualifiers and imports, exports what it must, and refuses when
+  moved code reaches a name that stays, when a method and its type part, or when a name is
+  shadowed.
+- `measure.py --move <part>` lists every upward name of a part and exits 1 while one is left.
+  It refuses a part with no file, so its 0 cannot come from an empty part. On the `objects`
+  files under the prefix it printed 7 upward names, 4 of them behaviour, as section 2.
+- [suites.py](plan-modules-and-tests-2026-12-09/suites.py) compares two cover profiles on a
+  part's files. With two of the fresh `objects` tests skipped, it named the one block that
+  only the old suite ran and exited 1.
+- `.forgejo/layers` in the code repository holds the three import rules and the ratchets.
+  A probe with a new `Runner` method and a new internal test file was refused.
+- `go-gremlins/gremlins` v0.8.0 needs Go 1.27 or later to build, and the built binary runs on
+  this repository's Go 1.26 code. On `internal/textutil` it killed 24 mutants and 3 lived,
+  in 1.4 s with 4 workers.
+- The live replay test holds 16 histories from the live Temporal, one per distinct
+  sequence of commands among the 151 runs that replay on main. It sits in
+  `internal/factoryd/workflow/`.

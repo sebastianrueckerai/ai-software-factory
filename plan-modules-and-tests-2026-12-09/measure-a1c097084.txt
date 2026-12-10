@@ -1,0 +1,44 @@
+== internal/factoryd: 227 files, 136239 lines; tests: 323 files, 208444 lines
+== types by method count: [('Runner', 750), ('PGStore', 571), ('Store', 250), ('taskRun', 209), ('Forgejo', 162), ('?', 63), ('InClusterKube', 51), ('Intake', 49)]
+   Runner methods sit in 80 files
+   PGStore methods sit in 52 files
+== Runner fields: 60 used; by one file only: 39; by 7 files or more: [(60, 'store'), (54, 'cfg'), (49, 'forgejo'), (29, 'timeline'), (21, 'Scrub'), (13, 'objects'), (9, 'kube'), (9, 'Routines'), (7, 'supervisor')]
+== calls of Runner methods from production code: {'Runner': 857, 'other': 52}
+== Store interface: 250 methods; 68 files call it; most methods called by one file: 42
+== types with methods defined in test files: 299, with 1131 methods; largest: [('fakeStore', 353), ('fakeKube', 35), ('workflowHarness', 34)]
+== test helpers used from another test file: 574; most used: [(88, ('fakeStore', 'store_test')), (86, ('fakeObjectStore', 'session_test')), (72, ('newFakeStore', 'store_test')), (53, ('execActivity', 'activities_test'))]
+== test functions: 4860; reach the fake store through test code: 2329, Postgres: 351, both: 6
+== Pg* names exported for the moved tests: 92
+== exported names: 4251; used by production code of another package: 1430
+== test files that call production code: 288; median share of calls inside the home package: 81%
+   90% or more at home: 114; under 50%: 24; reach 5 packages or more: 66
+   call unexported code of the home package: 180; of another package: 118
+== candidate packages, lowest layer first
+package     files  lines  tests  test lines  up refs  of them behaviour
+misc            3     70      1          30        0        0
+objects         3    510      3         568        7        4
+kube            9   3224     12        4408       66        4
+metrics         6   3350      7        3887       78        9
+forge           6   4374     12        4921       81       26
+projects        7   4953     11        7310       94       26
+routines        5   1628      5        2658      106       36
+chain           6   4621      8        7832      121       36
+freeze          7   3238      8        6993      160       47
+roll           12   6377     13       11280      197       78
+messenger      10   5186     13        7160      197       52
+upkeep         14   7045     13        9129      196       56
+store          12   6542     26       15058      201       76
+intake          7   5088     10        8588      141       58
+proofs          5   3162      5        3095      192       62
+session        21  12264     25       23545      216       75
+agentdoc       10   4322     11        3618      251       38
+gates          21  12830     25       20736      278       79
+workflow       11  14911     26       27320      222       83
+planning        9   9137     16       17566       75       31
+ladder         25  13994     26       13745      107       44
+digest         18   9413     12        5294        0        0
+== references between packages: 7796; upward: 2986; of them behaviour: 920, data: 2066
+== Runner methods that 6 files or more call: [(34, 'task', 'activities'), (25, 'record', 'activities'), (17, 'Clock', 'rollwait'), (15, 'untrusted', 'gates'), (11, 'scrub', 'checkin'), (10, 'callModel', 'runner'), (7, 'tripFacts', 'casefacts'), (7, 'pinnedVersion', 'runner')]
+== other calls between Runner methods of two files: 445; of them between two candidate packages: 287
+== Runner methods by candidate package: [('ladder', 140), ('gates', 139), ('workflow', 103), ('session', 102), ('planning', 92), ('upkeep', 65), ('proofs', 35), ('roll', 33), ('messenger', 13), ('digest', 12), ('chain', 6), ('routines', 5), ('forge', 3), ('metrics', 1), ('store', 1)]
+== internal/console: 35082 lines, 65176 test lines; types by method count: [('Console', 446), ('turn', 237), ('Chat', 52)]
