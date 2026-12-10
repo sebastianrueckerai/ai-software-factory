@@ -26,7 +26,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/factoryd/workflow_temporal.go` (HealPass), `internal/factoryd/workflow.go` | `internal/factoryd/workflow_temporal_test.go`, `internal/factoryd/workflow_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
-| A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/factoryd/chain_chainpoll_test.go`, `internal/factoryd/workflow_chain_test.go` | Every stage-exit merge, stage table |
+| A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/factoryd/workflow_chain_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
 
@@ -47,7 +47,7 @@ The gate chain stands before every merge. It has run on every stage exit, and tw
 |---|---|---|---|
 | Nine gate stages, with a floor of four no process file may lower | `internal/policy/process.go` (validateStages), `infra:factory/processes/*.yaml` | `internal/policy/process_test.go` (its testdata holds the shipped files) | Every stage-exit merge passed the chain |
 | Policy fails forbidden paths, and migrations wait for a human | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go` (TestClassify), `internal/factoryd/gates_test.go` | Every merge of every stage run passed the policy gate. 2026-10-31: the policy gate classed a metrics commit a migration and held the card for the member |
-| Checks run in untrusted gVisor pods with no push credential | `internal/factoryd/chain_ci.go`, `.forgejo/workflows/pr.yml` | `internal/factoryd/chain_ci_test.go`, the pr.yml job-env-audit asserts the job token cannot push | Every pull request of the factory's own code |
+| Checks run in untrusted gVisor pods with no push credential | `internal/factoryd/chain_ci.go`, `.forgejo/workflows/pr.yml` | `internal/chain/spawn_test.go`, the pr.yml job-env-audit asserts the job token cannot push | Every pull request of the factory's own code |
 | Deleted or weakened tests are a finding returned to the agent | `internal/factoryd/gates_cheat.go` | `internal/factoryd/gates_cheat_test.go` | not yet |
 | A review with no verdict is a finding on the human's card | `internal/factoryd/gates.go`, `internal/factoryd/session_checkin.go` | `internal/factoryd/session_checkin_test.go` | not yet |
 
