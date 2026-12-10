@@ -46,9 +46,10 @@ decision of his or cost something. Decisions 7 and 10 are his.
    guide stays as it is.
 9. **The console is not cut in this plan.** Its store methods move with the store. The cut
    of `Console` (446 methods) gets its own plan when phase 2 has shown what the recipe costs.
-10. **The work runs outside the factory, in sessions.** One exception: after the trial of
-    phase 0, the fresh suite of each further part is a card filed to the factory. Its proof
-    is measured, so it fits the gates, and the factory then rebuilds its own tests.
+10. **The whole work runs outside the factory, in sessions** (Sebastian, 2026-12-09, late:
+    this replaces the exception that filed each fresh suite as a card). Intake stays closed
+    and autonomy stays `manual` on every project until the plan is done. The factory is used
+    again when it is refactored. Phase 6, the audit routine, is its first work.
 
 ## 2. What was measured
 
@@ -388,11 +389,12 @@ shared type breaks tests in many packages, and the session finds them through `c
   changes the step's package paths, and the step fails when it runs no test.
 - **`docs/evidence.md` cites 78 paths that move.** After each move, update the paths and run
   `node launch/site/evidence.js`.
-- **An open plan stores a package path per proof.** A move merges with intake closed and
-  with no open plan that names the moved directory.
-- **Cards change this code while the work runs.** 17 units that change Go code merge each
-  day, and 80% of them change `internal/factoryd`. The in-place pull requests stay small for
-  that reason. Intake closes only for the moves of phase 3.
+- **An open plan stores a package path per proof.** A move merges with no open plan that
+  names the moved directory.
+- **No card changes this code while the work runs.** Intake is closed for the whole plan
+  (decision 10). With intake open, 17 units that change Go code would merge each day, 80%
+  of them in `internal/factoryd`. The pull requests still stay small, one step each, so
+  that each carries its own proof and one step can be reverted alone.
 
 ## 9. What is not verified
 
