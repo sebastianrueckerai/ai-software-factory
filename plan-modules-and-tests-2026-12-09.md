@@ -675,3 +675,14 @@ already carried the newer main `6386d0fb`.
    kind cannot bring the fault back.
 4. Settle what a failed roll offers. A roll that a newer roll replaces offers no retry,
    because a retry would roll an older main.
+
+### A roll's merge question suggests "I cannot do this"
+
+On 2026-12-10 at 20:22 CET the feed asked about roll card #2679: "Merge “Deploy the new
+images factoryd, gateway, worker”? The factory suggests “I cannot do this”." "I cannot do
+this" is the label of `ActHandBack` (`internal/factoryd/digest_faces_copy.go`): the card ends
+and the planner plans again. A roll card has no plan, and the question's own offers are
+"Merge it", "Send it back" and "Reject and close it". `suggestion` in
+`internal/factoryd/messenger_pokes.go` falls back to any answer's label when the
+recommendation is not among the offers. The fix: a suggestion names one of the question's
+offers, or the feed shows none.
