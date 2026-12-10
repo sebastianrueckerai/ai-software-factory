@@ -424,10 +424,9 @@ shared type breaks tests in many packages, and the session finds them through `c
 
 Not verified:
 
-- That `Runner` with every part type embedded compiles without an ambiguous name. Measured
-  on 2026-12-10 (section 12): with every `Runner` method moved to its candidate part's type
-  and each part embedding the others, the package builds but for 12 places that hand `r`
-  to a function taking `*Runner`. No name is ambiguous. The tests were not compiled.
+- Verified on 2026-12-10, no longer open: `Runner` with every part type embedded compiles
+  without an ambiguous name. With every `Runner` method moved to its candidate part's type,
+  the package and its tests compile after 25 one-line changes (section 12).
 - The cost of the recipe per part, and so the length of the whole plan. About 100 pull
   requests follow from 23 parts.
 - The cost of Postgres tests on the CI runner with the race detector.
@@ -538,11 +537,20 @@ The changed recipe:
    the part out of the cycle.
 3. A part's pull request 1 lands after every part it calls has its type. The order follows
    the call graph between parts, the part that is called first.
-4. The engine's seven parts, and every part that stays in the engine package, get their
-   types in one pull request made by a tool: each method goes to the type that its file's
-   prefix names, each type embeds `*runnerBase` and a pointer to each part it calls, so
-   that Go promotes their methods and no method body changes. Its proof is the proof of
-   pull request 1.
+4. Every part's pull request 1 is one pull request made by a tool, since all parts sit in
+   the engine package today: each `Runner` method goes to the type of the part that its
+   file's prefix names. Each part type embeds `*runnerBase` only, and `runnerBase` embeds a
+   pointer to every part type, so a method reaches another part's method through
+   promotion and no method body changes. Its proof is the proof of pull request 1. A pull
+   request of pure renames gives every file its part's prefix before it.
+
+The shape of the embedding was measured. With each part type embedding a pointer to each
+other part, `cmd/compile` ran at 100% CPU for 17 minutes at 150 MB and did not finish: its
+expansion of promoted methods walks every path through the cycle. With the parts embedding
+only `*runnerBase`, and `runnerBase` embedding the parts, the package builds in 7.5 s. With
+every `Runner` method on its candidate part's type, 12 production sites and 13 test sites
+hand `r` to a function or a field of type `*Runner`. Each becomes `r.runnerBase` or
+`r.<part>`, one line each. No name is ambiguous.
 
 ### `routines` is not the trial of the whole recipe
 
