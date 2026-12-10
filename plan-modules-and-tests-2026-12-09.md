@@ -312,14 +312,14 @@ the rest into this plan then. Without the trial no estimate is worth writing.
 
 ### Phase 1: the ground, in place
 
-0. Every test and `NewRunner` build a `Runner` through one function, which also builds the
-   part types from the `Runner`'s fields. A tool changes the 144 test sites that write a
-   `Runner` literal.
+0. `Runner`'s fields move to `runnerBase`, and every test and `NewRunner` build a `Runner`
+   through `assemble` (section 12). A tool changes the 158 literals.
 1. One pull request creates every part type, empty and embedded in `Runner`. From then on
    every new method has a home, and the ratchet can hold.
-2. The eight helper methods that six or more files call (`task`, `record`, `Clock`,
-   `untrusted`, `scrub`, `callModel`, `tripFacts`, `pinnedVersion`) go to one small type
-   that every part holds.
+2. The helper methods that six or more files call (`task`, `record`, `Clock`,
+   `untrusted` with `linkHosts`, `scrub`, `callModel`, `pinnedVersion`) go to
+   `runnerBase`, which every part holds. `tripFacts` stays with `ladder`: it calls 11
+   methods of other parts, and its callers reach it through the part pointers.
 3. The kernel is prepared in place. 59 of 378 types cannot move with their methods, because
    a method calls code that stays. Each such method becomes a function of its user.
 
@@ -424,8 +424,10 @@ shared type breaks tests in many packages, and the session finds them through `c
 
 Not verified:
 
-- That `Runner` with every part type embedded compiles without an ambiguous name. The trial shows
-  it for one part.
+- That `Runner` with every part type embedded compiles without an ambiguous name. Measured
+  on 2026-12-10 (section 12): with every `Runner` method moved to its candidate part's type
+  and each part embedding the others, the package builds but for 12 places that hand `r`
+  to a function taking `*Runner`. No name is ambiguous. The tests were not compiled.
 - The cost of the recipe per part, and so the length of the whole plan. About 100 pull
   requests follow from 23 parts.
 - The cost of Postgres tests on the CI runner with the race detector.
@@ -514,17 +516,22 @@ Two facts of the code break pull request 1 as section 5 writes it.
   `Runner`. Measured per part, the methods that must move together: `routines` 35, `digest`
   20, `messenger` 28, `upkeep` 73, `roll` 80, `proofs` 133, `planning` 230, `session` 227,
   `ladder` 255, `gates` 378, `workflow` 589. Only `chain`, `forge` and `metrics` move alone.
-- **Tests build `Runner` from field literals.** 144 test sites write
-  `&Runner{cfg: ..., store: ..., forgejo: ...}`. A part type that holds its own copy of those
-  fields gets none of them, so "no test changes except the helper that builds a `Runner`"
-  cannot hold.
+- **Tests build `Runner` from field literals and change its fields afterwards.** 158 sites
+  write `&Runner{cfg: ..., store: ..., forgejo: ...}`, and tests set a field of a built
+  `Runner` at 107 sites for `r.cfg.Policy`, 42 for `r.store` and 25 for `r.forgejo`. A part
+  type that holds its own copy of a field misses each such change, so "no test changes
+  except the helper that builds a `Runner`" cannot hold for a type with copies.
 
 The changed recipe:
 
-1. Phase 1 adds one step before the others: every test and `NewRunner` build a `Runner`
-   through one function that also builds the part types from the `Runner`'s fields. The 144
-   test sites change once, by a tool. From then on, a part's pull request 1 adds one line to
-   that function, and its proof holds as written.
+1. Phase 1 adds one step before the others. Every field of `Runner` moves to one struct
+   `runnerBase`, which `Runner` embeds by pointer, and one function `assemble` builds a
+   `Runner` from it. A tool changes the 158 literals to `assemble(&runnerBase{...})`.
+   Each part type embeds the same `*runnerBase`, so a field set after `assemble` reaches
+   every part, and a method body reads `r.store` unchanged. A part's pull request 1 adds one
+   line to `assemble`, and its proof holds as written. `runnerBase` is the one bag of
+   dependencies that decision 3 forbids at the end: a part's pull request 4 replaces it with
+   the fields its constructor takes, after the old tests that set those fields are gone.
 2. A part beside the engine drops its calls into the engine before its pull request 1, by
    moving code to where it belongs or by handing a value down. This is the work that pull
    request 5 step 1 needs in any case. It is done first here, because it is also what takes
@@ -533,8 +540,9 @@ The changed recipe:
    the call graph between parts, the part that is called first.
 4. The engine's seven parts, and every part that stays in the engine package, get their
    types in one pull request made by a tool: each method goes to the type that its file's
-   prefix names, each type holds the fields its methods read and a pointer to each part it
-   calls, and no method body changes otherwise. Its proof is the proof of pull request 1.
+   prefix names, each type embeds `*runnerBase` and a pointer to each part it calls, so
+   that Go promotes their methods and no method body changes. Its proof is the proof of
+   pull request 1.
 
 ### `routines` is not the trial of the whole recipe
 
