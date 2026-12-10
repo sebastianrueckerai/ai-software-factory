@@ -552,6 +552,23 @@ every `Runner` method on its candidate part's type, 12 production sites and 13 t
 hand `r` to a function or a field of type `*Runner`. Each becomes `r.runnerBase` or
 `r.<part>`, one line each. No name is ambiguous.
 
+### What names a method or a file by text
+
+The move of the 742 methods broke three things that the compiler does not see, and the
+rename of the files one more. Each was fixed where it lives:
+
+- 34 method names stand as text, `factoryd.(*Runner).runSession`, in the prompt registry
+  and the agent map's registry. A tool maps each to its method's new receiver.
+- The agent map's walk of model calls is syntactic. It matched a call `r.x()` only when
+  the callee's receiver type equals the caller's, so it lost every call from one part to
+  another. It now reads which types a struct embeds and follows promoted methods.
+- A method value on a nil pointer, `runner.EndCovered` with `runner` nil, was valid. A
+  promoted method's value dereferences the embedded pointers when it is bound, so it
+  panics. One wiring test did this.
+- One test outside the package read `internal/factoryd/gatesupervisor.go` by path.
+
+A later move of a part meets the same four kinds, and its pull request searches for them.
+
 ### `routines` is not the trial of the whole recipe
 
 `routines` is inside the cycle. `RoutineRun` calls five passes of `upkeep` and `agentdoc`, and
