@@ -642,3 +642,36 @@ The estimate for the rest:
   50 to 80 million tokens written.
 - **The rate is not measured for a large part.** The first helper-made suite of a part of
   the engine recalibrates it. This section then gets the measured rate.
+
+## 13. Found during the plan, for after it
+
+This plan does not change what the product does. These items wait until it is done.
+
+### No press in the inbox without its card
+
+**Sebastian's rule (2026-12-10):** an inbox entry with a press has its card attached. A
+card that leaves the board takes its open requests with it. The only exceptions are
+requests that belong to the factory agent alone, such as funding its pool.
+
+**What happened.** On 2026-12-10 at 17:14 CET the news feed showed "#2674 (Deploy the new
+images factoryd, gateway, worker) failed" with the presses "Try the failed card again" and
+"Not now". The factory had taken card #2674, a roll that failed at 16:14 UTC, off the board
+at 16:30 UTC. The entry stayed with its presses and no card to open, so Sebastian could not
+see what he would retry. A retry would have rolled main `63d6a030` again, while roll #2679
+already carried the newer main `6386d0fb`.
+
+**Where it lives.** The press is `ActRetry` ("Try the failed card again",
+`internal/factoryd/digest_faces_copy.go`). The console builds it in
+`internal/console/actions.go`.
+
+**The work:**
+
+1. Make the inbox drop every request whose card has left the board, at the moment it
+   leaves. Do not hide the request in the view: the request ends, so nothing can press it
+   afterwards.
+2. List the exceptions by kind in one place: requests that belong to the factory agent and
+   have no card, such as funding its pool. Every other kind needs a card.
+3. Add a check that refuses a request of any other kind without a live card, so a new
+   kind cannot bring the fault back.
+4. Settle what a failed roll offers. A roll that a newer roll replaces offers no retry,
+   because a retry would roll an older main.
