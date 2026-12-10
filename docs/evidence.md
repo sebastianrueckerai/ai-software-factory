@@ -87,7 +87,7 @@ The money is held before the call, and the caps stop the factory with a question
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | The worst case is held before the call under a database lock, and the real cost is booked after | `internal/policy/holds.go`, `internal/gateway/server.go` | `internal/gateway/server_test.go`, `internal/policy/credits_test.go` | Every model call of every run. Stage 18 costed 17 cards at 0.019 to 1.24 EUR each |
-| Caps at task, day, month and project, each refusal named | `internal/factoryd/freeze_monthcap.go`, `internal/gateway/server.go` | `internal/factoryd/freeze_monthcap_test.go`, `internal/gateway/server_test.go` | Scene 20: the budget question with fund and end. Scene 28: the costs page |
+| Caps at task, day, month and project, each refusal named | `internal/factoryd/freeze_monthcap.go`, `internal/gateway/server.go` | `internal/freeze/monthalerts_test.go`, `internal/freeze/monthclose_test.go`, `internal/gateway/server_test.go` | Scene 20: the budget question with fund and end. Scene 28: the costs page |
 | A missing cap reads as zero and stops all spend | `internal/policy/policy.go` | `internal/policy/policy_test.go` | not yet |
 
 ## 9. You hold the roadmap and the money
@@ -132,7 +132,7 @@ The pages read the same ledger the board reads.
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| The metrics and costs pages read the same ledger as the board | `internal/console/metrics.go`, `internal/factoryd/metrics.go` | `internal/console/metrics_test.go`, `internal/factoryd/metrics_test.go` | Scenes 26 to 28: the pages beside the board |
+| The metrics and costs pages read the same ledger as the board | `internal/console/metrics.go`, `internal/factoryd/metrics.go` | `internal/console/metrics_test.go`, `internal/metrics/spend_test.go` | Scenes 26 to 28: the pages beside the board |
 | Costs are booked per card and per call, with a dated window | `internal/gateway/server.go`, `internal/factoryd/store.go`, `internal/console/ledger.go` | `internal/console/chat_pages_parity_test.go`, `acceptance/costs_date_window_test.go` | Stage 18: cost per card 0.019 to 1.24 EUR |
 
 Rows that say not yet: the criteria gate, the blind tests, the stale-plan refusal, cheat detection, the no-verdict finding, outsider screening, routines, the missing-cap stop, the model attempt on an ask and template seeding. Ten of forty-three guarantees wait for their run.
