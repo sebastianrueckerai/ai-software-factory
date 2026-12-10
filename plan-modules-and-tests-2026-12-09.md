@@ -589,3 +589,39 @@ endpoint is `https`, so production did not hit it. The fresh `objects` suite rep
 - The live replay test holds 16 histories from the live Temporal, one per distinct
   sequence of commands among the 151 runs that replay on main. It sits in
   `internal/factoryd/workflow/`.
+
+### The cost of one part, and the estimate for the rest
+
+Measured on `objects`, the trial's part (510 lines, 15 old tests in 350 lines), from this
+session's own transcript, 14:27 to 15:23 UTC on 2026-12-10. The window also holds other
+work that ran beside it, so these are upper bounds:
+
+| step | session time min | model calls | context tokens read | tokens written |
+|---|---|---|---|---|
+| pull requests 1 and 2: prefix, fake store, fresh suite, comparison, the bug, descriptions | 56 | 158 | 38.2 M | 128 k |
+
+The move of pull request 5 ran in scratch in 2 minutes: the move tool, the measure, the
+memory limit and one mutation run (34 killed, 1 lived, 2 not covered after one stronger
+test). CI takes about 30 minutes per pull request, and three run beside each other.
+
+The engine's pull request 1 for every part ran as four tool-made pull requests
+(`runnerBase`, the empty types, the helpers, the prefixes) and a fifth that moves the 742
+methods: about 90 minutes of session time. The proof of the fifth held: the 99 registered
+activities have the same names and argument types, byte for byte.
+
+The estimate for the rest:
+
+- **The fresh suites are the cost.** `internal/factoryd` and `internal/factoryd/pg` hold
+  about 227,000 old test lines. `objects` took under an hour for 350 lines, but a third of
+  that went to the fake store and the bug. At 1,000 old test lines per helper hour, the
+  rest takes about 230 helper hours. Six helpers beside each other, with my review of each
+  result, make that about 40 to 50 hours of wall time.
+- **The store, the registration and the moves** are tool-made: about 23 parts, three
+  pull requests each, under an hour of session time per pull request and 30 minutes of CI.
+  About 25 hours, much of it beside the suites.
+- **Tokens:** a helper starts with a fresh context, so its reads per call are a fraction
+  of this session's. At the trial's rate scaled to old test lines, the suites take on the
+  order of 10 to 20 billion context tokens read, almost all of them cache reads, and about
+  50 to 80 million tokens written.
+- **The rate is not measured for a large part.** The first helper-made suite of a part of
+  the engine recalibrates it. This section then gets the measured rate.
