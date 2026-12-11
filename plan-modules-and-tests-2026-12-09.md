@@ -417,8 +417,8 @@ shared type breaks tests in many packages, and the session finds them through `c
   names the moved directory.
 - **No card changes this code while the work runs.** Intake is closed for the whole plan
   (decision 10). With intake open, 17 units that change Go code would merge each day, 80%
-  of them in `internal/factoryd`. The pull requests still stay small, one step each, so
-  that each carries its own proof and one step can be reverted alone.
+  of them in `internal/factoryd`. Each step carries its own proof. The fresh suites of
+  several parts may share one pull request (section 12).
 
 ## 9. What is not verified
 
@@ -642,6 +642,20 @@ The estimate for the rest:
   50 to 80 million tokens written.
 - **The rate is not measured for a large part.** The first helper-made suite of a part of
   the engine recalibrates it. This section then gets the measured rate.
+
+### Several fresh suites share one pull request, and a test-only merge rolls nothing
+
+Each merge cost about 35 to 45 minutes on main beyond its own check: the check again, four
+image builds and a roll pull request. A fresh suite changes tests and at most a few lines of
+dead code, so most of that work rebuilt the same images. Sebastian decided on 2026-12-11:
+
+- The fresh suites of the parts that are ready at the same time merge in one pull request.
+  Each part keeps its own commits, its own comparison and its own proofs in the pull
+  request's text.
+- No image reads a test file. `.dockerignore` leaves `*_test.go` out of the build context,
+  and `image-inputs.txt` leaves them out of each image's epoch, so a merge that changes
+  only tests keeps every digest and the roller skips it.
+- The number of helpers at once stays as it is.
 
 ## 13. Found during the plan, for after it
 
