@@ -738,3 +738,22 @@ Work steps once he has decided:
 2. A park step's outcome reads `parked`.
 3. The re-run card of a run that main moved past closes when the next run of main is green,
    and its text says that a press is optional.
+
+### A run whose check lost its runner holds main's queue
+
+Twice in one day a push run of main never ended and every later run waited behind it: on
+2026-12-10 from 00:54 to 03:10 UTC (run 4266) and on 2026-12-11 from 07:56 to 09:08 UTC (run
+4274). Both times the `check` job lost its runner. Forgejo marks that job `failure`, and its
+dependent image jobs stay `blocked`, so the run stays `blocked` and the concurrency group
+`ci-main` stays taken. Cancelling the run by hand on its page released the queue both times.
+
+The factory files its card for a lost runner and re-runs the job once. After the second loss
+the card waits for a human, and the queue waits with it. Card #2713 asked for that re-run on
+2026-12-11; I read it as one that closes by itself, and main stood still for another hour.
+
+Work steps, for Sebastian's decision, as this changes what the factory does:
+
+1. After the second loss the roller ends the run, so the queue is free for the next push.
+2. The card's text says what a human can do at once: re-run the job, or cancel the run.
+3. If Forgejo can conclude the image jobs of a lost check by itself, `ci.yml` says so with an
+   `if:` on each image job. I did not test that Forgejo evaluates them after a lost runner.
