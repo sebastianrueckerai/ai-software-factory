@@ -260,6 +260,10 @@ Proof:
   group in five.
 - The old tests by group: how many went, how many stayed, and the row each one that stays
   holds. The review gate reads the list and that count.
+- The fresh suite is smaller than the old tests of the part, in tests, in lines and in time.
+  The old tests had no plan, so about half or less stays. A suite larger than the old tests is
+  wrong: the list keeps rows that do not count, or a row has tests that differ only in their
+  setup.
 - The pull request records test count, test lines and test time, before and after.
 
 The first thirteen suites were held to another proof, the statement comparison of the old
