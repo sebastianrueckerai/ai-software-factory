@@ -598,6 +598,13 @@ endpoint is `https`, so production did not hit it. The fresh `objects` suite rep
 - [suites.py](plan-modules-and-tests-2026-12-09/suites.py) compares two cover profiles on a
   part's files. With two of the fresh `objects` tests skipped, it named the one block that
   only the old suite ran and exited 1.
+- [oldprofile.py](plan-modules-and-tests-2026-12-09/oldprofile.py) sums the old profiles. The
+  old tests of a part sit in two packages, `internal/factoryd` and `internal/factoryd/pg`, and
+  each needs its own profile at one commit. At one commit, code main
+  `ff8a61689`, the tests of `pg` run 2,468 statements that no other old test runs, 667 of them
+  in the ladder's files. The first twelve suites were compared with `internal/factoryd` alone,
+  and their parts miss 116 of those statements: messenger 52, digest 49, freeze 11, intake 3,
+  roll 1. One helper closes them; every suite after them compares against the sum.
 - `.forgejo/layers` in the code repository holds the three import rules and the ratchets.
   A probe with a new `Runner` method and a new internal test file was refused.
 - `go-gremlins/gremlins` v0.8.0 needs Go 1.27 or later to build, and the built binary runs on
