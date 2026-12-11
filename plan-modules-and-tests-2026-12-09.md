@@ -743,6 +743,11 @@ at a load of 53 on 32 cores, which slows every suite run.
 The rest of the plan stands beside the suites or after them. The store, the activities and
 the routine passes took one session about four hours, in three tool-made pull requests.
 
+The estimate above counts by the old measure. Since the measure of 2026-12-11 a suite is
+written from a list, and `routines` took one helper about 70 minutes. The four parts still
+open (`workflow`, `ladder`, and the old tests of `session` behind unexported names) are sized
+when they report.
+
 ### Several fresh suites share one pull request, and a test-only merge rolls nothing
 
 Each merge cost about 35 to 45 minutes on main beyond its own check: the check again, four
@@ -756,6 +761,49 @@ dead code, so most of that work rebuilt the same images. Sebastian decided on 20
   and `image-inputs.txt` leaves them out of each image's epoch, so a merge that changes
   only tests keeps every digest and the roller skips it.
 - The number of helpers at once stays as it is.
+
+### A suite is measured by a list, not by the old tests
+
+Sebastian, 2026-12-11, in three steps:
+
+1. The old tests had no plan behind them, so they are not the measure any more.
+2. Do not count lines or tests. Keep the tests to a minimum, finish the refactoring, and
+   prune in later rounds.
+3. At most three helper sessions run at a time, each alone, because the provider's limit of
+   five hours stopped six.
+
+The measure is decision 5 and the proof of pull request 2. Each part has
+`docs/tests/<part>.md` in the code repository: one row per behaviour that counts, with the
+entry point, the behaviour in one sentence, the damage and who notices within a week, and the
+test file. The suite tests the rows. An old test stays only where a row sits behind an
+unexported name, and the row names it.
+[plancheck.py](plan-modules-and-tests-2026-12-09/plancheck.py) holds the list and the files
+together: it exits 1 when a test file belongs to no row or a row names no file.
+
+The first five parts:
+
+| Part | Rows | Old tests | Went | Fresh tests | Stay | Suite with `-race` |
+|---|---|---|---|---|---|---|
+| `upkeep` | 31 | 173 | 160 | 228 | 13: 12 for other parts, 1 behind an unexported name | 155 s |
+| `planning` | 31 | 167 | 166 | 150 | 1: a proof another part's old test names | 52 s |
+| `gates` | 63 | 569 | 569 | 215 | 0 | 64 s |
+| `session` | 23 | 499 | 182 | 71 | 317, in 12 files behind unexported names | 47 s |
+| `routines` | 26 | 47 | 43 | 34 | 3, each with its row | 3 s |
+
+What the first five showed:
+
+- The suites of `upkeep`, `planning` and `gates` were written against the old tests, with 246,
+  287 and 440 tests. Their lists cut them to 228, 150 and 215.
+- `routines` is the first part written from its list from the start: 26 rows, 34 tests, 2,283
+  lines, in about 70 minutes of one helper.
+- A row behind an unexported name is common in `session`, 12 of its 23 rows. Three of them
+  sat in old tests that build the in-memory store, which the end of phase 2 deletes. They get
+  fresh tests on the session rig, which drives a whole session inside `testing/synctest`.
+- The check of the first batch failed on two tests of `gates`: one measured parallel calls by
+  timing, and one wrote a prompt as a literal, which the `prompts` package refuses. My run
+  before the pull request had covered the engine's packages only. Before a pull request, the
+  run covers the packages that hold rules over test code too, and the fresh suites run once
+  on two CPUs.
 
 ## 13. Found during the plan, for after it
 
