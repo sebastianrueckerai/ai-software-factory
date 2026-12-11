@@ -260,15 +260,15 @@ Proof:
   group in five.
 - The old tests by group: how many went, how many stayed, and the row each one that stays
   holds. The review gate reads the list and that count.
-- The fresh suite is smaller than the old tests of the part, in tests, in lines and in time.
-  The old tests had no plan, so about half or less stays. A suite larger than the old tests is
-  wrong: the list keeps rows that do not count, or a row has tests that differ only in their
-  setup.
+- The tests of the rows, and no more. A test that differs from another only in its setup is a
+  case of a table or goes. No count of tests or lines is a target (Sebastian, 2026-12-11:
+  keep the tests to a minimum and finish the refactoring). The pruning of the suites that
+  exist is a later round, after this plan.
 - The pull request records test count, test lines and test time, before and after.
 
 The first thirteen suites were held to another proof, the statement comparison of the old
-and the fresh suite ([suites.py](plan-modules-and-tests-2026-12-09/suites.py)). They get a
-list and a cut like the others, in one pass after the parts that have no suite yet.
+and the fresh suite ([suites.py](plan-modules-and-tests-2026-12-09/suites.py)). They stay as
+they are. Their lists and their pruning belong to a later round.
 
 A list cannot see an assertion that got weaker. For a part that moves, the mutation run of
 pull request 5 finds that. For a part of the engine nothing measures it, and the review is
