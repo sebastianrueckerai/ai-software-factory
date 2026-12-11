@@ -239,8 +239,11 @@ count, its fresh suite tests those, and the other old tests go without a replace
    role, a scrub); it breaks the replay of an open history or an activity's name, arguments
    or result; it shows a human something wrong or hides what they must decide. A wording, a
    log line, an internal helper's edge, an error path that only returns the error and a guard
-   against an input the store refuses do not count. The names of the old tests are one input
-   to the list: a behaviour goes on it for what it does, not because an old test tests it.
+   against an input the store refuses do not count. Name who notices within a week when the
+   behaviour breaks: a human on their screen, the factory in its own work, or an agent in
+   what a later session reads. A failure that only a developer who reads the test would
+   notice does not count. The names of the old tests are one input to the list: a behaviour
+   goes on it for what it does, not because an old test tests it.
 2. Write the part's tests for the rows, as `package <part>_test` in the part's directory of
    section 4, against the part's exported entry points. One file per behaviour. No setup code
    of the old tests is reused.
