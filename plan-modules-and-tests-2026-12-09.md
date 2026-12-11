@@ -606,6 +606,33 @@ endpoint is `https`, so production did not hit it. The fresh `objects` suite rep
 - The live replay test holds 16 histories from the live Temporal, one per distinct
   sequence of commands among the 151 runs that replay on main. It sits in
   `internal/factoryd/workflow/`.
+- [storesplit/split.py](plan-modules-and-tests-2026-12-09/storesplit/split.py) moves every
+  method of `PGStore` to the store type of its part, text unchanged. It reads a file's part
+  from `packages.tsv`. A comparison script showed that of 571 methods none changed beyond its
+  receiver line, and that the 723 SQL strings on main are the 723 on the branch.
+- [register/register.py](plan-modules-and-tests-2026-12-09/register/register.py) gives every
+  part its activities. The 99 entries of `RegisterActivities` are the 99 entries of the nine
+  parts' maps.
+
+### The store splits along the files, with three rules
+
+Measured on code main `ff8a6168` before the split. `PGStore` had 571 methods in 52 files. 439
+of them run SQL on one of the 73 tables and name 64 of them. 22 tables have SQL in the files
+of more than one part, most of them by a read: `tasks` in 18 and `events` in 14. 10 tables are
+written from the files of more than one part: `tasks` from 9, `cases`, `events` and
+`approval_requests` from 3, and six more from 2. After the split 15 places reached the SQL of
+another part, and three rules settled them:
+
+- The cases' SQL is the base's. Every part reads the cases, and the event insert derives a
+  case's rows inside its own transaction.
+- A method that one part alone calls is that part's: `UnnamedOpenPlans` went to the gates.
+- A part whose SQL calls another part's exported SQL embeds that part's store: the console and
+  the digest hold the queue's store and the chain's, the digest the plans', messenger the
+  chain's.
+
+What is open: the kernel does not import `ask`, and the cases belong to `ask`. The derivation
+inside the event insert crosses that line. It needs its own decision before `kernel` and `ask`
+move in phase 3.
 
 ### The cost of one part, and the estimate for the rest
 
