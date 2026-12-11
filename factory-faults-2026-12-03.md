@@ -8,7 +8,7 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 |---|---|---|---|
 | 1 | The imager failed to decode Forgejo's answer for an empty repository | Yes, new projects | Fixed, code `dfde416e` |
 | 2 | 10 GiB reserved per cache on every node left no room for a CI pod after three new projects | Yes, new projects | Fixed, code `9d7c84ac`, infra `2517597` |
-| 3 | The session runner starts more worker pods than the nodes' memory holds | Shows under the measure's load | Open |
+| 3 | The session runner starts more worker pods than the nodes' memory holds | Shows under the measure's load | Fixed, pull request #2465 (admission by the nodes' room) and #2527 (the room wait as its own workflow step). The load test's second run on 2026-12-08 left no pod unscheduled over a minute, and the platform killed none |
 | 4 | The chain poller re-runs a queued main run, which Forgejo refuses | Showed while fault 2 held the runs | Fixed, code `60fe5dee`: a run whose jobs wait for a runner is not stalled, and a re-run goes only to an ended run |
 | 5 | Failed job pods stay for weeks after a retry succeeded | No | Fixed, infra `c462088` and `1ae4631`: every CronJob's finished run goes after a day, and a check refuses a CronJob without that. The 14 old failed Jobs were deleted once |
 | 6 | SigNoz's ClickHouse runs at its memory cap, so a query over 30 days of pod metrics fails | No | Fixed, infra `6e217c9`, and the old log tables dropped once. Memory fell from 4.41 GiB to 1.17 GiB, and the 30-day query passes |
@@ -17,23 +17,23 @@ Code lines are at code main `9d7c84ac` unless an entry names another commit.
 | 9 | The alert "HelmRelease k8s-infra not settled" files a card during an upgrade that succeeds | No | Open |
 | 10 | A worker image pull from the forge's registry broke off mid-layer | No | Open, seen once |
 | 11 | Every card that waits in the queue past the wait bound opens a `queued_over_bound` case | Shows under the measure's long queue | Fixed, code `60fe5dee`: the flag fires only for a card with no issue, or one a later card started ahead of |
-| 12 | The secret scrubber `internal/redact` cuts store paths and URLs out of texts | No | Open (found by the parallel session) |
-| 13 | `Dockerfile.runner` fetches the Go modules with no retry and no time bound | No | Open (found by the parallel session). It broke main's nightly on 2026-12-06 at 03:02 UTC: `curl: (18) transfer closed with 78264147 bytes remaining to read` at `Dockerfile.runner:179` |
-| 14 | A project's CI jobs share a build cache that every job can write: a pull request's job can plant what a later gate reads | No. Security | Open, the parallel session's plan 25 step 5. Not tested as an attack |
-| 15 | The ClickHouse operator did not restart ClickHouse after a change of its `config.d` files, though its own rule says it does | No | Open. Worked around once by deleting the pod |
-| 16 | Forgejo's API `GET /repos/.../actions/tasks` does not answer within 120 s | No | Open, not investigated |
-| 17 | A restart of the trusted runner's pod leaves main's job in flight as "running", and the next main run waits behind it | No | Open. Seen once, at 22:01 UTC, caused by this session's roll of the runner |
+| 12 | The secret scrubber `internal/redact` cuts store paths and URLs out of texts | No | Fixed, code `3ceed23b`, pull request #2515: a path segment that addresses content by its sha256 keeps the path |
+| 13 | `Dockerfile.runner` fetches the Go modules with no retry and no time bound | No | Fixed, code `6a5f30d6`, pull request #2515: the fetch retries every error five times and bounds each try to 300 s. It broke main's nightly on 2026-12-06 at 03:02 UTC: `curl: (18) transfer closed with 78264147 bytes remaining to read` at `Dockerfile.runner:179` |
+| 14 | A project's CI jobs share a build cache that every job can write: a pull request's job can plant what a later gate reads | No. Security | Fixed, code `300c287d`, pull request #2524, infra `858f85a`: a CI job's caches are its own pod's, and no job reads the project's shared claim. Not tested as an attack |
+| 15 | The ClickHouse operator did not restart ClickHouse after a change of its `config.d` files, though its own rule says it does | No | Open, not investigated. Worked around once by deleting the pod |
+| 16 | Forgejo's API `GET /repos/.../actions/tasks` does not answer within 120 s | No | Closed, no fault of the factory. Section 16 below |
+| 17 | A restart of the trusted runner's pod leaves main's job in flight as "running", and the next main run waits behind it | No | Open. Seen once, at 22:01 UTC, caused by this session's roll of the runner. Not seen again: on 2026-12-08 the runner's pod has run 4 days and 19 hours with no restart |
 | 18 | A line between a `# pin` marker and its image line breaks the infra check on main only: nothing ran the check before the push | No | Fixed, infra `d0a76ae` and `6b07ffe`: the check's steps are one script, and a pre-push hook runs it on the pushed commit before the push |
 | 19 | A bucket's size check reads only the first page of 1,000 keys, so the guard breaks when the bucket grows | No | Fixed, infra `eab2bcc`: all three checks sum the pages |
 | 20 | `TestABumpRunInFlightHoldsTheNextRun` reads the wall clock, so main's nightly fails in the two hours before the bump routine's cron slot | No | Fixed, code `4786ddad`: a routine run of the fake store begins at a fixed time |
 | 21 | The database cluster's backup store keeps the server directory the cluster left on its major upgrade, and three daily backups failed without a card | No | Fixed, infra `9e94744`: a nightly check of the store. The old directory is deleted, 196 objects and 1.84 GiB |
-| 22 | A project whose model calls go to the scripted model is refused by the model proxy: the key's model list does not carry the alias target | No | Open. Section 22 below |
-| 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Open. Section 23 below |
-| 24 | The load test's gates drop every card filed inside the run's first second | No | Open. Section 24 below |
+| 22 | A project whose model calls go to the scripted model is refused by the model proxy: the key's model list does not carry the alias target | No | Fixed, code `27a0fadc`, pull request #2526. The load test's second run on 2026-12-08 met no refusal of the alias |
+| 23 | The plan track's map step reports a model stop as an activity error, so the card's ladders never see it and no human is asked | Shows under the load test | Fixed, code `3c90cb4a`, pull request #2526 |
+| 24 | The load test's gates drop every card filed inside the run's first second | No | Fixed, code `a1c610fa`, pull request #2526. The load test's second run counted all 24 of 24 filed cards |
 | 25 | main's check read the infra repository with a token that may only push packages, so main was red from the step's first commit | No | Fixed, forge and infra `41d71ce`: the token carries `read:repository`, and the seed re-mints one that lacks it |
-| 26 | The check's infra checkout stood inside the module, so `go test ./...` ran the infra repository's own Go packages and the tree test wanted it among the Dockerfile's mounts | No | Fixed in pull request #2528: the checkout lies in `.infra`, which the go tool and that test both skip |
-| 27 | The load test's precondition counts a project's chat task as a card left over, so no run can start after the project has had one chat | No | Fixed on branch `loadrun`: only a card of kind `agent` counts |
-| 28 | Reconcile reads a pull request's head on the agent's fork, so a pull request the factory opened from another fork is "not found" and the card fails at once | No | Fixed on branch `loadrun`: the head is read on the repository the pull request names |
+| 26 | The check's infra checkout stood inside the module, so `go test ./...` ran the infra repository's own Go packages and the tree test wanted it among the Dockerfile's mounts | No | Fixed, pull request #2528, code main `f1a5837a`: the checkout lies in `.infra`, which the go tool and that test both skip |
+| 27 | The load test's precondition counts a project's chat task as a card left over, so no run can start after the project has had one chat | No | Fixed, code `13851b00`, pull request #2540: only a card of kind `agent` counts |
+| 28 | Reconcile reads a pull request's head on the agent's fork, so a pull request the factory opened from another fork is "not found" and the card fails at once | No | Fixed, code `0e0a056d`, pull request #2540: the head is read on the repository the pull request names |
 
 ## 3. More worker pods than the nodes' memory holds
 
@@ -123,6 +123,10 @@ Not measured yet: the memory after a day of normal load. The reservation (3 GiB)
 ## 15. The operator left ClickHouse running on the old configuration
 
 At 21:53 UTC the Altinity operator wrote the new `config.d` files into its ConfigMaps and logged "Force restart is not required" for host 0-0. Its restart rules list `files/config.d/*.xml: "yes"`. The operator's own pod was replaced in the same release, and its log also shows that it could not query ClickHouse ("FAILED to run query on all hosts"). Which of the two made it skip the restart is not investigated. A ClickHouse that reads a changed file but needs a restart for it runs on the old settings with no sign of it.
+
+## 16. A page of actions/tasks answers at once
+
+factoryd reads `actions/tasks` one page at a time, 50 tasks a page (`ActionTasks` in `internal/factoryd/forgejo.go`). On 2026-12-08 the code repository's first page answered in 0.33 s. The call without `limit` returned all 19,737 tasks in 25.8 s. The 120 s of the fault came from a call without a page.
 
 ## 17. A runner restart orphans main's job
 

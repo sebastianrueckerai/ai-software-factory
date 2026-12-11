@@ -681,7 +681,7 @@ The estimate for the rest:
 
 Measured on 2026-12-10 and 2026-12-11, from the helper reports of seven parts whose old tests
 the `measure` counts: messenger (1,446 old test lines), intake (695), projects (990), roll
-(1,171), digest (4,732) and proofs (3,102). That is 13,136 old test lines in about 18.8 hours
+(1,171), digest (4,732) and proofs (3,102). That is 12,136 old test lines in about 18.8 hours
 of a helper's wall time, each with its review and its rework. So about 650 old test lines per
 helper hour, where the estimate above assumed 1,000. `digest` and `proofs`, the first two
 parts of the engine, ran at 2,500 and 1,300 lines per hour, with sub-agents beside each
