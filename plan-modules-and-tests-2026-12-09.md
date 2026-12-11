@@ -230,8 +230,9 @@ some of what counts and a lot that does not. Each part gets a list of the behavi
 count, its fresh suite tests those, and the other old tests go without a replacement.
 
 1. Write the part's list, `docs/tests/<part>.md` in the code repository: a table with one row
-   per behaviour that counts. A behaviour counts when its failure would do one of these and no
-   other part's test shows it: it changes what the factory does outside (a merge, a deploy,
+   per behaviour that counts, and each row names its entry point, the behaviour in one
+   sentence, the damage and the test file. A behaviour counts when its failure would do one
+   of these and no other part's test shows it: it changes what the factory does outside (a merge, a deploy,
    money, a workload, a write to a repository or a chat, a model or an image in use); it
    loses or corrupts stored state; it leaves a task, a card, a case or a session with no
    wake, no card and no end; it crosses a boundary (a credential, a sandbox, a spend limit, a
