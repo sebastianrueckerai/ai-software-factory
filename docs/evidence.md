@@ -57,7 +57,7 @@ An issue with a reproduction becomes a card, and the gate proves the fault and t
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/factoryd/intake.go`, `internal/factoryd/workflow_temporal.go` (HealPass) | `internal/factoryd/intake_events_test.go`, `internal/factoryd/workflow_temporal_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
+| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/factoryd/intake.go`, `internal/factoryd/workflow_temporal.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go`, `internal/factoryd/workflow_temporal_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
 | The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `cmd/agent-worker/repro.go` | `internal/factoryd/workflow_stages_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
 | An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/factoryd/workflow_stages_test.go`, `internal/factoryd/ladder_sanitize_test.go` | not yet |
 
@@ -67,7 +67,7 @@ Alerts and routines file cards on their own.
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| A SigNoz alert files a bug card, judged real or noise | `internal/factoryd/intake_signozwebhook.go`, `internal/factoryd/intake_alerts.go`, `k8s/alerts/*.json` | `internal/factoryd/intake_signozwebhook_test.go`, `internal/factoryd/intake_projectalerts_test.go` | Stage 8: the regression's alert filed the card that fixed it |
+| A SigNoz alert files a bug card, judged real or noise | `internal/factoryd/intake_signozwebhook.go`, `internal/factoryd/intake_alerts.go`, `k8s/alerts/*.json` | `internal/intake/alertfiling_test.go`, `internal/intake/projectalerts_test.go` | Stage 8: the regression's alert filed the card that fixed it |
 | Routines run by cron, by every n merges or by event | `internal/factoryd/routines.go`, `internal/policy/routine.go` | `internal/factoryd/routines_test.go`, `internal/factoryd/routines_run_test.go` | not yet (template-pass runs hourly in `infra:factory/policy.yaml`; 346 passes to 2026-10-30, all no change, because no registered project uses a template) |
 
 ## 7. It does not stall
@@ -122,7 +122,7 @@ The process is a file with a floor, the prompts are the project's own, and the h
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | The process is a YAML file with a floor, and two processes ship | `internal/policy/process.go`, `infra:factory/processes/maintenance.yaml`, `infra:factory/processes/spec.yaml` | `internal/policy/process_test.go` (its testdata holds both files) | Stage 11 ran the spec process end to end |
-| AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/projects_register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/factoryd/projects_register_test.go` | not yet |
+| AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/projects_register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/projects/registerseed_test.go` | not yet |
 | The writing forms ship as files compiled into the binaries | `internal/writingguide/forms`, embedded by `internal/writingguide/forms.go` | `internal/writingguide/forms_test.go` | Every CI build of the binaries |
 | The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/factoryd/session_opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/factoryd/session_opencode_test.go` | Every session runs through the adapter |
 
