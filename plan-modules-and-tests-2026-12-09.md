@@ -236,8 +236,17 @@ Proof:
 
 - Every statement of the part's files that the old tests ran, the fresh suite runs. The
   pull request lists each exception, and dead code goes in the same pull request.
+- After the deletion, no block of the engine is run by no test. The old tests of a part reach
+  other parts' files too. A third profile, of every test that stays on the branch (the old
+  suites and each fresh suite), runs each block that the old suites ran at the base. A block
+  it does not run gets a fresh test, keeps its old test, or goes as dead code.
 - The pull request lists each old test whose behaviour the fresh suite does not hold, with
   the reason. The review gate reads that list.
+- An old test stays for one reason: its behaviour sits behind a name that no exported entry
+  point reaches, an unexported wait or field. It stays in a file of its part, the list names
+  that name for each, and it goes before the in-memory store goes, at the end of phase 2. An
+  old test on the in-memory fakes that an exported flow can reach is not one of them: the
+  fresh suite holds its behaviour.
 - The pull request records test count, test lines and test time, before and after.
 
 The comparison cannot see an assertion that got weaker. For a part that moves, the mutation
@@ -596,8 +605,20 @@ endpoint is `https`, so production did not hit it. The fresh `objects` suite rep
   It refuses a part with no file, so its 0 cannot come from an empty part. On the `objects`
   files under the prefix it printed 7 upward names, 4 of them behaviour, as section 2.
 - [suites.py](plan-modules-and-tests-2026-12-09/suites.py) compares two cover profiles on a
-  part's files. With two of the fresh `objects` tests skipped, it named the one block that
-  only the old suite ran and exited 1.
+  part's files, or with `--engine` on every file of the engine. With two of the fresh `objects`
+  tests skipped, it named the one block that only the old suite ran and exited 1. It exits 2
+  when its two profiles show different code: compared with the old profile another helper had
+  made at another commit, 179 blocks of the gates part differed.
+- [afterprofile.sh](plan-modules-and-tests-2026-12-09/afterprofile.sh) and
+  [holecheck.sh](plan-modules-and-tests-2026-12-09/holecheck.sh) make the third proof of pull
+  request 2: after a deletion, no block is run by no test. On the gates branch at code main
+  `d2374276b` they found 284 blocks, 374 statements: 141 in the part's own files, among them
+  the whole rerun of the criteria gate, and 143 in other parts' files, in the proofs at main
+  and in the card's faces, which the old gates tests reached through their flows. The old
+  tests do not reach the same blocks in every run, so the tool runs the tests that stay twice
+  and takes both lists. Against the old suites from before the first deletion (#2671), the
+  suites merged before gates left 11 blocks run by no test, in functions whose code has not
+  changed since.
 - [oldprofile.py](plan-modules-and-tests-2026-12-09/oldprofile.py) sums the old profiles. The
   old tests of a part sit in two packages, `internal/factoryd` and `internal/factoryd/pg`, and
   each needs its own profile at one commit. At one commit, code main

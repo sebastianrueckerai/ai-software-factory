@@ -1,5 +1,6 @@
 """oldprofile.py OUT_DIR OLD.cover [MORE.cover ...]: writes OUT_DIR/old-all.cover, the sum of
-the old profiles (the most runs a block has in any of them).
+the old profiles (the most runs a block has in any of them). OLD.cover and MORE.cover are
+paths from the working directory. Run it where you keep the profiles, or name them in full.
 
 The old tests of a part are in two packages, and each needs its own profile with
 `-coverpkg=./internal/factoryd`, made at one commit:
