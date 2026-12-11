@@ -700,3 +700,41 @@ and the planner plans again. A roll card has no plan, and the question's own off
 `internal/factoryd/messenger_pokes.go` falls back to any answer's label when the
 recommendation is not among the offers. The fix: a suggestion names one of the question's
 offers, or the feed shows none.
+
+### A human card's "Not now" changes nothing a human can see
+
+On 2026-12-11 Sebastian pressed "Not now" on card #2713 ("Re-run the check on main after a
+lost runner", case 12550) three times, at 08:13:30 to 08:13:32 UTC. Each press reached
+factoryd: `case_steps` holds three steps of his with decision `park` and grounds "Not now".
+The card stayed in Needs you, the case stayed `at_human`, nothing was posted, and the button
+answered 204 with an empty body. I reproduced it at 08:19:22 with the form the button sends:
+a fourth step, the same answer.
+
+The press is built that way. `doHumanAnswer` in `internal/console/actions.go` says of a human
+card: "park and keep waiting record the answer on the case, which stays open, nothing posted,
+and the card keeps its wait". `keepsWaiting` in `internal/factoryd/ladder_act.go` lists `park`
+among the choices that keep a human card's case live. So the press writes a step and changes
+nothing else.
+
+Three faults follow:
+
+1. A press without an effect. The card stays where it was and the page shows no line, so the
+   human presses again.
+2. A step that reads "resolved". Each park step has outcome `resolved`, while its case is open.
+3. A card that needed no human. The project agent wrote on the card at 01:10:21 UTC that main
+   had moved past the failed run and the re-run was optional. The card then waited seven hours
+   in Needs you for a press that could change nothing.
+
+What "Not now" means on a human card is Sebastian's decision. Three ways:
+
+- A real park: the card leaves the inbox and returns when its state changes.
+- No "Not now" where there is nothing to park: the card offers what ends it or keeps it
+  waiting, here "I did it" and "End the card".
+- The press as it is, answered with a line: "Noted. The card stays in Needs you."
+
+Work steps once he has decided:
+
+1. Build the choice in `doHumanAnswer`, with a test that fails on today's code.
+2. A park step's outcome reads `parked`.
+3. The re-run card of a run that main moved past closes when the next run of main is green,
+   and its text says that a press is optional.
