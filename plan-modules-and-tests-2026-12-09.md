@@ -18,8 +18,9 @@ declarations, so cards collide whatever their feature.
 
 ## 1. Decisions
 
-Sebastian confirmed these decisions on 2026-12-09. Decisions 1, 5 and 6 replace an earlier
-decision of his or cost something. Decisions 7 and 10 are his.
+Sebastian confirmed these decisions on 2026-12-09 and changed decision 5 on 2026-12-11.
+Decisions 1, 5 and 6 replace an earlier decision of his or cost something. Decisions 7 and
+10 are his.
 
 1. **The split and the pruning are one pass.** This replaces "pruning first, the split last"
    of 2026-12-07. The split does not wait for the week of reservation data. The memory limit
@@ -33,10 +34,12 @@ decision of his or cost something. Decisions 7 and 10 are his.
 4. **The run engine stays one package in this plan.** Its seven parts call each other in both
    directions. To separate them today needs an interface in front of each call in the wrong
    direction, and each such interface has one use. Section 3 holds the rule for a later cut.
-5. **The tests of each part are written fresh, and the old tests are the measure.** Most
-   tests change their setup in any case: 2,340 of 4,848 reach `fakeStore`, and 245 of 289
-   test files use a helper or a private name of another part. The fresh suite is an external
-   test package. There is no `export_test.go` exception.
+5. **The tests of each part are written fresh, and a list of the behaviours that count is
+   the measure.** Sebastian set this on 2026-12-11: the old tests had no plan behind them,
+   so they are no longer the measure, as they were on 2026-12-09. Most tests change their
+   setup in any case: 2,340 of 4,848 reach `fakeStore`, and 245 of 289 test files use a
+   helper or a private name of another part. The fresh suite is an external test package.
+   There is no `export_test.go` exception.
 6. **`fakeStore` goes, and a test that needs stored data runs on Postgres.** Section 4 holds
    the cost.
 7. **No "tested by" read.** The code map finds 27% to 45% of the tests of a symbol, and a
@@ -222,36 +225,46 @@ one pull request made by a tool. Section 12 holds the measure behind both rules.
 
 ### Pull request 2: the fresh suite
 
-1. Write the part's tests fresh, as `package <part>_test` in the part's directory of
-   section 4, against the part's exported entry points. The names and assertions of the old
-   tests are the list of behaviours. Their setup code is not reused.
-2. Compare the statements that each suite runs in the part's files:
-   `go test -coverpkg=./internal/factoryd -coverprofile=new.cover ./internal/<part>/`, the
-   old tests with `-coverprofile=old.cover ./internal/factoryd/`, then
-   `python3 plan-modules-and-tests-2026-12-09/suites.py old.cover new.cover <the part's files>`.
+The old tests are not the measure (Sebastian, 2026-12-11). Nobody planned them: they test
+some of what counts and a lot that does not. Each part gets a list of the behaviours that
+count, its fresh suite tests those, and the other old tests go without a replacement.
+
+1. Write the part's list, `docs/tests/<part>.md` in the code repository: a table with one row
+   per behaviour that counts. A behaviour counts when its failure would do one of these and no
+   other part's test shows it: it changes what the factory does outside (a merge, a deploy,
+   money, a workload, a write to a repository or a chat, a model or an image in use); it
+   loses or corrupts stored state; it leaves a task, a card, a case or a session with no
+   wake, no card and no end; it crosses a boundary (a credential, a sandbox, a spend limit, a
+   role, a scrub); it breaks the replay of an open history or an activity's name, arguments
+   or result; it shows a human something wrong or hides what they must decide. A wording, a
+   log line, an internal helper's edge, an error path that only returns the error and a guard
+   against an input the store refuses do not count. The names of the old tests are one input
+   to the list: a behaviour goes on it for what it does, not because an old test tests it.
+2. Write the part's tests for the rows, as `package <part>_test` in the part's directory of
+   section 4, against the part's exported entry points. One file per behaviour. No setup code
+   of the old tests is reused.
 3. Delete the old tests whose home is this part, and the part's `Pg*` names. An old test
-   file that spans parts goes when its last part is done.
+   file that spans parts goes when its last part is done. An old test that holds a row and
+   needs an unexported name stays, in a file of its part, and the list names the row and the
+   name.
 
 Proof:
 
-- Every statement of the part's files that the old tests ran, the fresh suite runs. The
-  pull request lists each exception, and dead code goes in the same pull request.
-- After the deletion, no block of the engine is run by no test. The old tests of a part reach
-  other parts' files too. A third profile, of every test that stays on the branch (the old
-  suites and each fresh suite), runs each block that the old suites ran at the base. A block
-  it does not run gets a fresh test, keeps its old test, or goes as dead code.
-- The pull request lists each old test whose behaviour the fresh suite does not hold, with
-  the reason. The review gate reads that list.
-- An old test stays for one reason: its behaviour sits behind a name that no exported entry
-  point reaches, an unexported wait or field. It stays in a file of its part, the list names
-  that name for each, and it goes before the in-memory store goes, at the end of phase 2. An
-  old test on the in-memory fakes that an exported flow can reach is not one of them: the
-  fresh suite holds its behaviour.
+- Every row names its test file, and every test file of the part is named by a row.
+- Every row has a test that fails when the behaviour breaks: the pull request names, per
+  group of rows, the line of the part whose change turns a test red, and does it for one
+  group in five.
+- The old tests by group: how many went, how many stayed, and the row each one that stays
+  holds. The review gate reads the list and that count.
 - The pull request records test count, test lines and test time, before and after.
 
-The comparison cannot see an assertion that got weaker. For a part that moves, the mutation
-run of pull request 5 finds that. For a part of the engine nothing measures it, and the
-review is the only check.
+The first thirteen suites were held to another proof, the statement comparison of the old
+and the fresh suite ([suites.py](plan-modules-and-tests-2026-12-09/suites.py)). They get a
+list and a cut like the others, in one pass after the parts that have no suite yet.
+
+A list cannot see an assertion that got weaker. For a part that moves, the mutation run of
+pull request 5 finds that. For a part of the engine nothing measures it, and the review is
+the only check.
 
 ### Pull request 3: the store
 
@@ -604,28 +617,19 @@ endpoint is `https`, so production did not hit it. The fresh `objects` suite rep
 - `measure.py --move <part>` lists every upward name of a part and exits 1 while one is left.
   It refuses a part with no file, so its 0 cannot come from an empty part. On the `objects`
   files under the prefix it printed 7 upward names, 4 of them behaviour, as section 2.
-- [suites.py](plan-modules-and-tests-2026-12-09/suites.py) compares two cover profiles on a
-  part's files, or with `--engine` on every file of the engine. With two of the fresh `objects`
-  tests skipped, it named the one block that only the old suite ran and exited 1. It exits 2
-  when its two profiles show different code: compared with the old profile another helper had
-  made at another commit, 179 blocks of the gates part differed.
-- [afterprofile.sh](plan-modules-and-tests-2026-12-09/afterprofile.sh) and
-  [holecheck.sh](plan-modules-and-tests-2026-12-09/holecheck.sh) make the third proof of pull
-  request 2: after a deletion, no block is run by no test. On the gates branch at code main
-  `d2374276b` they found 284 blocks, 374 statements: 141 in the part's own files, among them
-  the whole rerun of the criteria gate, and 143 in other parts' files, in the proofs at main
-  and in the card's faces, which the old gates tests reached through their flows. The old
-  tests do not reach the same blocks in every run, so the tool runs the tests that stay twice
-  and takes both lists. Against the old suites from before the first deletion (#2671), the
-  suites merged before gates left 11 blocks run by no test, in functions whose code has not
-  changed since.
+- [suites.py](plan-modules-and-tests-2026-12-09/suites.py) compared two cover profiles for the
+  first thirteen suites, before the measure of decision 5 changed. With two of the fresh
+  `objects` tests skipped, it named the one block that only the old suite ran and exited 1.
+  It exits 2 when its two profiles show different code. On 2026-12-11 it ran once over the
+  whole engine, after the deletion of the gates tests: 284 blocks would have been run by no
+  test, 143 of them in other parts' files. That chase is what made the measure change.
 - [oldprofile.py](plan-modules-and-tests-2026-12-09/oldprofile.py) sums the old profiles. The
   old tests of a part sit in two packages, `internal/factoryd` and `internal/factoryd/pg`, and
   each needs its own profile at one commit. At one commit, code main
   `ff8a61689`, the tests of `pg` run 2,468 statements that no other old test runs, 667 of them
   in the ladder's files. The first twelve suites were compared with `internal/factoryd` alone,
   and their parts miss 116 of those statements: messenger 52, digest 49, freeze 11, intake 3,
-  roll 1. One helper closes them; every suite after them compares against the sum.
+  roll 1. The chase of those statements ended with the measure of decision 5.
 - `.forgejo/layers` in the code repository holds the three import rules and the ratchets.
   A probe with a new `Runner` method and a new internal test file was refused.
 - `go-gremlins/gremlins` v0.8.0 needs Go 1.27 or later to build, and the built binary runs on
