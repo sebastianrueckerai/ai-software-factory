@@ -725,7 +725,9 @@ Three faults follow:
    had moved past the failed run and the re-run was optional. The card then waited seven hours
    in Needs you for a press that could change nothing.
 
-What "Not now" means on a human card is Sebastian's decision. Three ways:
+Sebastian, 2026-12-11: this is done after the refactor, not only logged. The session that
+carries the plan out starts it when phase 6 is done. What "Not now" means on a human card is
+still his decision. Three ways:
 
 - A real park: the card leaves the inbox and returns when its state changes.
 - No "Not now" where there is nothing to park: the card offers what ends it or keeps it
