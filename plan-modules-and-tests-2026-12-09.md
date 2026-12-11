@@ -255,6 +255,8 @@ count, its fresh suite tests those, and the other old tests go without a replace
 Proof:
 
 - Every row names its test file, and every test file of the part is named by a row.
+  [plancheck.py](plan-modules-and-tests-2026-12-09/plancheck.py) reads the list and the
+  directory and exits 1 when they do not match.
 - Every row has a test that fails when the behaviour breaks: the pull request names, per
   group of rows, the line of the part whose change turns a test red, and does it for one
   group in five.
