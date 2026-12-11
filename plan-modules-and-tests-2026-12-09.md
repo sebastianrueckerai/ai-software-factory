@@ -677,6 +677,37 @@ The estimate for the rest:
 - **The rate is not measured for a large part.** The first helper-made suite of a part of
   the engine recalibrates it. This section then gets the measured rate.
 
+### The measured rate, after thirteen suites
+
+Measured on 2026-12-10 and 2026-12-11, from the helper reports of seven parts whose old tests
+the `measure` counts: messenger (1,446 old test lines), intake (695), projects (990), roll
+(1,171), digest (4,732) and proofs (3,102). That is 13,136 old test lines in about 18.8 hours
+of a helper's wall time, each with its review and its rework. So about 650 old test lines per
+helper hour, where the estimate above assumed 1,000. `digest` and `proofs`, the first two
+parts of the engine, ran at 2,500 and 1,300 lines per hour, with sub-agents beside each
+other. The smaller parts paid more for their rig.
+
+The old test lines still to port, by the measure of code main `ff8a61689`:
+
+| Part | Old test files | Old test lines |
+|---|---|---|
+| `workflow` | 29 | 27,851 |
+| `session` | 34 | 25,619 |
+| `gates` | 25 | 21,041 |
+| `planning` | 18 | 17,773 |
+| `ladder` | 28 | 13,428 |
+| `routines` | 5 | 2,660 |
+| together | 139 | 108,372 |
+
+At 650 lines per helper hour that is about 167 helper hours: about 56 hours of wall time with
+three helpers beside each other, about 28 with six. Each part is large, so a part takes one
+helper 6 to 40 hours. Two limits hit on the way: the provider stopped the helpers twice in one
+day (a weekly limit, then a limit of five hours), and four helpers at once put the workstation
+at a load of 53 on 32 cores, which slows every suite run.
+
+The rest of the plan stands beside the suites or after them. The store, the activities and
+the routine passes took one session about four hours, in three tool-made pull requests.
+
 ### Several fresh suites share one pull request, and a test-only merge rolls nothing
 
 Each merge cost about 35 to 45 minutes on main beyond its own check: the check again, four
