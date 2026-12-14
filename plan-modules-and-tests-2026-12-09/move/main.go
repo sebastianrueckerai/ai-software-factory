@@ -409,9 +409,13 @@ func run(root, targetDir string, items []string) error {
 		return fmt.Errorf("refused:\n  %s", strings.Join(slices.Compact(refusals), "\n  "))
 	}
 
-	// Comments that name an exported name by its old name.
+	// Comments that name an exported name by its old name. A name with no
+	// capital letter is an English word in prose too, so it stays.
 	for k, n := range newName {
 		old := exportNeeded[k].Name()
+		if strings.ToLower(old) == old {
+			continue
+		}
 		re := regexp.MustCompile(`\b` + regexp.QuoteMeta(old) + `\b`)
 		for path, fi := range files {
 			for _, cg := range fi.syn.Comments {

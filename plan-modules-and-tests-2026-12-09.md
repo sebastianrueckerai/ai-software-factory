@@ -805,6 +805,53 @@ What the first five showed:
   run covers the packages that hold rules over test code too, and the fresh suites run once
   on two CPUs.
 
+### The old tests went, and the moves start from the clients
+
+Sebastian, 2026-12-14: the old tests accumulated without a plan, and the target is fewer
+tests. A test stays only when it tests a behaviour that helps. Every old test got one
+verdict: gone, a fresh test with its row in the part's list, or staying behind an unexported
+name with its row. Code main `82d9534fa` holds the result:
+
+| Count | Before | After |
+| --- | --- | --- |
+| Old engine tests in `internal/factoryd` | 842 | 4 |
+| Tests in `internal/` | 6,412 | 5,171 |
+| Test lines in `internal/` | 303,581 | 238,394 |
+| Lists `docs/tests/<part>.md` | 15 | 17 |
+| Rows in the lists | 306 | 413 |
+
+`fakeStore`, the old rig, `internal/factoryd/pg` and every `Pg*` name are gone. The pruning
+found three bugs in production, each fixed with a test that fails without the fix: the
+policy's `supervisor_calls` that nothing read, a naming sweep that asked for plans of ended
+cards, and a race in the session's screening test.
+
+The upward names from production code, measured on code main `bc4cb4bf` with
+`measure.py --move <part>`, set the order of the moves:
+
+| Part | Upward names |
+| --- | --- |
+| `objects` | 0 |
+| `ask` | 31 |
+| `kube` | 62 |
+| `metrics` | 76 |
+| `card` | 81 |
+| `forge` | 87 |
+| `routines` | 112 |
+| `freeze` | 169 |
+| `messenger` | 202 |
+| `projects` | 239 |
+| `chain` | 247 |
+| `proofs` | 273 |
+| `roll` | 317 |
+| `intake` | 331 |
+| `upkeep` | 370 |
+
+A move gives each file to the part that owns it, not to the part its prefix names.
+`kube_places.go` admits a card, so it goes to `workflow`. A kube type that the engine reads,
+such as `Rollout`, moves with the client. A rule about the factory's own rollout moves to the
+part that knows the roll targets. `ask` is one file that reads the ladder's cases, events and
+stops in 31 names, so it stays in the engine as part of `ladder`.
+
 ## 13. Found during the plan, for after it
 
 This plan does not change what the product does. These items wait until it is done.
