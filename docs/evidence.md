@@ -26,7 +26,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/factoryd/workflow_temporal.go` (HealPass), `internal/factoryd/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
-| A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/factoryd/workflow_chain_test.go` | Every stage-exit merge, stage table |
+| A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
 
@@ -76,8 +76,8 @@ Detectors and the supervisor answer in code before a human is asked.
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| Eleven detectors watch every session | `internal/factoryd/session_supervise.go` | `internal/factoryd/session_supervise_test.go` | Scene 08: the flip-flop detector tripped |
-| The supervisor answers in code first, then by the check-in model in the session's pod, twelve calls a card at most | `internal/factoryd/session_supervisor.go`, `internal/factoryd/session_checkin.go` | `internal/factoryd/session_supervisor_test.go`, `internal/session/checkins_test.go` | Scene 08: redirect, then the next session on the stronger model |
+| The supervisor's detectors watch every session | `internal/factoryd/session_supervise.go` | `internal/session/supervise_test.go` | Scene 08: the flip-flop detector tripped |
+| The supervisor answers in code first, then by the check-in model in the session's pod, its calls capped by the policy, a human at the cap | `internal/factoryd/session_supervisor.go`, `internal/factoryd/session_checkin.go` | `internal/session/checkins_test.go`, `internal/session/checkins_more_test.go` | Scene 08: redirect, then the next session on the stronger model |
 | The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/factoryd/workflow.go` (stronger_after), `infra:factory/policy.yaml` | `internal/workflow/stops_test.go` | Scenes 08 and 10 |
 
 ## 8. No model call runs without its cost covered
@@ -107,10 +107,10 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/runner.go` (sandboxPodSpec) | `internal/factoryd/runner_test.go`, `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
-| Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/runner.go` (workerEgressSpec) | `internal/factoryd/runner_test.go` | Every session, by the probe below |
+| Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/runner.go` (sandboxPodSpec) | `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
+| Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/runner.go` (workerEgressSpec) | `internal/session/sandboxes_test.go` | Every session, by the probe below |
 | The egress probe proves the closed network before the agent starts, or the start fails | `cmd/agent-worker/egress.go` | `cmd/agent-worker/egress_test.go` | Every session start of every run |
-| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/factoryd/forge_forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `internal/factoryd/forge_forgejo_test.go`, `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestTaskHistoryCarriesNoCredential in `internal/factoryd/workflow_history_test.go` | Every push of every run |
+| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/factoryd/forge_forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestASessionsMintedTokensAreInNoRecord in `internal/session/factorypr_test.go`, `internal/factoryd/forge_revoke_live_test.go` | Every push of every run |
 | The gateway identity is a projected token that expires in one hour and is verified against the cluster | `internal/factoryd/runner.go`, `internal/gateway/auth.go` | `internal/gateway/auth_test.go` | Every model call of every run |
 | The gateway dials out, resolves once and refuses non-public addresses | `internal/gateway/egress.go` | `internal/gateway/egress_test.go` | Every external tool call |
 | Model keys are per task, carry no budget and die with the run | `internal/gateway/litellm.go` | `internal/gateway/litellm_test.go` | Every run mints and blocks its key |
@@ -124,7 +124,7 @@ The process is a file with a floor, the prompts are the project's own, and the h
 | The process is a YAML file with a floor, and two processes ship | `internal/policy/process.go`, `infra:factory/processes/maintenance.yaml`, `infra:factory/processes/spec.yaml` | `internal/policy/process_test.go` (its testdata holds both files) | Stage 11 ran the spec process end to end |
 | AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/projects_register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/projects/registerseed_test.go` | not yet |
 | The writing forms ship as files compiled into the binaries | `internal/writingguide/forms`, embedded by `internal/writingguide/forms.go` | `internal/writingguide/forms_test.go` | Every CI build of the binaries |
-| The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/factoryd/session_opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/factoryd/session_opencode_test.go` | Every session runs through the adapter |
+| The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/factoryd/session_opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/session/opencode_test.go` | Every session runs through the adapter |
 
 ## 12. The numbers
 
