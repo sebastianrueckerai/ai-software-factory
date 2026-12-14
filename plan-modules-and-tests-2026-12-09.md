@@ -852,6 +852,52 @@ such as `Rollout`, moves with the client. A rule about the factory's own rollout
 part that knows the roll targets. `ask` is one file that reads the ladder's cases, events and
 stops in 31 names, so it stays in the engine as part of `ladder`.
 
+### The moves of phase 3, and the parts that stay
+
+Moved, each in a pull request of its own, each rolled: `kernel` (the task, its hold and
+usage, the event and its kinds, the task sources, the project, the repository, the moments),
+`kube`, `forge`, `metrics` and `worker`. `objects` was its own package before the plan.
+`cmd/agent-worker` no longer links the engine. Each move gave a file to the part that owns
+it: `kube_places.go` admits a card and became `workflow_places.go`, the GitHub export and
+the mirrors went to `projects`, the runner's counters to `workflow`.
+
+The other parts beside the engine stay in it. Each calls the engine's own services: the
+ladder to raise a case, the workflow to start or signal a run, the runner, the store and the
+timeline. No such call is code in the wrong place, so no move can take it away. The
+production names each part still reaches in the rest of `internal/factoryd`, on the worker
+branch `dd0fc0d22`, and the engine parts it calls:
+
+| Part | Upward names | Engine parts it calls |
+| --- | --- | --- |
+| `card` | 67 | digest, gates, ladder, session, workflow |
+| `projects` | 70 | ladder, intake, roll, workflow, timeline |
+| `routines` | 78 | upkeep, workflow, store |
+| `chain` | 152 | upkeep, workflow, ladder, intake |
+| `freeze` | 123 | ladder, workflow, intake, store |
+| `messenger` | 142 | ladder, session, digest, store |
+| `roll` | 167 | ladder, workflow, gates, intake, store |
+| `intake` | 208 | ladder, planning, digest, workflow, store |
+| `upkeep` | 231 | routines, workflow, ladder, projects, chain |
+| `agentdoc` | — | gates, session, digest, ladder |
+
+`ask` stays in the engine as part of `ladder`: its one file reads the ladder's cases,
+events and stops in 31 names.
+
+### Phase 4: the engine stays one package
+
+Measured on the same commit, every engine part points upward, so none passes the first
+condition of the rule for a later cut, and none is cut:
+
+| Part | Upward names |
+| --- | --- |
+| `workflow` | 747 |
+| `gates` | 539 |
+| `ladder` | 535 |
+| `digest` | 504 |
+| `planning` | 453 |
+| `session` | 278 |
+| `proofs` | 220 |
+
 ## 13. Found during the plan, for after it
 
 This plan does not change what the product does. These items wait until it is done.
