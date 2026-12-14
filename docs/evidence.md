@@ -25,7 +25,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/factoryd/workflow_temporal.go` (HealPass), `internal/factoryd/workflow.go` | `internal/factoryd/workflow_temporal_test.go`, `internal/factoryd/workflow_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
+| One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/factoryd/workflow_temporal.go` (HealPass), `internal/factoryd/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
 | A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/factoryd/workflow_chain_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
@@ -57,9 +57,9 @@ An issue with a reproduction becomes a card, and the gate proves the fault and t
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/factoryd/intake.go`, `internal/factoryd/workflow_temporal.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go`, `internal/factoryd/workflow_temporal_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
-| The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `cmd/agent-worker/repro.go` | `internal/factoryd/workflow_stages_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
-| An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/factoryd/workflow_stages_test.go`, `internal/factoryd/ladder_sanitize_test.go` | not yet |
+| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/factoryd/intake.go`, `internal/factoryd/workflow_temporal.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
+| The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `cmd/agent-worker/repro.go` | `internal/gates/reproduction_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
+| An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/workflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
 
 ## 6. Live software feeds back
 
@@ -78,7 +78,7 @@ Detectors and the supervisor answer in code before a human is asked.
 |---|---|---|---|
 | Eleven detectors watch every session | `internal/factoryd/session_supervise.go` | `internal/factoryd/session_supervise_test.go` | Scene 08: the flip-flop detector tripped |
 | The supervisor answers in code first, then by the check-in model in the session's pod, twelve calls a card at most | `internal/factoryd/session_supervisor.go`, `internal/factoryd/session_checkin.go` | `internal/factoryd/session_supervisor_test.go`, `internal/session/checkins_test.go` | Scene 08: redirect, then the next session on the stronger model |
-| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/factoryd/workflow.go` (stronger_after), `infra:factory/policy.yaml` | `internal/factoryd/workflow_test.go` | Scenes 08 and 10 |
+| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/factoryd/workflow.go` (stronger_after), `infra:factory/policy.yaml` | `internal/workflow/stops_test.go` | Scenes 08 and 10 |
 
 ## 8. No model call runs without its cost covered
 
@@ -97,7 +97,7 @@ One dial sets what asks, and money beyond a budget always reaches a human.
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | Four autonomy levels, each removing named confirms | `internal/policy/policy.go` (ConfirmFor) | `internal/policy/autonomy_test.go`, `internal/console/autonomy_test.go` | Scene 25: the dial moved to full auto |
-| Forbidden paths and migrations stay human at every level | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go`, `internal/factoryd/workflow_gates_test.go` | Every merge of every stage run (section 4) |
+| Forbidden paths and migrations stay human at every level | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go`, `internal/gates/policygate_test.go`, `internal/gates/policyfiles_test.go` | Every merge of every stage run (section 4) |
 | Every ask gets one model attempt, recorded, before a human sees it | `internal/console/analysis.go` (attach_analysis), `internal/console/chat_tools.go` (ask, escalate) | `internal/console/analysis_test.go` | not yet |
 | Money beyond a card's budget comes from a named pool or asks a human | `internal/factoryd/ladder_actions.go` (ActExtend), `internal/console/chat_tools.go` (give_room) | `internal/console/fund_test.go`, `internal/console/chat_fund_test.go` | Scene 24: three asks answered from the phone view |
 
@@ -110,7 +110,7 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 | Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/runner.go` (sandboxPodSpec) | `internal/factoryd/runner_test.go`, `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
 | Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/runner.go` (workerEgressSpec) | `internal/factoryd/runner_test.go` | Every session, by the probe below |
 | The egress probe proves the closed network before the agent starts, or the start fails | `cmd/agent-worker/egress.go` | `cmd/agent-worker/egress_test.go` | Every session start of every run |
-| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/factoryd/forge_forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `internal/factoryd/forge_forgejo_test.go`, `cmd/agent-worker/message_test.go`, `internal/factoryd/workflow_completion_test.go`, TestTaskHistoryCarriesNoCredential in `internal/factoryd/workflow_history_test.go` | Every push of every run |
+| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/factoryd/forge_forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `internal/factoryd/forge_forgejo_test.go`, `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestTaskHistoryCarriesNoCredential in `internal/factoryd/workflow_history_test.go` | Every push of every run |
 | The gateway identity is a projected token that expires in one hour and is verified against the cluster | `internal/factoryd/runner.go`, `internal/gateway/auth.go` | `internal/gateway/auth_test.go` | Every model call of every run |
 | The gateway dials out, resolves once and refuses non-public addresses | `internal/gateway/egress.go` | `internal/gateway/egress_test.go` | Every external tool call |
 | Model keys are per task, carry no budget and die with the run | `internal/gateway/litellm.go` | `internal/gateway/litellm_test.go` | Every run mints and blocks its key |
