@@ -18,7 +18,7 @@ loc = {f[:-3]: sum(1 for _ in open(ROOT + P + f)) for f in os.listdir(ROOT + P) 
 # The parts. A file belongs to a part by its directory once the part moved
 # (internal/<part>/), and by its prefix inside internal/factoryd (<part>.go,
 # <part>_*.go). Other files keep their candidate package below.
-PARTS = ['card', 'ask', 'objects', 'kube', 'forge', 'worker', 'upkeep', 'roll', 'messenger', 'intake', 'projects', 'chain',
+PARTS = ['kernel', 'card', 'ask', 'objects', 'kube', 'forge', 'worker', 'upkeep', 'roll', 'messenger', 'intake', 'projects', 'chain',
          'agentdoc', 'metrics', 'freeze', 'routines', 'workflow', 'ladder', 'gates', 'session', 'digest', 'planning', 'proofs']
 
 

@@ -324,6 +324,24 @@ func run(root, targetDir string, items []string) error {
 		}
 		newName[k] = n
 	}
+	// A top-level name the target already declares.
+	for _, p := range all {
+		if p.PkgPath != targetPath {
+			continue
+		}
+		for k, o := range moved {
+			if o.Parent() != o.Pkg().Scope() {
+				continue
+			}
+			n := o.Name()
+			if nn, ok := newName[k]; ok {
+				n = nn
+			}
+			if p.Types.Scope().Lookup(n) != nil {
+				refusals = append(refusals, fmt.Sprintf("%s: %s declares %s already", o.Name(), targetPath, n))
+			}
+		}
+	}
 	slices.Sort(refusals)
 	refusals = slices.Compact(refusals)
 	if len(refusals) > 0 {
@@ -563,6 +581,27 @@ func run(root, targetDir string, items []string) error {
 				} else {
 					astutil.AddImport(fset, f, imp)
 				}
+			}
+		}
+		// Moved code that named the target by its package now sits in it.
+		if inTarget {
+			for _, imp := range f.Imports {
+				if strings.Trim(imp.Path.Value, `"`) != targetPath {
+					continue
+				}
+				self := targetName
+				if imp.Name != nil {
+					self = imp.Name.Name
+				}
+				astutil.Apply(f, func(c *astutil.Cursor) bool {
+					if sel, ok := c.Node().(*ast.SelectorExpr); ok {
+						if x, ok := sel.X.(*ast.Ident); ok && x.Name == self && x.Obj == nil {
+							c.Replace(sel.Sel)
+						}
+					}
+					return true
+				}, nil)
+				astutil.DeleteImport(fset, f, targetPath)
 			}
 		}
 		used := map[string]bool{}
