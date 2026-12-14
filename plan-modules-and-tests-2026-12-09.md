@@ -872,13 +872,13 @@ branch `dd0fc0d22`, and the engine parts it calls:
 | `card` | 67 | digest, gates, ladder, session, workflow |
 | `projects` | 70 | ladder, intake, roll, workflow, timeline |
 | `routines` | 78 | upkeep, workflow, store |
-| `chain` | 152 | upkeep, workflow, ladder, intake |
+| `chain` | 89 | upkeep, workflow, ladder, intake |
 | `freeze` | 123 | ladder, workflow, intake, store |
 | `messenger` | 142 | ladder, session, digest, store |
 | `roll` | 167 | ladder, workflow, gates, intake, store |
 | `intake` | 208 | ladder, planning, digest, workflow, store |
 | `upkeep` | 231 | routines, workflow, ladder, projects, chain |
-| `agentdoc` | — | gates, session, digest, ladder |
+| `agentdoc` | 335 | gates, session, digest, ladder |
 
 `ask` stays in the engine as part of `ladder`: its one file reads the ladder's cases,
 events and stops in 31 names.
