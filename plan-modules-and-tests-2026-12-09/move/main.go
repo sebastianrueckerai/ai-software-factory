@@ -324,6 +324,51 @@ func run(root, targetDir string, items []string) error {
 		}
 		newName[k] = n
 	}
+	// An exported type's embedded fields take its new name, and an
+	// exported interface method's implementations take the method's.
+	for k, obj := range exportNeeded {
+		n := newName[k]
+		switch o := obj.(type) {
+		case *types.TypeName:
+			for _, p := range all {
+				for _, d := range p.TypesInfo.Defs {
+					if v, ok := d.(*types.Var); ok && v.Embedded() && v.Name() == o.Name() {
+						if nt := namedOf(v.Type()); nt != nil && nt.Obj() == o {
+							newName[pos(v.Pos())] = n
+						}
+					}
+				}
+				for _, u := range p.TypesInfo.Uses {
+					if v, ok := u.(*types.Var); ok && v.Embedded() && v.Name() == o.Name() {
+						if nt := namedOf(v.Type()); nt != nil && nt.Obj() == o {
+							newName[pos(v.Pos())] = n
+						}
+					}
+				}
+			}
+		case *types.Func:
+			recv := o.Signature().Recv()
+			if recv == nil {
+				continue
+			}
+			iface, ok := recv.Type().Underlying().(*types.Interface)
+			if !ok {
+				continue
+			}
+			for _, p := range all {
+				for _, d := range p.TypesInfo.Defs {
+					m, ok := d.(*types.Func)
+					if !ok || m.Name() != o.Name() || m.Signature().Recv() == nil || m.Pkg() != o.Pkg() {
+						continue
+					}
+					t := m.Signature().Recv().Type()
+					if types.Implements(t, iface) || types.Implements(types.NewPointer(t), iface) {
+						newName[pos(m.Pos())] = n
+					}
+				}
+			}
+		}
+	}
 	// A top-level name the target already declares.
 	for _, p := range all {
 		if p.PkgPath != targetPath {
@@ -430,7 +475,11 @@ func run(root, targetDir string, items []string) error {
 	// Comments that name an exported name by its old name. A name with no
 	// capital letter is an English word in prose too, so it stays.
 	for k, n := range newName {
-		old := exportNeeded[k].Name()
+		o, ok := exportNeeded[k]
+		if !ok {
+			continue
+		}
+		old := o.Name()
 		if strings.ToLower(old) == old {
 			continue
 		}
@@ -662,7 +711,9 @@ func run(root, targetDir string, items []string) error {
 	}
 	names := []string{}
 	for k, n := range newName {
-		names = append(names, fmt.Sprintf("%s -> %s (%s)", exportNeeded[k].Name(), n, rel(root, k.file)))
+		if o, ok := exportNeeded[k]; ok {
+			names = append(names, fmt.Sprintf("%s -> %s (%s)", o.Name(), n, rel(root, k.file)))
+		}
 	}
 	slices.Sort(names)
 	fmt.Printf("moved %d files and %d declarations to %s; %d files changed; exported: %s\n", len(wholeFiles), len(spans), targetDir, len(out), strings.Join(names, ", "))
