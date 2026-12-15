@@ -47,6 +47,10 @@ The landing page, the claims page, the film and the README are public. Read the 
 - After recording scene 38 again, record it with `POSTER=1` right after and cut `launch/site/assets/poster-routine.png` again, by the recipe in `launch/film/notes.md`.
 - After editing a page in `demo/video/poster-*`, run `node demo/video/poster.js <name>` and copy its PNG into `launch/site/assets/`.
 
+## Disk
+
+Run the `cleanup` skill at the end of every task that built or tested code, and at least every two hours while builds or test sweeps run.
+
 ## Constraints that shape every choice
 
 - Immutable and re-seedable end to end: deleting everything and re-seeding must work.
