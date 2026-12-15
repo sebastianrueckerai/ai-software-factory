@@ -86,7 +86,7 @@ The money is held before the call, and the caps stop the factory with a question
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| The worst case is held before the call under a database lock, and the real cost is booked after | `internal/policy/holds.go`, `internal/gateway/server.go` | `internal/gateway/server_test.go`, `internal/policy/credits_test.go` | Every model call of every run. Stage 18 costed 17 cards at 0.019 to 1.24 EUR each |
+| The worst case is held before the call under a database lock, and the real cost is booked after | `internal/policy/holds.go`, `internal/gateway/server.go` | `internal/gateway/server_test.go`, `internal/policy/store_test.go` (TestHoldsConcurrent), `internal/policy/credits_test.go` | Every model call of every run. Stage 18 costed 17 cards at 0.019 to 1.24 EUR each |
 | Caps at task, day, month and project, each refusal named | `internal/factoryd/freeze_monthcap.go`, `internal/gateway/server.go` | `internal/freeze/monthalerts_test.go`, `internal/freeze/monthclose_test.go`, `internal/gateway/server_test.go` | Scene 20: the budget question with fund and end. Scene 28: the costs page |
 | A missing cap reads as zero and stops all spend | `internal/policy/policy.go` | `internal/policy/policy_test.go` | not yet |
 
