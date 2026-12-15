@@ -110,7 +110,7 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 | Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/runner.go` (sandboxPodSpec) | `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
 | Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/runner.go` (workerEgressSpec) | `internal/session/sandboxes_test.go` | Every session, by the probe below |
 | The egress probe proves the closed network before the agent starts, or the start fails | `cmd/agent-worker/egress.go` | `cmd/agent-worker/egress_test.go` | Every session start of every run |
-| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/factoryd/forge_forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestASessionsMintedTokensAreInNoRecord in `internal/session/factorypr_test.go`, `internal/factoryd/forge_revoke_live_test.go` | Every push of every run |
+| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/forge/forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestASessionsMintedTokensAreInNoRecord in `internal/session/factorypr_test.go`, `internal/factoryd/workflow_revoke_live_test.go` | Every push of every run |
 | The gateway identity is a projected token that expires in one hour and is verified against the cluster | `internal/factoryd/runner.go`, `internal/gateway/auth.go` | `internal/gateway/auth_test.go` | Every model call of every run |
 | The gateway dials out, resolves once and refuses non-public addresses | `internal/gateway/egress.go` | `internal/gateway/egress_test.go` | Every external tool call |
 | Model keys are per task, carry no budget and die with the run | `internal/gateway/litellm.go` | `internal/gateway/litellm_test.go` | Every run mints and blocks its key |
@@ -124,7 +124,7 @@ The process is a file with a floor, the prompts are the project's own, and the h
 | The process is a YAML file with a floor, and two processes ship | `internal/policy/process.go`, `infra:factory/processes/maintenance.yaml`, `infra:factory/processes/spec.yaml` | `internal/policy/process_test.go` (its testdata holds both files) | Stage 11 ran the spec process end to end |
 | AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/projects_register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/projects/registerseed_test.go` | not yet |
 | The writing forms ship as files compiled into the binaries | `internal/writingguide/forms`, embedded by `internal/writingguide/forms.go` | `internal/writingguide/forms_test.go` | Every CI build of the binaries |
-| The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/factoryd/session_opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/session/opencode_test.go` | Every session runs through the adapter |
+| The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/worker/opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/worker/opencode_test.go` | Every session runs through the adapter |
 
 ## 12. The numbers
 
@@ -132,7 +132,7 @@ The pages read the same ledger the board reads.
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| The metrics and costs pages read the same ledger as the board | `internal/console/metrics.go`, `internal/factoryd/metrics.go` | `internal/console/metrics_test.go`, `internal/metrics/spend_test.go` | Scenes 26 to 28: the pages beside the board |
+| The metrics and costs pages read the same ledger as the board | `internal/console/metrics.go`, `internal/metrics/metrics.go` | `internal/console/metrics_test.go`, `internal/metrics/spend_test.go` | Scenes 26 to 28: the pages beside the board |
 | Costs are booked per card and per call, with a dated window | `internal/gateway/server.go`, `internal/factoryd/store.go`, `internal/console/ledger.go` | `internal/console/chat_pages_parity_test.go`, `acceptance/costs_date_window_test.go` | Stage 18: cost per card 0.019 to 1.24 EUR |
 
 Rows that say not yet: the criteria gate, the blind tests, the stale-plan refusal, cheat detection, the no-verdict finding, outsider screening, routines, the missing-cap stop, the model attempt on an ask and template seeding. Ten of forty-three guarantees wait for their run.
