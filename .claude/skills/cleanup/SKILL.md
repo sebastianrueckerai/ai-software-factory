@@ -18,7 +18,7 @@ Work on this project fills the disk fast: one night of mutation sweeps grew the 
 Measure first:
 
     df -h / | tail -1
-    du -sh ~/.cache/go-build ~/.npm ~/.cache/pip /tmp/prune-* 2>/dev/null
+    du -sh ~/.cache/* ~/.npm ~/go/pkg/mod /tmp/prune-* 2>/dev/null | sort -h | tail
     docker system df
 
 Then act on each limit that is passed:
@@ -30,7 +30,9 @@ Then act on each limit that is passed:
 | Docker images no container uses | unused for 7 days | `docker image prune -af --filter until=168h` |
 | Docker build cache | older than 7 days | `docker builder prune -af --filter until=168h` |
 | Scratch folders `/tmp/<job>/` | the job ended | `rm -rf` the folder |
-| Free disk | below 300 GB | all of the above now, plus `npm cache clean --force` and `pip cache purge`; then tell Sebastian |
+| Tool caches: npm, pip, yarn, uv, pnpm, Playwright and Puppeteer browsers | any | `npm cache clean --force; pip cache purge; rm -rf ~/.npm/_npx ~/.cache/{yarn,uv,pnpm,ms-playwright,puppeteer}` |
+| Go module cache `~/go/pkg/mod` | no build runs | `go clean -modcache` |
+| Free disk | below 300 GB | all of the above now; then tell Sebastian |
 
 Before `docker image prune`, check that no script of this project needs an image only when run. `bases/local/shell` rebuilds `factory-local-tools:1` by itself.
 
@@ -39,7 +41,8 @@ Before `docker image prune`, check that no script of this project needs an image
 - Sebastian's files and any git repository's work.
 - The local factory: the container `factory-local` and `~/factory-local/` (its machine disks and Talos secrets). Past 150 GB, report it and delete nothing.
 - Running containers and their volumes (`pg-modules-*`, `factory-local`).
-- The Go module cache `~/go/pkg/mod` and `~/.claude/projects`.
+- `~/.claude/projects`.
+- The caches of a running program, such as a browser or the editor.
 
 ## Report
 
