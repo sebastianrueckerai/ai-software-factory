@@ -509,8 +509,8 @@ third source is a small offline bundle holding what Git and S3 cannot hold:
 
 - the Hetzner API token,
 - the S3 access keys,
-- the Namecheap account access, registrar and DNS for
-  `aisoftwarefactory.world`,
+- the Namecheap account access, the registrar of `aisoftwarefactory.world`,
+- the Cloudflare account access and its DNS token for that zone,
 - the model provider API keys,
 - the OpenBao unseal key.
 
@@ -531,7 +531,7 @@ OpenBao from the seed by hand. No secret the seed holds ever enters Git.
 | Object storage | Hetzner Object Storage | Fork below |
 | Observability | SigNoz | Fork history below, decided |
 | Telemetry pipeline | OpenTelemetry Collector | factoryd, the gateway, the worker and project apps emit OTel to SigNoz's collector. The k8s-infra chart's collectors scrape the nodes and the cluster (4.2) |
-| TLS certificates | cert-manager with Let's Encrypt | One per public endpoint, HTTP-01 via Gateway API, see 3.4 |
+| TLS certificates | cert-manager with Let's Encrypt | One per public endpoint, DNS-01 through Cloudflare's API, see 3.4 |
 
 Memory limits (Task 79, 2026-09-29). The three CNPG instances, Forgejo,
 cert-manager and the trusted runner's dind had no memory limit, so a
@@ -546,34 +546,25 @@ pressure the runner is evicted first.
 
 ### 3.4 Public DNS and TLS
 
-The domain is `aisoftwarefactory.world`, registered at Namecheap, and DNS
-stays on Namecheap. No second DNS provider, no extra account, no API token to
-manage.
+The domain is `aisoftwarefactory.world`, registered at Namecheap, with DNS
+hosted at Cloudflare's free tier. Every record is "DNS only": Cloudflare
+answers queries and proxies nothing.
 
-The design that makes this work: certificates come from the HTTP-01 challenge,
-not DNS-01. cert-manager, the in-cluster equivalent of certbot, proves control
-of a hostname by serving a token on port 80 through the cluster's own
-Gateway. Its Gateway API solver is a core feature, and no DNS API is involved
-anywhere. One certificate per public hostname instead of one wildcard for the
-zone, which costs nothing here: the endpoint list is short and known, and
-renewal is automatic either way.
+Certificates come from the DNS-01 challenge. cert-manager writes a TXT
+record under `_acme-challenge` through Cloudflare's API, Let's Encrypt reads
+it, and cert-manager deletes it again. The proof needs no inbound port, so
+the factory gets certificates on a base that the internet cannot reach, such
+as a home machine. The token is scoped to editing this one zone's DNS. It
+lives in the seed bundle and reaches the cluster as a secret in
+cert-manager's namespace, and a network policy limits cert-manager to DNS,
+the API server, Let's Encrypt, Cloudflare's API and Cloudflare's
+nameservers. One certificate per public hostname, renewed automatically.
 
-What we give up, knowingly. No wildcard certificate, so each hostname needs
-its Gateway listener before its cert exists: true for a handful of names. No
-record automation: Namecheap's API is whitelisted-IP only, and its Terraform
-provider is community-maintained with unclear 2026 health, so records are
-made by hand in the dashboard. They change once per re-seed, when new nodes
-get new IPs. A few minutes of clicking per rebuild, acceptable for a handful
-of A records.
-
-The named upgrade, if record churn ever appears: move DNS hosting to
-Cloudflare's free tier. The registrar stays Namecheap, the switch is a
-nameserver change, and it buys the API every ACME and Terraform tool speaks,
-wildcard certificates via DNS-01, and external-dns support. Not needed at
-this scale.
+The same token sets the three A records at a re-seed, when new nodes get new
+addresses: `scripts/dns-address` in the infra repository makes the call.
 
 The firewall rule stands: ports 80 and 443 open to the world for the Gateway
-endpoints, port 80 serving only the ACME challenge and a redirect to 443,
+endpoints, port 80 serving only a redirect to 443,
 while the Talos and Kubernetes API ports stay allowlisted to the home IP.
 
 Let's Encrypt issues at most 5 certificates per exact set of names in 7
@@ -592,10 +583,8 @@ A project's public hostnames are an infra commit: a Gateway
 listener and a Certificate per name on the shared edge gateway, plus the DNS
 records. Registration (5.1) prints the YAML, and the controller or a human
 commits it. factoryd does not patch the Gateway, because Flux owns it and
-would revert the patch, and a wildcard certificate needs the DNS-01 provider
-we do not have. The commit is also the human's OK for each project. The demo
-app's names, `demo-staging` and `demo`, never got their hand-made A
-records (Namecheap's dynamic DNS API updates existing records only), and
+would revert the patch. The commit is also the human's OK for each project. The demo
+app's names, `demo-staging` and `demo`, never got their A records, and
 their listeners and certificates went with the toy projects on
 2026-10-15.
 
@@ -6300,7 +6289,7 @@ since Stage 6, but neither has run under load.
 | Node hardware | 3x Hetzner Cloud cpx42 (8 vCPU x86, 16 GB, 320 GB disk), about 69 EUR per month each | Decided |
 | Management access | Talos nftables firewall allowlisting your home IP, headscale VPN later | Decided |
 | Repository layout | `ai-software-factory-infra` and `ai-software-factory-code` now, `demo-app` in Phase 3 | Decided |
-| Public DNS | Namecheap DNS stays, HTTP-01 certificates, Cloudflare as the named upgrade | Decided |
+| Public DNS | Cloudflare hosts the DNS (registrar Namecheap), DNS-01 certificates, so a base needs no inbound port | Decided |
 | Untrusted CI runner | factoryd's CI spawner: one ephemeral gVisor pod per job, repository-scoped ephemeral registration, read-only job token, no secrets; the privileged dind runner serves protected `main` only. Since Stage 17 a smoke job runs on a runner bound to its one job, the only pod staging admits on 8080 | Decided |
 | PR image builds | A throwaway Hetzner Cloud build VM per job in a CI project of its own, `buildkitd` over mutual TLS, no credential on the VM, cx23 by measurement. The gVisor build pod is gone | Decided |
 | PR build speed | Changed images only, parallel builds, no warm step, build VMs, and an in-cluster read-only cache that only `main` writes, streamed to the VM through the runner pod | Built |

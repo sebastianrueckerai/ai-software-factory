@@ -118,7 +118,7 @@ Step zero exists because of one circular dependency: Flux deploys everything fro
 
 ### The seed bundle
 
-Three sources restore the world: Git holds all configuration, S3 holds the data, and the seed bundle holds what neither can. The bundle contains the Hetzner API token, the S3 access keys, the Namecheap account access for the domain, the model provider API keys, and the OpenBao unseal key. It lives in an offline password manager plus a printed copy. No secret the seed holds ever enters Git.
+Three sources restore the world: Git holds all configuration, S3 holds the data, and the seed bundle holds what neither can. The bundle contains the Hetzner API token, the S3 access keys, the Namecheap account access for the domain, the Cloudflare account and its DNS token, the model provider API keys, and the OpenBao unseal key. It lives in an offline password manager plus a printed copy. No secret the seed holds ever enters Git.
 
 ## 4. Storage and state
 
@@ -167,9 +167,9 @@ Four of these deserve a closer look.
 
 ### Public endpoints, DNS and TLS
 
-The domain is `aisoftwarefactory.world`, registered at Namecheap, with DNS hosted there too. A handful of A records, made by hand in the dashboard, point at the node addresses. They change once per re-seed.
+The domain is `aisoftwarefactory.world`, registered at Namecheap, with DNS hosted at Cloudflare. A handful of A records point at the node addresses; they change once per re-seed, set by one script through Cloudflare's API.
 
-Certificates come from Let's Encrypt through the HTTP-01 challenge: cert-manager proves control of a hostname by serving a token on port 80 through the cluster's own Gateway. No DNS API is involved. There is one certificate per public hostname, for example `git.aisoftwarefactory.world` for Forgejo, and renewal is automatic.
+Certificates come from Let's Encrypt through the DNS-01 challenge: cert-manager proves control of a hostname by writing a TXT record through Cloudflare's API, so no port has to be open to the internet. There is one certificate per public hostname, for example `git.aisoftwarefactory.world` for Forgejo, and renewal is automatic.
 
 One refinement keeps traffic inside the cluster: CoreDNS rewrites `git.aisoftwarefactory.world` for in-cluster clients to the Gateway service, so pods do not route out to the node's own public address and back.
 
@@ -428,7 +428,7 @@ The cluster is three servers at 69.49 EUR per month, about 210 EUR per month, pl
 
 | Term | Meaning |
 |---|---|
-| ACME | The protocol Let's Encrypt uses to issue certificates. HTTP-01 proves control of a domain over port 80 |
+| ACME | The protocol Let's Encrypt uses to issue certificates. DNS-01 proves control of a domain with a TXT record |
 | ACP | Agent Client Protocol, one way a client drives a coding agent over stdin and stdout |
 | Analyzer | The capability class that reads and writes up, never codes: it writes up improvements and screens outside accounts' bug reports |
 | Approvers | The policy's list of Forgejo users who may authorise spend in the console |
