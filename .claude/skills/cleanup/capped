@@ -1,0 +1,12 @@
+#!/bin/sh
+# capped <command...> runs the command inside the work slice. Everything in
+# the slice together gets at most 28 GB of memory and 8 of the 16 cores, so
+# the desktop and the local factory keep the rest. Past the memory limit the
+# kernel kills the command, not the machine.
+unit=$HOME/.config/systemd/user/factory-work.slice
+[ -f "$unit" ] || {
+  mkdir -p "${unit%/*}"
+  printf '[Slice]\nMemoryMax=28G\nMemorySwapMax=0\n' >"$unit"
+  systemctl --user daemon-reload
+}
+exec systemd-run --user --scope --quiet --slice=factory-work.slice taskset -c 8-15,24-31 nice -n 10 "$@"

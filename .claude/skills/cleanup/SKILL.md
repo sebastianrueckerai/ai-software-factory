@@ -13,6 +13,14 @@ Work on this project fills the disk fast: one night of mutation sweeps grew the 
 - A job deletes its scratch copies under `/tmp/<job>/` when it ends.
 - A finished task removes its git worktrees and branches (`git worktree remove`, `git worktree prune`).
 
+## Memory and CPU
+
+Two times a full test run beside three helpers and the local factory's machines took so much memory and CPU that the desktop froze and Sebastian had to cut the power. So every build, test run and sweep starts through `capped`, the script beside this file:
+
+    .claude/skills/cleanup/capped go test -race ./internal/roll/
+
+All commands started this way share one limit: 28 GB of memory and 8 of the 16 cores. Past the memory limit the kernel kills the command and the machine stays usable. A run that ends with `signal: killed` hit the limit: run fewer things at once, or a full run with `go test -p 4`. Never raise the limit and never start a heavy command without `capped`.
+
 ## The check
 
 Measure first:

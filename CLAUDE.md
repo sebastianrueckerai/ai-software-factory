@@ -47,9 +47,11 @@ The landing page, the claims page, the film and the README are public. Read the 
 - After recording scene 38 again, record it with `POSTER=1` right after and cut `launch/site/assets/poster-routine.png` again, by the recipe in `launch/film/notes.md`.
 - After editing a page in `demo/video/poster-*`, run `node demo/video/poster.js <name>` and copy its PNG into `launch/site/assets/`.
 
-## Disk
+## Disk, memory and CPU
 
 Run the `cleanup` skill at the end of every task that built or tested code, and at least every two hours while builds or test sweeps run.
+
+Start every build, test run and sweep through `.claude/skills/cleanup/capped <command>`, and tell every helper to do the same. It holds all of them together to 28 GB of memory and 8 of the 16 cores, and past that limit the kernel kills the command, not the machine.
 
 ## Constraints that shape every choice
 
