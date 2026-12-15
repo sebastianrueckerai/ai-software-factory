@@ -44,7 +44,7 @@ Rejected: a second, separate factory for development, with its own names and its
 - OpenTofu with the libvirt provider makes one network (`10.0.1.0/24`, outgoing traffic through the host) and three virtual machines with the addresses of today.
 - Each machine boots the Talos 1.14.1 image of the same schematic, so the gVisor extension is there.
 - The machines get the same generated Talos configuration and the same patches. The disk rule ("the disk above 100 GB"), the volumes and the kubelet reserves stay valid, because each machine gets a 320 GB disk that takes real space only as it fills.
-- Default size: one machine with 16 GB RAM and two with 8 GB, 8 vCPU each. That is 32 GB of the machine's 93 GB while the factory runs, against 48 GB for three machines of the Hetzner size. The platform asks for about 18 GiB, so one session and one CI job run at a time. The large machine carries the CI runner. No manifest names a machine size: the factory measures each node's free room and admits cards by it. The sizes are variables.
+- Size: three machines of 16 GB RAM and 8 vCPU, the Hetzner size. That is 48 GB of the machine's 93 GB while the factory runs. The decided 16 + 8 + 8 GB did not fit when measured: an 8 GB machine has 5.3 GiB allocatable, and the trusted CI runner alone asks for 7 GiB. With no session running, the pods ask for 23 GiB of the 40 GiB allocatable. No manifest names a machine size: the factory measures each node's free room and admits cards by it. The sizes are the variable `NODES` of `bases/local/nodes.sh`.
 
 Rejected:
 
@@ -115,7 +115,7 @@ Stage 1 comes first because it is the cheapest way to find out that the plan is 
 
 1. One factory that moves between bases. No second factory for development.
 2. Certificates by the proof over DNS, with the DNS hosting at Cloudflare. No port opens at home.
-3. Machine sizes 16 + 8 + 8 GB.
+3. Machine sizes 16 + 8 + 8 GB. Measured, they do not fit; the base runs three machines of 16 GB.
 4. Stage 8, the way back to Hetzner, stays in the plan. It costs about EUR 10, so it starts only on Sebastian's word.
 
 ## Sebastian's part
