@@ -68,7 +68,7 @@ Alerts and routines file cards on their own.
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | A SigNoz alert files a bug card, judged real or noise | `internal/factoryd/intake_signozwebhook.go`, `internal/factoryd/intake_alerts.go`, `k8s/alerts/*.json` | `internal/intake/alertfiling_test.go`, `internal/intake/projectalerts_test.go` | Stage 8: the regression's alert filed the card that fixed it |
-| Routines run by cron, by every n merges or by event | `internal/factoryd/routines.go`, `internal/policy/routine.go` | `internal/routines/schedules_test.go`, `internal/routines/mergepass_test.go`, `internal/routines/triggers_test.go` | not yet (template-pass runs hourly in `infra:factory/policy.yaml`; 346 passes to 2026-10-30, all no change, because no registered project uses a template) |
+| Routines run by cron, by every n merges or by event | `internal/upkeep/routines.go`, `internal/policy/routine.go` | `internal/upkeep/routines_schedules_test.go`, `internal/upkeep/routines_mergepass_test.go`, `internal/upkeep/routines_triggers_test.go` | not yet (template-pass runs hourly in `infra:factory/policy.yaml`; 346 passes to 2026-10-30, all no change, because no registered project uses a template) |
 
 ## 7. It does not stall
 
@@ -87,7 +87,7 @@ The money is held before the call, and the caps stop the factory with a question
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | The worst case is held before the call under a database lock, and the real cost is booked after | `internal/policy/holds.go`, `internal/gateway/server.go` | `internal/gateway/server_test.go`, `internal/policy/store_test.go` (TestHoldsConcurrent), `internal/policy/credits_test.go` | Every model call of every run. Stage 18 costed 17 cards at 0.019 to 1.24 EUR each |
-| Caps at task, day, month and project, each refusal named | `internal/factoryd/freeze_monthcap.go`, `internal/gateway/server.go` | `internal/freeze/monthalerts_test.go`, `internal/freeze/monthclose_test.go`, `internal/gateway/server_test.go` | Scene 20: the budget question with fund and end. Scene 28: the costs page |
+| Caps at task, day, month and project, each refusal named | `internal/freeze/monthcap.go`, `internal/gateway/server.go` | `internal/freeze/monthalerts_test.go`, `internal/freeze/monthclose_test.go`, `internal/gateway/server_test.go` | Scene 20: the budget question with fund and end. Scene 28: the costs page |
 | A missing cap reads as zero and stops all spend | `internal/policy/policy.go` | `internal/policy/policy_test.go` | not yet |
 
 ## 9. You hold the roadmap and the money
@@ -122,7 +122,7 @@ The process is a file with a floor, the prompts are the project's own, and the h
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | The process is a YAML file with a floor, and two processes ship | `internal/policy/process.go`, `infra:factory/processes/maintenance.yaml`, `infra:factory/processes/spec.yaml` | `internal/policy/process_test.go` (its testdata holds both files) | Stage 11 ran the spec process end to end |
-| AGENTS.md is seeded from a template into the project's repository | `internal/factoryd/projects_register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/projects/registerseed_test.go` | not yet |
+| AGENTS.md is seeded from a template into the project's repository | `internal/projects/register.go`, `infra:factory/templates/ts-go` | `internal/policy/template_test.go`, `internal/projects/registerseed_test.go` | not yet |
 | The writing forms ship as files compiled into the binaries | `internal/writingguide/forms`, embedded by `internal/writingguide/forms.go` | `internal/writingguide/forms_test.go` | Every CI build of the binaries |
 | The harness is an adapter behind one interface | `internal/harness` (the interface), `internal/worker/opencode.go` (the adapter) | `internal/harness/types_test.go`, `internal/worker/opencode_test.go` | Every session runs through the adapter |
 
