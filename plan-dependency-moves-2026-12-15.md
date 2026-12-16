@@ -152,13 +152,25 @@ Two facts the trial showed for the live update:
 
 **What the trial does not prove.** Three nodes working together, the real data, the backups, the telemetry store, real models and real storage. One run of the exact final program from start to end is also missing: the machine had too little free memory for it at the end. The last full run used the program before three small changes, and each of the three was tried alone.
 
-**The update of the live factory.** When the trial passes, the same upgrade program runs on the live factory. Before it starts, the factory is stopped for a few minutes and the three disk files of its machines are copied. If the update fails, the copies go back, and the factory is as it was. This way back also covers an update that changes a database's stored format.
+**The update of the live factory. Built, proven on trials, not yet run on the live factory.** One command, `bases/local/base local round TALOS K8S`, does the whole update. It stops the factory, copies the disk files of its machines, starts it, upgrades node by node, and checks. If a step fails, it puts the copies back and says in one line which step failed. The copy also covers an update that changes a database's stored format.
 
-**Who runs it.** A local agent on your machine, with a skill of this project. You run no commands.
+Proven on the one-node trial: a card merged, the save, the upgrade, a card merged, the restore to the old versions, a card merged again. A round that I made fail on purpose restored the trial by itself. Proven on a trial with three small nodes: the order of the nodes, the wait for a pod that may not be stopped yet, and three database members of the cluster after each node.
 
-**How you hear about it.** The factory files one card when the node layer or a tool outside the cluster is behind, at most one every 60 days. One exception: a security fault rated critical in the node layer, with a fix released, files the card at once.
+The trials found two faults that would have hit the live factory, and both are fixed: the upgrade would have waited without end on the secret store, and the first node would not have come back into service.
 
-**The models in the same round.** The agent runs the existing measure, `scripts/model-tiers/measure.py` of the infra repository, and proposes a change to the model map when a newer model does better. You decide on that change.
+Expected time on the live factory: 40 to 60 minutes, of which 10 to 20 are a full stop.
+
+**Who runs it.** A local agent on your machine, with the skill `update-round` of this project. You run no commands. A new command, `upstream-bump -held apply`, writes the new versions and their checksums into the lists, so the agent types none of them.
+
+**How you hear about it. Built and running.** The weekly update files one card when a part it never moves is behind, at most one every 60 days. The card lists each part with the version it holds and the newest. I did not build the exception for a critical security fault: the factory has no source that rates faults, and a rule on a number nobody measures is worse than none.
+
+**The models in the same round.** The skill's step 9 runs the existing measure, `scripts/model-tiers/measure.py` of the infra repository. It costs model money, so the agent names the number of calls and waits for your yes. You decide on a change to the model map.
+
+**What is not proven until the first round on the live factory:**
+
+- The database moves its primary away from a node that restarts. The trials have no such database.
+- The factory stops cleanly within 300 seconds under load.
+- A restore brings back the disks. It does not take back what the factory sent out before: backups in the bucket, mirrored commits, comments on GitHub. So the round runs while no card runs and outside 02:00 to 03:00 UTC.
 
 ### Step 4: a check before the merge. I recommend dropping it.
 
