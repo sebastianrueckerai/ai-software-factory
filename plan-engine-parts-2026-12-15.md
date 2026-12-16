@@ -141,4 +141,61 @@ I plan the core when the seven parts have left, with the same analysis on the sm
 
 - **The real size of step 1.** The 95 files are an estimate from the analysis, checked by a second agent that read the code.
 - **How many names the engine exports in the end.** The seven parts use at most 392 distinct names that are not exported today. Each one that becomes exported is visible to every package, so the engine's surface grows.
-- **The plan for the core.** Section 7.
+- **The plan for the core.** Section 10 says what it starts from.
+
+## 9. Result of the seven steps, 2026-12-16
+
+All seven steps ran on 2026-12-16. Each passed a full test run before its merge, and the factory runs the result.
+
+**The engine went from 120,030 lines to 98,290, and from 202 files to 162.** Section 6 expected a fifth less. The steps took 18% out.
+
+| Step | What left | Where it sits | Test packages a change reruns | Stayed in the engine |
+|---|---|---|---|---|
+| 1 | `freeze`, 2,306 lines | `internal/freeze`, on top | 3 | 4 files the core calls |
+| 2 | the documentation tool's captures, 3,706 lines | `internal/agentdoc/capture`, on top | 5 | the operator model client |
+| 3 | `upkeep` with `routines`, 7,411 lines | `internal/upkeep`, on top | 8 | the image look, the build machines |
+| 4 | `projects`, 4,165 lines, with the dependency prober and the registry client | `internal/projects` on top, `internal/dephealth` and `internal/registry` beside the engine | 4 | the read side: find and list projects |
+| 5 | `messenger`, 4,546 lines | `internal/messenger`, on top | 9 | 2 files the running session calls |
+| 6 | the card editor, 702 lines, and the brief text, 641 lines | `internal/digest` on top, `internal/brief` below | 7 | 17 files: the core reads them |
+| 7 | the shape of a verdict's evidence, about 200 lines | `internal/worker`, below | no gain | the rest: the gates run it |
+
+Before the steps, a change to any of this code reran 27 test packages.
+
+**Two homes, not one.** Section 3 planned every part on top of the engine. Steps 4, 6 and 7 showed a second home: code that needs nothing of the engine goes below it. Such a package costs no exported engine name. `internal/brief` has about 50 users in the engine and exports nothing from it.
+
+**Measure first.** From step 5 on, each helper built a use graph before it moved a file: which lines of the part does core code reach, and how many engine names does the free rest need. For `digest` the answer was 7,129 of 8,842 lines reached, and for `proofs` 1,310 of 2,006. The measurement decided the cut in minutes, and it stopped two forced moves.
+
+**What the steps did not change:**
+
+- The engine's store interface still has 248 methods. The parts took 141 queries of their own along, but the interface lists what the core uses.
+- A change in the core still reruns 26 test packages.
+- The engine exports more names than before: 79 for the captures, 57 for `upkeep`, 46 for `freeze`, 11 for the card editor, 10 for `messenger`, 7 for `projects`.
+
+**Faults the steps found and fixed:** the record step of CI named seven tests of which six exist nowhere; a test of the copy pod cancelled its run too early under load; `cmd/factoryd` ignored a failed type cast for the fixture export; a move of a Debian image set the snapshot date in the Dockerfiles of another Debian release.
+
+## 10. What the plan of the core starts from
+
+The parts that could leave have left. The core is what is left, and its largest groups are these:
+
+| Group | Lines |
+|---|---|
+| `workflow` | 15,455 |
+| `ladder` | 13,733 |
+| `gates` | 12,647 |
+| `planning` | 9,106 |
+| `digest` | 8,533 |
+| `session` | 6,817 |
+| `roll` | 6,114 |
+| `chain` | 5,231 |
+| `proofs` | 2,701 |
+
+Steps 5 to 7 named what ties these groups together. The plan of the core starts from this list:
+
+- **Shared words sit in the files of one group.** `PlanProof` and its state words live in `proofs` and have about 100 users in the gates, planning, the ladder, the digest and the workflow. The card's faces and answers (`Answer`, `Face`, `Facts`) live in `digest` and are the ladder's own words. Such types belong in one small package below everything, as `kernel` is today.
+- **The gates' pod and run machinery** (`runProofs`, `criterionRun`, `storedProof`, `gateRuns`, `sessionWorker`) is what the proofs, the gates and the session all reach into. `proofs` can leave only with it, or after it sits behind a small interface.
+- **The session's live state** (the map of running sessions, its token, its worker) is read directly by `messenger`, `digest` and the ladder. That is why two messenger files and the file digest stayed.
+- **The store.** 248 methods in one interface. Each group needs its own narrow store interface before the groups can be told apart.
+
+The order I expect, to be confirmed by the same measurement on today's engine: first the shared words go down into a package of their own, because that needs no design. Then the store interface is cut by group. Then the gates' run machinery and the session's live state each get one small interface. Only then can `gates`, `proofs`, `roll` and `ladder` be judged as parts.
+
+This plan changes the shape of the engine more than the seven steps did. I write it as a plan of its own and bring it to you before I build it.
