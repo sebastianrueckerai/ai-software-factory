@@ -51,7 +51,7 @@ The landing page, the claims page, the film and the README are public. Read the 
 
 Run the `cleanup` skill at the end of every task that built or tested code, and at least every two hours while builds or test sweeps run.
 
-Start every build, test run and sweep through `.claude/skills/cleanup/capped <command>`, and tell every helper to do the same. It holds all of them together to 28 GB of memory and 8 of the 16 cores, and past that limit the kernel kills the command, not the machine.
+Start every build, test run and sweep through `.claude/skills/cleanup/capped <command>`, and tell every helper to do the same. It holds all of them together to 20 GB of memory and 8 of the 16 cores, and past that limit the kernel kills the command, not the machine.
 
 ## Constraints that shape every choice
 
