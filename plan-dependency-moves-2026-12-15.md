@@ -121,20 +121,36 @@ The cluster update goes on to the next part while a card waits. A part with an o
 
 ### Step 3: a tiny trial cluster tries the update first, then the same program updates the factory
 
-This is your idea of 2026-12-16. Stage 1 is being built.
+This is your idea of 2026-12-16. Stages 1 and 2 are built and ran on 2026-12-16. The live factory was only read.
 
-**What the measurements say.** The trial needs one node, not three. The live factory uses 11.3 GB of memory while idle, and its pods ask for 22.6 GB. The asked amounts are set by hand and are about 2.5 times the real use. One copy of every part uses about 6.2 GB. Without the telemetry store and the large CI runner it is about 4.6 GB. One coding agent needs up to 4 GB more. So a trial with one agent fits in 12 GB, and the node layer alone fits in 6 GB. Both fit beside the live factory without any change to it.
+**The program.** `bases/local/base` of the infra repository builds, checks, upgrades and removes an instance. The instance `trial` is one node with 12 GB beside the live factory. Its ports are open on this machine only.
 
-**Stage 1: the node layer alone. Being built.**
+**Stage 1: the node layer alone. Passed.** The program built a one-node cluster from nothing in 4 minutes, at the versions the factory runs today. It upgraded the node in place in 5 minutes:
 
-1. A program builds a one-node cluster named `trial` from nothing, at the versions the factory runs today: Talos, Kubernetes, the network and the gVisor sandbox. The steps that were hand work for the live factory become lines of that program.
-2. A second program upgrades the trial in place to the new versions.
-3. A check proves that the node is healthy and that a pod still runs under gVisor.
-4. The trial is deleted.
+| Part | Before | After |
+|---|---|---|
+| Talos | v1.14.1 | v1.14.8 |
+| Kubernetes | v1.37.0 | v1.37.4 |
+| Cilium | 1.20.0 | 1.20.5 |
 
-This answers the open question of 2026-09-26: does an upgrade keep the sandbox. It needs no data and no secrets of the factory.
+The gVisor sandbox stayed, and a pod ran under it after each step. This answers the open question of 2026-09-26.
 
-**Stage 2: the factory's parts on the trial node.** The same trial gets Postgres, Forgejo, Temporal, the model gateway and the engine, each as one small copy, with empty data and the fake model provider. One card runs from issue to merge. Then the parts are updated on the trial, and the card runs again. Stage 2 needs its own storage names, so that the trial cannot write into the live factory's storage. I design that when stage 1 has run.
+**Stage 2: the factory's parts on the trial node. Passed.** The trial got Postgres, Forgejo, OpenBao, Temporal, the model gateway, the fake model provider and the engine, each as one small copy with empty data. One card ran from issue to merge with no human, in 2 minutes. Then the node was upgraded with the factory on it, and a second card ran from issue to merge.
+
+| Measure | Value |
+|---|---|
+| Memory in use, all parts idle | 4.9 GB |
+| Memory in use, peak of a card after the upgrade | 6.4 GB |
+| Upgrade with the factory on the node | 4 min 52 s |
+
+The trial holds no real key. Every provider key is a dummy, and the program refuses to go on when it finds another value. The trial has its own storage server and its own certificates. Its copy of the image store is read from the live store, and nothing is written back.
+
+Two facts the trial showed for the live update:
+
+- **OpenBao, the secret store, is sealed after every restart of its node.** The upgrade must unseal it. The trial's upgrade does that now.
+- **A lone node cannot move its pods elsewhere.** The trial's upgrade therefore removes them without waiting. The live factory has three nodes and waits for each pod to move.
+
+**What the trial does not prove.** Three nodes working together, the real data, the backups, the telemetry store, real models and real storage. One run of the exact final program from start to end is also missing: the machine had too little free memory for it at the end. The last full run used the program before three small changes, and each of the three was tried alone.
 
 **The update of the live factory.** When the trial passes, the same upgrade program runs on the live factory. Before it starts, the factory is stopped for a few minutes and the three disk files of its machines are copied. If the update fails, the copies go back, and the factory is as it was. This way back also covers an update that changes a database's stored format.
 
@@ -171,6 +187,6 @@ The trial has one node and empty data. A fault that shows only with three nodes 
 
 ## 8. What is not known
 
-- **Whether an upgrade in place keeps the gVisor sandbox.** Stage 1 of step 3 shows it.
+- **Whether the upgrade of three nodes, one after the other, keeps the factory running.** The trial has one node.
 - **What Talos 1.15 changes besides gVisor.** It is a release candidate. I did not read its notes.
 - **How many library updates fail the test suite at the first try.** The first run of step 2 shows it.
