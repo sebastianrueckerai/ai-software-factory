@@ -4,7 +4,7 @@ One row per guarantee the landing page makes. Written 21 October 2026.
 
 The columns: Enforced by names the code that holds the guarantee. Tested by names the test that exercises it. Proven by names a real run and where its record lives. Until a run exists, the column says not yet.
 
-Paths are relative to ai-software-factory-code unless they start with `infra:` (ai-software-factory-infra). The tests run in CI: main and nightly run `go test -race ./...`, pull requests run the affected packages without the race detector (`.forgejo/workflows/ci.yml`, `pr.yml`, `nightly.yml`).
+Paths are relative to ai-software-factory-code unless they start with `infra:` (ai-software-factory-infra). The tests run in CI: main runs `go test -race ./...`, pull requests run the affected packages without the race detector (`.forgejo/workflows/ci.yml`, `pr.yml`).
 
 The run records named below: the [build plan's stage table](plans/2026-09-24-build-plan.md), the status paragraph of [architecture.md](architecture.md), the [demo handover](../demo/handover/README.md) with its scene bank, and [roadmap.md](roadmap.md), which names the ledger artifacts. The ledger itself is local and not published.
 
