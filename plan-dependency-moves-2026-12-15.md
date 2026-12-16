@@ -172,7 +172,7 @@ Expected time on the live factory: 40 to 60 minutes, of which 10 to 20 are a ful
 - The factory stops cleanly within 300 seconds under load.
 - A restore brings back the disks. It does not take back what the factory sent out before: backups in the bucket, mirrored commits, comments on GitHub. So the round runs while no card runs and outside 02:00 to 03:00 UTC.
 
-### Step 4: a check before the merge. I recommend dropping it.
+### Step 4: a check before the merge. Dropped.
 
 You approved it. It was built on a throwaway Kubernetes API server, the same one that ran the access-rights tests. You had me delete that server on 2026-12-16, and I agree with the reason.
 
@@ -192,10 +192,11 @@ A cluster part that the Tuesday update moves is still tried in production first.
 
 The trial has one node and empty data. A fault that shows only with three nodes or with the real data is not found by it. The disk copies are the answer to that.
 
-## 7. The decisions I need
+## 7. Your decisions of 2026-12-17
 
-1. **Step 4: drop it?** I recommend yes. It rested on the throwaway API server that you had me delete.
-2. **Forgejo, Temporal and LiteLLM:** new minor versions only in the update round of step 3? I recommend yes.
+1. **Step 4 is dropped.** It rested on the throwaway API server that you had me delete.
+2. **Forgejo, Temporal and LiteLLM get a new minor version only in the update round.** The weekly update keeps each of them inside its minor version. LiteLLM already had that rule. Forgejo and Temporal get it now.
+3. **The first update round on the live factory may run.**
 
 ## 8. What is not known
 
