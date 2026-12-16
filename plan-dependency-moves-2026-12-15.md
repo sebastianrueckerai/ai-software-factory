@@ -6,8 +6,8 @@
 
 1. No update could have brought a newer gVisor. The fixed version does not exist yet in any stable release of Talos, the operating system of the nodes. Section 1 has the details.
 2. Looking into it showed four real gaps in how the factory updates itself. The largest: one unanswered question to you stops all updates of the cluster, and that is the state right now. Section 3 lists them.
-3. This plan closes the gaps in four steps. It keeps your decision of 2026-11-25 that the node layer is updated by a human. It makes that update one command, on a dated reminder that cannot be missed.
-4. One thing this plan does not give: a proof, before production, that a new combination of versions works. Only a second cluster to try updates on can give that. Section 6 says what it would cost and why I would decide it later.
+3. Steps 1 and 2 are approved and being built. Step 3 is new after your answer of 2026-12-16: a local agent rebuilds the factory at the new versions beside the stopped old one, checks it, and only then switches. Step 4 rested on a construction you had me delete, and I recommend dropping it. Section 5 has all four.
+4. You hear about the node layer at most once every two months, on one card. Section 5, step 3, says what the card holds.
 
 **What I ask you to approve:** steps 1 to 4 of section 5.
 
@@ -104,73 +104,80 @@ A third fault is in the judgement. The ten-minute watch blames the update for wh
 
 All three are being fixed now, each with a test. They are faults, so they do not wait for this plan.
 
-**What waits for you:** the card "The follow move of part k8s-infra failed. Try it again?". While it waits, the cluster update does nothing. I checked the new chart: it is applied and healthy, all its pods run, and no alert came from it. So the right answer is **End the card**. The undo pull request, #459 in the infra repository, should then be closed without merging. "Try it again" would do nothing useful, because the chart is already at the new version.
+**The card is answered.** I ended it on 2026-12-16 and closed the undo pull request #459 in the infra repository without a merge. The new chart is installed and healthy. The three faults are fixed and deployed.
 
 ## 5. The plan
 
-### Step 1: a waiting card holds only its own part
+### Step 1: a waiting card holds only its own part. Approved, being built.
 
-The cluster update goes on to the next part while a card waits. A part with an open card is skipped until the card is answered. If a later part needs an earlier one, for example Postgres needs its operator first, it waits for that one part and no other.
+The cluster update goes on to the next part while a card waits. A part with an open card is skipped until the card is answered. If a later part needs an earlier one, it waits for that one part and no other.
 
-This is a change to one file of the factory's code, with tests.
+### Step 2: the dependencies that are on no schedule get on one. Approved, being built.
 
-### Step 2: the dependencies that are on no schedule get on one
-
-- The weekly update also updates the Go libraries. They move in families that must stay together, for example the twelve OpenTelemetry libraries as one. The test suite on the pull request is the check, and a family that fails is dropped and reported, as images are today. A new major version of a library is not taken automatically, because it changes the code that uses it. The report names it.
+- The weekly update also updates the Go libraries. They move in families that must stay together, for example the OpenTelemetry libraries as one. The test suite on the pull request is the check. A family that fails is dropped and reported, as images are today. A new major version of a library is not taken automatically, because it changes the code that uses it. The report names it.
 - The fake provider's image file joins the weekly update.
-- OpenTofu, its plugin, the local base's images and the tools on your machine get lines on the lists. The weekly update then reports when they are behind. They are still updated by a human, because they run outside the cluster.
-- The models: the measuring script becomes a scheduled job that runs once a month and files a card when a newer model does better on the measure. A human picks.
+- OpenTofu, its plugin, the local base's images and the tools on your machine get lines on the lists. The weekly update then reports when they are behind. Step 3 updates them.
+- The models move to step 3. The measure needs Docker and costs model money, so it fits the update round of a local agent better than a job in the cluster.
 
-### Step 3: the node layer gets a dated card and one command
+### Step 3: a local agent rebuilds the factory at the new versions, and switches only when it works
 
-Your decision stays: a human updates the node layer. What changes is that it cannot be forgotten and cannot be done wrong.
+**Your idea works, in this form.** Two full clusters do not fit on your machine at once: it has 93 GB of memory and the factory uses 48. So the old cluster is stopped, not scaled down. Its disks stay as they are. That gives the same safety as running both: the old cluster can start again in minutes, unchanged.
 
-- When a list line of the node layer is behind, the factory files a card. The card names the part, the running version, the newest version in the same minor line, and how many days it has been behind. It stays on the board until the update is done.
-- The factory copies the new installer into the store, so the update needs no internet.
-- The card carries one command. It is a script in the infra repository that takes the version and the installer image from the lists, so the image is always the one with gVisor. It updates one node, waits until the whole factory is healthy again, and then starts a test pod under gVisor on that node. The pod runs the sandbox's escape tests, with the symlink test of 2026-12-15 as the first. Only then does the script go on to the next node.
-- You run the command on your machine, with your own key. No key for the nodes enters the cluster.
-- The same change updates what a rebuild reads: the node image, the version in the rebuild instructions, the local base's image. Otherwise a rebuild would bring the old version back.
-- A new minor version, for example Talos 1.15, is never proposed by itself. The card says that one exists. You decide when.
+**One update round:**
 
-Before this step, one trial on one node of the local base must explain the result of 2026-09-26. If an upgrade through the installer really loses the extension, the script must rebuild the node from a new image, which takes longer and needs a different procedure.
+1. The agent runs `scripts/factory-off local`. This exists today. It takes the backups and stops the old cluster. The disks stay.
+2. The agent builds a second cluster from nothing at the new versions: node system, Kubernetes, network, Flux, and every part. It restores the data from the backups of step 1.
+3. The agent checks the new cluster: every part reports ready, a test pod under gVisor passes the sandbox's escape tests, and one small card runs from issue to merge against the fake model provider.
+4. If the checks pass, the new cluster is the factory. The old disks are deleted after seven days.
+5. If a check fails, the agent deletes the new cluster and starts the old one with `scripts/factory-on local`. Nothing was changed on it. The agent writes what failed.
 
-### Step 4: a check before the merge
+**What this gives that an update in place does not:**
 
-The pull request of a cluster update gets one check before anyone merges it. A throwaway Kubernetes API server is started, the same construction that now runs the access-rights tests on every run. The chart is rendered to plain Kubernetes objects and applied to that server. This catches objects that Kubernetes refuses and rules that the factory's own admission policies refuse.
+- The new combination of versions runs before the factory depends on it. That is your "no combined incompatible state", proven and not assumed.
+- Every update has a way back, also one that changes a database's stored format. The old cluster still holds the old data.
+- Each round proves that the factory can be rebuilt from nothing. That is a requirement of [docs/goal.md](docs/goal.md), and today only one rebuild by hand proves it.
+- The node system is never upgraded in place. So the trap of 2026-09-26, where an upgraded node lost its sandbox, cannot happen.
 
-It does not catch a fault in how the new version behaves. It would have caught neither of the two faults in gap 4.
+**What it costs:**
 
-## 6. What this plan does not give, and the decision behind it
+- The factory is down for the length of the rebuild. It has no users who wait, so this is acceptable. I do not know the length yet. The rebuild by hand on 2026-12-15 took most of a day and found six gaps in the instructions.
+- The rebuild must become a program first. Today it is about 1,300 lines of instructions for a human in the infra repository's README. This is the main work of step 3.
+- The new cluster must write its database backups under a new name. If it wrote into the old cluster's backup folder, the way back would be damaged.
 
-You asked for "no combined incompatible state". After steps 1 to 4, the truth is this:
+**Who runs it.** A local agent on your machine, with a skill of this project and the program above. You do not run commands. The keys for the nodes stay on your machine and never enter the cluster.
+
+**How you hear about it.** The factory files one card when the node layer or a dependency outside the cluster is behind, and at most one every 60 days. The card lists what is behind, by how many versions, and since when. It also says when the models were last measured. You tell a local agent to do the round, or you end the card. One exception: a security fault rated critical in a part of the node layer, with a fix released, files the card at once.
+
+**The same round works on Hetzner.** There both clusters can run at once, for a few euros a round.
+
+**The models in the same round.** The agent runs the existing measure, `scripts/model-tiers/measure.py` of the infra repository, and proposes a change to the model map when a newer model does better. You decide on that change.
+
+### Step 4: a check before the merge. I recommend dropping it.
+
+You approved it. It was built on a throwaway Kubernetes API server, the same one that ran the access-rights tests. You had me delete that server on 2026-12-16, and I agree with the reason.
+
+Without it, the step has little left. Its job was to catch objects that Kubernetes refuses. Flux catches the same fault a few minutes later, when it applies the update, and the factory then undoes the update. That undo works since 2026-12-16. The plan already said that step 4 would have caught neither of the two faults of gap 4.
+
+For the node layer, step 3 is the real check before production.
+
+## 6. What stays open after these steps
 
 | | Before production | In production |
 |---|---|---|
-| The factory's own programs and their libraries | the full test suite, on the exact combination | the roll's health check, with an automatic undo |
-| A cluster part | step 4: the objects are valid | the ten-minute watch, with an automatic undo where one exists |
-| The node layer | nothing | the script's checks after each node |
+| The factory's own programs and their libraries | the full test suite, on the exact combination | the health check of the deploy, with an automatic undo |
+| A cluster part, updated on Tuesday | nothing | the ten-minute watch, with an automatic undo |
+| The node layer, and every part in an update round | step 3: the whole factory runs at the new versions | the old cluster stays for seven days |
 
-So a cluster part and the node layer are still tried in production first. Updating one part at a time means that a fault has one cause. It does not mean the new combination ran before.
+A cluster part that the Tuesday update moves is still tried in production first. One part moves at a time, so a fault has one cause. A part whose update changes a database's stored format cannot be undone by the Tuesday update. Such parts are Forgejo, Temporal and LiteLLM. I propose that the Tuesday update leaves a new minor version of these three to the update round of step 3.
 
-Some updates also have no undo. An update that changes a database's stored format, as Forgejo, Temporal and LiteLLM sometimes do, cannot be taken back by putting the old version in. For those, the only way back is the backup.
+## 7. The decisions I need
 
-**The only thing that closes this** is a second cluster: built from the same instructions, restored from the backup, updated first, checked, then thrown away. Since 2026-12-15 the rebuild is proven by hand. I would not build this now, for three reasons:
-
-- The rebuild by hand took most of a day and found six gaps. It must become a program first.
-- A cluster restored from the production backup holds production's identities: the mirror to GitHub, the DNS records, the model provider keys. It needs its own design so that it cannot act as production.
-- Your machine has 93 GB of memory and the factory uses 48. A second cluster does not fit beside it. It would run on Hetzner, at a few euros per trial.
-
-**My recommendation:** do steps 1 to 4, run two node-layer updates with the script, and then decide on the second cluster with that experience.
-
-## 7. The decision I need
-
-**Approve steps 1 to 4, or change them.** Two points inside them are yours to change:
-
-- **Step 2, Go libraries:** I propose that the factory merges library updates by itself when the test suite passes, as it does for images today. The other way is a card per family.
-- **Step 3, the node layer:** I propose that you run the command. The other way is that the factory runs it. That needs a key for the nodes inside the cluster, and such a key can read the cluster's root certificates. It also cannot work today for a second reason: the secrets store needs a human to unlock it after every node restart.
+1. **Step 3: build it?** The first part is the rebuild as a program. Its first real run stops your factory for some hours.
+2. **Step 4: drop it?** I recommend yes.
+3. **Forgejo, Temporal and LiteLLM:** new minor versions only in the update round of step 3? I recommend yes.
 
 ## 8. What is not known
 
-- **Whether an upgrade through the installer keeps gVisor.** Talos' documentation says yes. The trial of 2026-09-26 says no. Step 3 starts with a new trial.
+- **How long a rebuild by program takes.** The first run shows it.
 - **What Talos 1.15 changes besides gVisor.** It is a release candidate. I did not read its notes.
 - **How many library updates fail the test suite at the first try.** The first run of step 2 shows it.
