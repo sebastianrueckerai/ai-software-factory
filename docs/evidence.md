@@ -25,7 +25,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/factoryd/workflow_temporal.go` (HealPass), `internal/taskflow/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
+| One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/intake/healpass.go` (HealPass), `internal/taskflow/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
 | A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
@@ -57,7 +57,7 @@ An issue with a reproduction becomes a card, and the gate proves the fault and t
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/factoryd/intake.go`, `internal/factoryd/workflow_temporal.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
+| A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/intake/intake.go`, `internal/intake/healpass.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
 | The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `internal/taskflow/stages.go`, `cmd/agent-worker/repro.go` | `internal/gates/reproduction_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
 | An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/workflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
 
@@ -67,7 +67,7 @@ Alerts and routines file cards on their own.
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| A SigNoz alert files a bug card, judged real or noise | `internal/factoryd/intake_signozwebhook.go`, `internal/factoryd/intake_alerts.go`, `k8s/alerts/*.json` | `internal/intake/alertfiling_test.go`, `internal/intake/projectalerts_test.go` | Stage 8: the regression's alert filed the card that fixed it |
+| A SigNoz alert files a bug card, judged real or noise | `internal/intake/intake_signozwebhook.go`, `internal/intake/intake_alerts.go`, `k8s/alerts/*.json` | `internal/intake/alertfiling_test.go`, `internal/intake/projectalerts_test.go` | Stage 8: the regression's alert filed the card that fixed it |
 | Routines run by cron, by every n merges or by event | `internal/upkeep/routines.go`, `internal/policy/routine.go` | `internal/upkeep/routines_schedules_test.go`, `internal/upkeep/routines_mergepass_test.go`, `internal/upkeep/routines_triggers_test.go` | not yet (template-pass runs hourly in `infra:factory/policy.yaml`; 346 passes to 2026-10-30, all no change, because no registered project uses a template) |
 
 ## 7. It does not stall
@@ -78,7 +78,7 @@ Detectors and the supervisor answer in code before a human is asked.
 |---|---|---|---|
 | The supervisor's detectors watch every session | `internal/factoryd/session_supervise.go` | `internal/session/supervise_test.go` | Scene 08: the flip-flop detector tripped |
 | The supervisor answers in code first, then by the check-in model in the session's pod, its calls capped by the policy, a human at the cap | `internal/factoryd/session_supervisor.go`, `internal/factoryd/session_checkin.go` | `internal/session/checkins_test.go`, `internal/session/checkins_more_test.go` | Scene 08: redirect, then the next session on the stronger model |
-| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/taskflow/session.go` (stronger_after), `infra:factory/policy.yaml` | `internal/workflow/stops_test.go` | Scenes 08 and 10 |
+| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/taskflow/session.go`, `internal/words/activityio/config.go` (stronger_after), `infra:factory/policy.yaml` | `internal/workflow/stops_test.go` | Scenes 08 and 10 |
 
 ## 8. No model call runs without its cost covered
 
