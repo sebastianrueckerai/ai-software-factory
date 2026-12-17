@@ -198,3 +198,55 @@ The code base has no stand-in for the store today, and this plan adds none. A st
 - **The 528 upward uses after steps 1 and 2.** They were measured on a set of shared terms that was 124 declarations larger, and not measured again.
 - **Uses the measurement cannot see:** values passed as `any`, and names written in strings, such as the names in the lists of the documentation tool `cmd/agentdoc`. The seven steps met five kinds of such strings. Each step searches for all five.
 - **The counts that come from the checks,** each marked above. The second model derived them from the raw data of the measurement. Nobody checked them a second time.
+
+## 9. Result, 2026-12-17
+
+All four steps are built, merged and deployed. One cut was added after the measurement of step 3.
+
+| Step | Pull requests | What was built | Size |
+|---|---|---|---|
+| 1 | #2858, #2861, #2864, #2867 | Ten packages of shared terms under `internal/words/`, and 19 declarations in `internal/kernel` | 1,022 declarations |
+| 2 | #2870 | `internal/taskflow`, the state machine of a card, in 14 files | 8,547 lines |
+| 3 | #2873, #2874 | Inside the engine: the base in 28 files, each declaration with its group, the session's code out of `runner.go`, `messenger` into `session`, 28 fields onto their parts | 928 declarations |
+| 4 | #2879, #2882, #2883, #2886 | `monitor`, `intake`, `chain` and `roll` as packages on top of the engine | 11,725 lines |
+| Added | #2891 | `internal/words/cardfaces`, the vocabulary of a card, in 5 files | 258 declarations |
+
+**The engine went from 98,306 lines in 162 files to 67,285 lines in 157 files.** That is 32% less.
+
+**The packages below and beside it:**
+
+| Packages | Files | Lines |
+|---|---|---|
+| The eleven under `internal/words/` | 87 | 12,105 |
+| `internal/taskflow` | 14 | 8,547 |
+
+**What a change reruns now.** Measured with `go list -test -deps` at commit `0152b2bfb`. The module has 72 packages with tests.
+
+| A change in | Test packages before | Test packages after |
+|---|---|---|
+| The engine | 26 | 25 |
+| `monitor` | 26 | 5 |
+| `intake` | 26 | 15 |
+| `chain` | 26 | 17 |
+| `roll` | 26 | 18 |
+| The state machine | 26 | 12 |
+
+"Before" is the count for the engine, because all of this code sat in it.
+
+**What differs from the plan:**
+
+- **Step 3 moved 928 declarations,** where the plan's table listed 669. The ceiling was 1,338.
+- **After step 3, 311 uses point upward.** The plan said about 150. That number was an estimate.
+- **The shared struct has 25 fields,** where the plan said at most 29. The store's interface has 242 calls, six less.
+- **No group of step 4 needed a function value.** The plan allowed three per group. 87 names of the engine became exported for the four groups.
+- **The heal pass moved into the intake package.** It calls four methods of the intake, one more than a group may take as function values.
+- **`AuthorStanding` stayed in the engine.** In the kernel it would have made the kernel import the agent harness.
+- **One constant moved with its block.** `FieldFixed` counts up from zero with five shared terms.
+- **The plan worked out 8 test packages for a change to the state machine. The count is 12.**
+
+**The five groups that stay.** `ladder`, `gates`, `planning`, `proofs` and the reader of `digest` hold 31,941 lines, 47% of the engine. None can become a package on top within the limit of three function values. Each has 11 to 24 methods that other groups call, and the four larger ones call 85 of each other's methods. A further cut needs a design that turns these calls into data.
+
+**Not done:**
+
+- No test got smaller. A test of one of the five groups still builds the whole engine.
+- The trial cannot try a new minor version of Forgejo, Temporal or LiteLLM.
