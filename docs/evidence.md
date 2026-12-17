@@ -17,7 +17,7 @@ The chat replaces card writing, and the same chat reaches a running agent.
 | One chat tool per console action, 81 today | `internal/console/chat_tools.go`, `internal/policy/policy.go` (ChatTools) | `internal/console/chat_test.go`, `internal/policy/chat_test.go` | Scenes 01 and 03 of the bank: one sentence files a card |
 | Every write is a proposal; the reversible ones carry a 30 minute undo | `internal/console/chat_tools.go`, `internal/policy/policy.go` (ConfirmFor) | `internal/console/writes_test.go` | Scenes 03 and 24: the proposal and Do it |
 | The chat drives the board's menus | `internal/console/chat_tools.go` (board_view), `internal/console/board.go` | `internal/console/board_test.go` | Scene 23 |
-| A human or the project agent messages a running session, and the gates judge the result | `cmd/agent-worker` (message endpoint), `internal/factoryd/messenger_message.go` | `cmd/agent-worker/message_test.go`, `internal/console/tell_card_test.go` | Scene 11: a line typed into a running card, the next turn quotes it |
+| A human or the project agent messages a running session, and the gates judge the result | `cmd/agent-worker` (message endpoint), `internal/factoryd/session_message.go` | `cmd/agent-worker/message_test.go`, `internal/console/tell_card_test.go` | Scene 11: a line typed into a running card, the next turn quotes it |
 
 ## 2. Say it, it ships
 
@@ -99,7 +99,7 @@ One dial sets what asks, and money beyond a budget always reaches a human.
 | Four autonomy levels, each removing named confirms | `internal/policy/policy.go` (ConfirmFor) | `internal/policy/autonomy_test.go`, `internal/console/autonomy_test.go` | Scene 25: the dial moved to full auto |
 | Forbidden paths and migrations stay human at every level | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go`, `internal/gates/policygate_test.go`, `internal/gates/policyfiles_test.go` | Every merge of every stage run (section 4) |
 | Every ask gets one model attempt, recorded, before a human sees it | `internal/console/analysis.go` (attach_analysis), `internal/console/chat_tools.go` (ask, escalate) | `internal/console/analysis_test.go` | not yet |
-| Money beyond a card's budget comes from a named pool or asks a human | `internal/factoryd/ladder_actions.go` (ActExtend), `internal/console/chat_tools.go` (give_room) | `internal/console/fund_test.go`, `internal/console/chat_fund_test.go` | Scene 24: three asks answered from the phone view |
+| Money beyond a card's budget comes from a named pool or asks a human | `internal/words/cases/action.go` (ActExtend), `internal/console/chat_tools.go` (give_room) | `internal/console/fund_test.go`, `internal/console/chat_fund_test.go` | Scene 24: three asks answered from the phone view |
 
 ## 10. The sandbox is the guardrail
 
@@ -107,10 +107,10 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
-| Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/runner.go` (sandboxPodSpec) | `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
-| Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/runner.go` (workerEgressSpec) | `internal/session/sandboxes_test.go` | Every session, by the probe below |
+| Each session runs in its own throwaway gVisor pod: uid 1000, no capabilities, read-only root, emptyDir volumes, quota | `internal/factoryd/session_pod.go` (sandboxPodSpec) | `internal/session/sandboxes_test.go` | Every session of every run. Scene 32 shows the pod's life |
+| Egress is denied by default and allowed by name, and the metadata address is denied outright | `internal/factoryd/session_pod.go` (workerEgressSpec) | `internal/session/sandboxes_test.go` | Every session, by the probe below |
 | The egress probe proves the closed network before the agent starts, or the start fails | `cmd/agent-worker/egress.go` | `cmd/agent-worker/egress_test.go` | Every session start of every run |
-| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/forge/forgejo.go`, `internal/factoryd/messenger_message.go`, `internal/factoryd/workflow_completion.go` | `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestASessionsMintedTokensAreInNoRecord in `internal/session/factorypr_test.go`, `internal/factoryd/workflow_revoke_live_test.go` | Every push of every run |
+| The agent never holds a push token: the read token lives in the clone init container, the write token is minted after the agent process is dead, used once and revoked | `internal/forge/forgejo.go`, `internal/factoryd/session_message.go`, `internal/factoryd/workflow_completion.go` | `cmd/agent-worker/message_test.go`, `internal/session/pushes_test.go`, TestASessionsMintedTokensAreInNoRecord in `internal/session/factorypr_test.go`, `internal/factoryd/workflow_revoke_live_test.go` | Every push of every run |
 | The gateway identity is a projected token that expires in one hour and is verified against the cluster | `internal/factoryd/runner.go`, `internal/gateway/auth.go` | `internal/gateway/auth_test.go` | Every model call of every run |
 | The gateway dials out, resolves once and refuses non-public addresses | `internal/gateway/egress.go` | `internal/gateway/egress_test.go` | Every external tool call |
 | Model keys are per task, carry no budget and die with the run | `internal/gateway/litellm.go` | `internal/gateway/litellm_test.go` | Every run mints and blocks its key |
