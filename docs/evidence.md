@@ -59,7 +59,7 @@ An issue with a reproduction becomes a card, and the gate proves the fault and t
 |---|---|---|---|
 | A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/intake/intake.go`, `internal/intake/healpass.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
 | The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `internal/taskflow/stages.go`, `cmd/agent-worker/repro.go` | `internal/gates/reproduction_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
-| An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/workflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
+| An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/taskflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
 
 ## 6. Live software feeds back
 
@@ -78,7 +78,7 @@ Detectors and the supervisor answer in code before a human is asked.
 |---|---|---|---|
 | The supervisor's detectors watch every session | `internal/factoryd/session_supervise.go` | `internal/session/supervise_test.go` | Scene 08: the flip-flop detector tripped |
 | The supervisor answers in code first, then by the check-in model in the session's pod, its calls capped by the policy, a human at the cap | `internal/factoryd/session_supervisor.go`, `internal/factoryd/session_checkin.go` | `internal/session/checkins_test.go`, `internal/session/checkins_more_test.go` | Scene 08: redirect, then the next session on the stronger model |
-| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/taskflow/session.go`, `internal/words/activityio/config.go` (stronger_after), `infra:factory/policy.yaml` | `internal/workflow/stops_test.go` | Scenes 08 and 10 |
+| The ladder: a stronger model after three returns from one stage, a human after the session cap | `internal/taskflow/session.go`, `internal/words/activityio/config.go` (stronger_after), `infra:factory/policy.yaml` | `internal/taskflow/stops_test.go` | Scenes 08 and 10 |
 
 ## 8. No model call runs without its cost covered
 
