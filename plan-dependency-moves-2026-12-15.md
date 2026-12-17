@@ -192,14 +192,15 @@ A cluster part that the Tuesday update moves is still tried in production first.
 
 The trial has one node and empty data. A fault that shows only with three nodes or with the real data is not found by it. The disk copies are the answer to that.
 
-## 7. Your decisions of 2026-12-17
+## 7. Your decisions of 2026-12-17, and what came of them
 
 1. **Step 4 is dropped.** It rested on the throwaway API server that you had me delete.
-2. **Forgejo, Temporal and LiteLLM get a new minor version only in the update round.** The weekly update keeps each of them inside its minor version. LiteLLM already had that rule. Forgejo and Temporal get it now.
-3. **The first update round on the live factory may run.**
+2. **Forgejo, Temporal and LiteLLM get a new minor version only in the update round. Built and running.** Their lines in the lists carry a new rule word, `round`. The weekly update keeps such a line inside its minor version. The update round's command may move it to a newer minor of the same major, and the 60-day card names it when it is behind. One gap is left: the trial cannot try such a move yet, so the skill moves these parts behind a saved copy of the live disks.
+3. **The first update round on the live factory ran on 2026-12-17 and passed.** Talos went from v1.14.1 to v1.14.8, Kubernetes from v1.37.0 to v1.37.4 and Cilium from v1.20.0 to v1.20.5. The round took 28 minutes, and the factory was fully stopped for 10 of them. The three points that only the live factory could prove held: the database moved its primary away from the node that restarted, the secret store was unsealed with the live key, and the stop was clean, in 38 seconds.
+
+Not moved in that round, because each needs its own trial or a newer Talos: Flux, OpenTofu with its Hetzner plugin, helm, and Kubernetes v1.38. The models were not measured.
 
 ## 8. What is not known
 
-- **Whether the upgrade of three nodes, one after the other, keeps the factory running.** The trial has one node.
 - **What Talos 1.15 changes besides gVisor.** It is a release candidate. I did not read its notes.
 - **How many library updates fail the test suite at the first try.** The first run of step 2 shows it.
