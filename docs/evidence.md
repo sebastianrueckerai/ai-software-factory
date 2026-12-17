@@ -26,7 +26,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/intake/healpass.go` (HealPass), `internal/taskflow/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
-| A card is done only when a green run covers its merge | `internal/chain/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
+| A card is done only when a green run covers its merge | `internal/chain/chain_chainpoll.go`, `internal/roll/mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
 
