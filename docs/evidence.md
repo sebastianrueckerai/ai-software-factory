@@ -26,7 +26,7 @@ A card becomes a sandbox, a pull request, a merge and a live deploy, with no hum
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | One durable workflow per task, surviving restarts; a heal pass re-reads Forgejo every minute | `internal/intake/healpass.go` (HealPass), `internal/taskflow/workflow.go` | `internal/workflow/temporalsignal_test.go`, `internal/workflow/reconcile_test.go`, `internal/intake/healpass_test.go` | Stage 8: a planted regression went from alert to a fix in production in 31 minutes, no human |
-| A card is done only when a green run covers its merge | `internal/factoryd/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
+| A card is done only when a green run covers its merge | `internal/chain/chain_chainpoll.go`, `internal/factoryd/roll_mainfix.go` | `internal/chain/verdicts_test.go`, `internal/workflow/finish_test.go` | Every stage-exit merge, stage table |
 
 ## 3. It plans before it builds
 
@@ -35,7 +35,7 @@ A big request is measured and split, each criterion states its claim before any 
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | A big request splits into a plan of dependent cards: whoever files a card decides its track, and the track step sends an issue filed with no track to the planner when the label model reads it as plan work, where the process has a plan track | `internal/factoryd/gates_trackstep.go`, `internal/taskflow/intake.go`, `internal/factoryd/planning_plan.go` | `internal/gates/trackstep_test.go`, `internal/planning/tracks_test.go` | Stage 11: a spec card became ten planned cards and a deployed link shortener. 2026-10-30: two cards filed by the chat were sized live (large, medium) and switched to the plan track; the large plan filed ten cards |
-| Criteria carry an id, a kind and the fields of their kind, and the criteria gate runs each criterion's test and each invariant suite on the assembled feature, reading the JUnit report of the project's own check | `internal/factoryd/gates_criteria.go`, `internal/factoryd/chain_junit.go`, `cmd/agent-worker/repro.go` | `internal/gates/carriedtests_test.go`, `internal/gates/reading_test.go`, `internal/proofs/filing_test.go`, `cmd/agent-worker/repro_test.go` | not yet |
+| Criteria carry an id, a kind and the fields of their kind, and the criteria gate runs each criterion's test and each invariant suite on the assembled feature, reading the JUnit report of the project's own check | `internal/factoryd/gates_criteria.go`, `internal/factoryd/gates.go` (readJUnit), `cmd/agent-worker/repro.go` | `internal/gates/carriedtests_test.go`, `internal/gates/reading_test.go`, `internal/proofs/filing_test.go`, `cmd/agent-worker/repro_test.go` | not yet |
 | The builders never see a criterion's test before the gate has run it once: a prover session writes it on main, and it is stored outside every workspace | `internal/factoryd/proofs_prover.go`, `internal/factoryd/gates_criteria.go` | `internal/proofs/filing_test.go`, `internal/proofs/prover_pass_test.go`, `internal/gates/open_proofs_test.go` | not yet |
 | A card started on an older spec cannot merge | `internal/factoryd/planning_plan.go` (ErrStalePlan) | `internal/gates/planrev_test.go` | not yet |
 
@@ -47,7 +47,7 @@ The gate chain stands before every merge. It has run on every stage exit, and tw
 |---|---|---|---|
 | Nine gate stages, with a floor of four no process file may lower | `internal/policy/process.go` (validateStages), `infra:factory/processes/*.yaml` | `internal/policy/process_test.go` (its testdata holds the shipped files) | Every stage-exit merge passed the chain |
 | Policy fails forbidden paths, and migrations wait for a human | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go` (TestClassify), `internal/gates/policyfiles_test.go` | Every merge of every stage run passed the policy gate. 2026-10-31: the policy gate classed a metrics commit a migration and held the card for the human |
-| Checks run in untrusted gVisor pods with no push credential | `internal/factoryd/chain_ci.go`, `.forgejo/workflows/pr.yml` | `internal/chain/spawn_test.go`, the pr.yml job-env-audit asserts the job token cannot push | Every pull request of the factory's own code |
+| Checks run in untrusted gVisor pods with no push credential | `internal/chain/chain_ci.go`, `.forgejo/workflows/pr.yml` | `internal/chain/spawn_test.go`, the pr.yml job-env-audit asserts the job token cannot push | Every pull request of the factory's own code |
 | Deleted or weakened tests are a finding returned to the agent | `internal/factoryd/gates_cheat.go` | `internal/gates/gatecheats_test.go` | not yet |
 | A review with no verdict is a finding on the human's card | `internal/factoryd/gates.go`, `internal/factoryd/session_checkin.go` | `internal/session/checkins_test.go`, `internal/session/checkins_more_test.go` | not yet |
 
