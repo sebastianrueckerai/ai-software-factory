@@ -6,6 +6,10 @@ A largely autonomous "software factory": agents build and improve software from 
 
 This repository holds the design docs and the build plan. Code lives in two sibling repositories, each pushed to Forgejo (`origin`) and GitHub (`github`): `~/repos/ai-software-factory-code` (Go: factoryd, factory-gateway, agent-worker; `go test -race ./...`) and `~/repos/ai-software-factory-infra` (OpenTofu, Talos configs, Flux manifests). Build progress and the rebuild recipe live in the gitignored ledger `.superpowers/sdd/2026-09-24-build-plan/progress.md`. Rulings are per-plan bookkeeping, one gitignored ledger per plan under `.superpowers/sdd/<plan>/`, read when planning needs the history. No ruling number and no ledger path appears in a tracked file or a commit message: a document that needs a decision states the decision. `.githooks/pre-commit` refuses violations.
 
+## Where the factory runs
+
+The factory runs on one base at a time: the Hetzner servers, or the local base, which is the container `factory-local` on this machine. The object `active-base` in the backup bucket names the base that is on. Forgejo, the console and the cluster keep their names on both bases. On the local base these names answer only inside the base's network. So run every command that reaches Forgejo or the cluster through the base's shell: `~/repos/ai-software-factory-infra/bases/local/shell git fetch origin`, and the same for `git push`, `curl` and `kubectl`. From this machine's own network the names lead to the Hetzner address, where nothing answers while the local base is on. The factory is ours: a command that gets no answer from it is a fault to analyse at once, never an outage to wait for.
+
 ## Read first
 
 - `docs/goal.md`: requirements and constraints.
