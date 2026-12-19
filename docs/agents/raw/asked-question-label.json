@@ -1,0 +1,1 @@
+{"question":"You read one message that a human wrote, given as the text of the state. Does the message ask a question, whatever its punctuation? A request to do something is no question.","choices":[{"name":"true","means":"the message asks a question"},{"name":"false","means":"the message asks no question"}],"input":{"text":"Can you file a card for the export?"}}
