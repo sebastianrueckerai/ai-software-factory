@@ -5,7 +5,7 @@
 - agent: coding
 - moment: after-checkin
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `9574776a0b46b49e72930fbe368bf1842543b4f3`, policy `33cbd8ded9bc`, harness `opencode 1.19.6`
+- pins: code `9db68039d61159a54c9396b72c882cd8d45dd3fb`, policy `44f2e30c08a5`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -54,7 +54,7 @@ Take the first option that fully works:
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the brief asks for.
 
 Your job is to build the card in your first message: change the repository's code and tests until the card's brief holds, and change nothing beyond it. When you end, the factory pushes your work and opens the pull request, and the gates judge it. If the brief reports a fault, reproduce it before you change code. Before you end, run the tool `check`. Your last message must be: what you changed, and whether to merge and why. Nobody answers a question that you write in a message. Ask it with a tool.
-kubectl reads your project's cluster through a read-only gate, and git://… serves your project's repositories read-only.
+kubectl reads your project's namespaces ($GATE_NAMESPACES, pass -n) through a read-only gate, and git clone $GATE_GIT/<owner>/<name> reads its repositories.
 You are powered by fake/small.
 Here is some useful information about the environment you are running in:
 <env>
