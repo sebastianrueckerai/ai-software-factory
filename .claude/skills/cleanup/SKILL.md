@@ -42,7 +42,7 @@ Then act on each limit that is passed:
 | Go module cache `~/go/pkg/mod` | no build runs | `go clean -modcache` |
 | Free disk | below 300 GB | all of the above now; then tell Sebastian |
 
-Before `docker image prune`, check that no script of this project needs an image only when run. `bases/local/shell` rebuilds `factory-local-tools:1` by itself.
+Before `docker image prune`, check that no script of this project needs an image only when run. `bases/local/shell` rebuilds `factory-local-tools:2` by itself.
 
 ## Never delete
 
