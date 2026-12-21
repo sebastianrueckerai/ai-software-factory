@@ -5,7 +5,7 @@
 - agent: screening
 - moment: issue
 - card: `sf/ai-software-factory-code#179`
-- pins: code `c6d81671aa69ad97296621512bec7f9ca0a88a91`, policy `0ff00a52d2a2`, harness `opencode 1.19.6`
+- pins: code `9574776a0b46b49e72930fbe368bf1842543b4f3`, policy `33cbd8ded9bc`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
