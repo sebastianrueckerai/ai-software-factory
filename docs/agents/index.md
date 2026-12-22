@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `ce4297082603ee39b42a4993974b87a8cf185615`; every permalink points there.
-- policy `44f2e30c08a5`, the tree the captures read.
+- code SHA `f512e7c74f1f5e08dca3c482f8419399b15d16ef`; every permalink points there.
+- policy `92cd00020fd5`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
