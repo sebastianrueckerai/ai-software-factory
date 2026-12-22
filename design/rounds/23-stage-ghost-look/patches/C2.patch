@@ -1,0 +1,12 @@
+diff --git a/internal/console/static/console.css b/internal/console/static/console.css
+index d17bcbc2f..4b2b55e9a 100644
+--- a/internal/console/static/console.css
++++ b/internal/console/static/console.css
+@@ -6657,3 +6657,7 @@ form.composer:has(> .growbar:focus-visible) {
+     justify-content: center;
+   }
+ }
++/* a stage ghost has a solid left side in the text colour: the cyan edge is the running state's */
++.card.ghost[data-stage] {
++  border-left: 3px solid var(--text);
++}

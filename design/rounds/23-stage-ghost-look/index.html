@@ -1,0 +1,198 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>23-stage-ghost-look</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#f4f4f2;color:#111}h1{margin:0 0 4px}.meta{color:#666;margin-bottom:24px}.box{background:#fff;padding:16px;margin-bottom:24px;border-radius:6px}img{max-width:100%;display:block;border:1px solid #ddd}.row{display:flex;gap:12px;flex-wrap:wrap}.row figure{margin:0;flex:1 1 300px}pre{white-space:pre-wrap;font-size:12px;background:#f7f7f7;padding:8px}</style>
+<h1>23-stage-ghost-look</h1><div class="meta">5 candidates, 2 loops, 4 critic calls, about $0.12 of a $3 cap, no image generated</div>
+<div class="box"><h2>Recommendation (provisional)</h2><p><b>C2</b>: a solid 3 px left edge in the text colour on every stage ghost. Patch <a href="patches/C2.patch">C2.patch</a>. Runner-up: <b>E</b>, the corner tab with the place ("2/3"), <a href="patches/E.patch">E.patch</a>. Reasons and the claims overruled are in the notes below.</p></div>
+<div class="box"><h2>Loop 1, the five candidates</h2>
+<h3>dark</h3><div class="row">
+<figure><a href="contact-sheet-ABC-dark.png"><img src="contact-sheet-ABC-dark.png" alt=""></a></figure>
+<figure><a href="contact-sheet-DE-dark.png"><img src="contact-sheet-DE-dark.png" alt=""></a></figure>
+</div>
+<h3>light</h3><div class="row">
+<figure><a href="contact-sheet-ABC-light.png"><img src="contact-sheet-ABC-light.png" alt=""></a></figure>
+<figure><a href="contact-sheet-DE-light.png"><img src="contact-sheet-DE-light.png" alt=""></a></figure>
+</div>
+</div><div class="box"><h2>Loop 2, A against C2 and E2</h2>
+<h3>dark</h3><a href="contact-sheet-loop2-dark.png"><img src="contact-sheet-loop2-dark.png" alt=""></a>
+<h3>light</h3><a href="contact-sheet-loop2-light.png"><img src="contact-sheet-loop2-light.png" alt=""></a>
+</div><div class="box"><h2>Phone, 390 px</h2><div class="row">
+<figure><img src="A-phone-dark.png" alt=""><figcaption>A dark</figcaption></figure>
+<figure><img src="A-phone-light.png" alt=""><figcaption>A light</figcaption></figure>
+<figure><img src="C2-phone-dark.png" alt=""><figcaption>C2 dark</figcaption></figure>
+<figure><img src="C2-phone-light.png" alt=""><figcaption>C2 light</figcaption></figure>
+</div></div><div class="box"><h2>Critiques</h2>
+<details><summary>critique/loop1-gemini.json (google/gemini-2.5-pro, ~$0.03)</summary><pre>Here is the evaluation of the candidates based on the provided images and criteria:
+
+**1. Scores and visual cues**
+*   **Candidate A:** Score 2. The lack of any distinct visual cue makes it read exactly like a routine ghost since it shares the same dashed border. 
+*   **Candidate B:** Score 4. The visual cue is the sequence of dashes before the text, which fails to create a strong visual link to a parent plan.
+*   **Candidate C:** Score 9. The visual cue is the colored left edge that matches the color of the parent plan card (&quot;Whiteboard&quot;), clearly linking them at a glance. It is slightly worse in the dark theme due to lower contrast.
+*   **Candidate D:** Score 3. The visual cue is the dotted border, which distinguishes it from a routine ghost but fails to connect it to a plan.
+*   **Candidate E:** Score 7. The visual cue is the solid corner tab showing the fraction (e.g., &quot;1/3&quot;), which strongly signals a multi-step sequence. 
+
+**2. Flaws**
+*   **Candidate A:** It is indistinguishable from a routine ghost.
+*   **Candidate B:** It looks like a typo or unrendered markdown formatting.
+*   **Candidate C:** Low contrast of the thin colored line against the dark theme background.
+*   **Candidate D:** It is noisy because it introduces a completely new border style (dotted vs. dashed vs. solid) to the board without adding semantic meaning.
+*   **Candidate E:** It reads as a real card because the solid, high-contrast corner tab adds too much visual weight to a &quot;ghost&quot; item.
+
+**3. Ranking and top choices**
+*   **Ranking:** C, E, B, D, A
+*   **First choice:** Candidate C. Reason: It establishes a direct visual relationship with the parent plan using color alone, satisfying the requirement to show the plan without adding detailed, heavy UI elements.
+*   **Runner-up:** Candidate E. Reason: The explicit fractional tab makes the stage sequence immediately obvious, even if it is a bit heavy.
+
+**4. Small tweak to the first choice**
+Increase the thickness of the colored left edge slightly (e.g., from 2px to 4px) to ensure it is easily visible at a glance, especially in the dark theme.</pre></details>
+<details><summary>critique/loop1-glm.json (glm-5v-turbo, ~$0.03)</summary><pre>1.  **Candidate A:** 2/10. It has no visual distinction; it relies entirely on the text prefix (“Stage 3 of 3” vs. “↻”), which requires reading, not glancing. It is equally poor in both themes.  
+    **Candidate B:** 6/10. The horizontal rule (pips) before the title creates a typographic block that separates it from routine ghosts, but it reads as a text decoration or separator rather than a structural “stage” indicator. It is slightly noisier in the light theme where the rule competes with the card’s density.  
+    **Candidate C:** 8/10. The solid coloured left edge (plan colour) provides a strong pre‑attentive cue that groups the card as belonging to a plan, instantly separating it from the monochrome routine ghosts. It is marginally less salient in the light theme due to lower contrast, but still effective.  
+    **Candidate D:** 3/10. The dotted border is too subtly different from the dashed border of routine ghosts; at a glance it looks like a rendering artefact or inconsistent styling, not an intentional category. It is significantly worse in the light theme where the dot pattern nearly disappears.  
+    **Candidate E:** 9/10. The corner tab showing the fraction (e.g., “3/3”, “2/3”) explicitly and uniquely denotes “stage of a sequence,” making it impossible to confuse with a routine recurring job. It performs consistently well in both themes.
+
+2.  **Flaws:**  
+    *   **A:** It is functionally invisible as a distinct type; it completely fails to differentiate stage ghosts from routine ghosts.  
+    *   **B:** The horizontal rule adds visual noise and can be mistaken for Markdown formatting or a content divider rather than a semantic badge.  
+    *   **C:** The solid coloured left edge risks being misinterpreted as a status indicator (e.g., “blocked”, “in review”) rather than a type indicator, and it slightly pushes the card toward looking like a real, solid work item.  
+    *   **D:** It is too subtle; the dotted border looks like a bug or a low‑resolution rendering of the standard dashed border.  
+    *   **E:** The corner tab resembles a notification count or priority badge, which could cause minor cognitive friction, and it intrudes slightly into the card’s content area.
+
+3.  **Ranking (best first):** **E** → **C** → **B** → **D** → **A**.  
+    **First choice: Candidate E (corner tab).** It is the only design that *explicitly* encodes the “stage” concept numerically (X/Y), leaving zero ambiguity that this is a step in a finite sequence, not a repeating job.  
+    **Runner-up: Candidate C (plan colour left edge).** It offers the fastest *categorical* recognition (colour is processed pre‑attentively) and cleanly separates plan‑related ghosts from routine ones, though it does not convey the “stage” progression as directly as the fraction.
+
+4.  **Tweak for Candidate E:** Give the corner tab a background fill in the **plan’s accent colour** (the cyan/teal used in Candidate C) instead of (or beneath) the current neutral tone. This would visually tether the stage ghost to its parent plan (#640) while keeping the fraction legible, combining E’s explicit staging information with C’s strong grouping cue—without turning the ghost into a solid card.</pre></details>
+<details><summary>critique/loop2-gemini.json (google/gemini-2.5-pro, ~$0.03)</summary><pre>1. **Scores:**
+- **Candidate A:** 2/10. You must read the text to tell it apart from a routine ghost, which defeats the &quot;at a glance&quot; requirement.
+- **Candidate C2:** 8/10. The solid left edge provides an immediate, pre-attentive visual cue that breaks the dashed pattern of routine ghosts. 
+- **Candidate E2:** 5/10. The outlined corner tab acts as a recognizable badge for stages, but it takes a moment longer to process the shape and numbers. 
+
+2. **Flaws:**
+- **Candidate A:** Completely fails to visually distinguish the two types of ghosts without reading.
+- **Candidate C2:** Because a solid left edge (in cyan) is already used to mean &quot;running&quot; on solid cards, using a solid left edge here might cause a momentary false association, despite the color difference.
+- **Candidate E2:** The tab duplicates the exact fraction already written in the first words of the text (&quot;Stage 1 of 3&quot;), adding redundant visual clutter and violating the owner&#x27;s wish to not add detail.
+
+3. **Pick between C2 and E2:**
+Candidate C2 is the better choice. It achieves the &quot;at a glance&quot; distinction using only a simple structural change (line style), whereas E2 introduces new shapes and redundant text, adding noise. 
+Candidate A is not good enough to leave as built because it forces the user to read every dashed card to figure out what it is.
+
+4. **Tweak to C2:**
+Change the color of the solid left edge from the bright text color to the muted border color. This will make it distinct from routine ghosts by its line style, without drawing excessive attention to a card that is just a preview of unstarted work.</pre></details>
+<details><summary>critique/loop2-glm.json (glm-5v-turbo, ~$0.03)</summary><pre>1.  **Scores and cues**
+    *   **Candidate A: 2/10.** The cue is **text-only**: you must read the opening glyph (“Stage” vs “↻”) to distinguish the type. It fails the “at a glance” requirement completely. It is equally ambiguous in both themes.
+    *   **Candidate C2: 9/10.** The cue is the **solid left edge**, which instantly signals a hierarchical “child” item or grouped list member, separating it visually from the floating, fully-dashed routine ghosts. It is slightly crisper in the light theme (high dark-on-light contrast) but remains perfectly clear in the dark theme.
+    *   **Candidate E2: 7/10.** The cue is the **numbered corner tab** (“2/3”), which unambiguously denotes a sequence. It is equally legible in both themes, but the extra graphical widget feels heavier than the border treatment.
+
+2.  **One flaw per candidate**
+    *   **A:** It forces the user to read the content of every ghost card to understand whether it is a recurring job or a planned stage, destroying the board’s scannability.
+    *   **C2:** The left-edge placement semantically overlaps with the existing “running” status indicator (a cyan left edge on solid cards), creating a slight risk of initial confusion about whether the mark indicates status or type.
+    *   **E2:** The outlined tab adds visual “chrome” and noise that draws the eye away from the card’s actual text, contradicting the owner’s goal of not adding detail that isn’t there yet.
+
+3.  **Choice and verdict on A**
+    **Candidate C2 is the better choice.** It uses the absolute smallest visual change—a single border-side switch—to create a clear “grouping” metaphor. This implies that the card belongs to a parent entity (the plan) without introducing new UI elements (like E2’s tab) that clutter the layout. It lets the text carry the specific detail (“Stage 2 of 3”) while the border carries the *type* information silently. **Candidate A is not good enough to leave as built**; the ambiguity between routine and stage ghosts is a functional defect that would force users to manually parse text to grasp the board’s structure.
+
+4.  **Small tweak to the pick (C2)**
+    Increase the internal left padding of the stage-ghost cards by **2–3 px** (or indent the text block slightly) so that the content does not sit flush against the new solid edge. This gives the border room to breathe and prevents the text from feeling visually “crushed” against the line, especially in the dark theme where the contrast is lower.</pre></details>
+<p>Prompts: <a href="critique/prompt1.md">prompt1.md</a>, <a href="critique/prompt2.md">prompt2.md</a></p></div>
+<div class="box"><h2>Notes</h2><pre># Round 23 notes: the stage ghost&#x27;s look
+
+Provisional: Sebastian&#x27;s pick overrides it.
+
+## Recommendation
+
+C2: every stage ghost gets a solid 3 px left edge in the text colour. The box stays dashed on its other three sides, the text stays as built. Patch: [patches/C2.patch](patches/C2.patch) (CSS only, `.card.ghost[data-stage]`).
+
+Runner-up: E, the corner tab with the place (&quot;2/3&quot;) on a filled `--btn-line` ground ([patches/E.patch](patches/E.patch)). It is the only candidate that states the sequence, and GLM ranked it first in loop 1. Its outlined form E2 scored lower in loop 2, so a tab should keep the fill.
+
+## Scores
+
+Loop 1 (five candidates, all four sheets), score 1 to 10 for &quot;reads as a stage of its plan at a glance&quot;:
+
+| Candidate | Gemini | GLM |
+|---|---|---|
+| A as built | 2 | 2 |
+| B pips | 4 | 6 |
+| C cyan edge | 9 | 8 |
+| D dotted | 3 | 3 |
+| E corner tab | 7 | 9 |
+
+Ranks: Gemini C, E, B, D, A. GLM E, C, B, D, A. Both put A last and B and D below C and E. They split on the first place.
+
+Loop 2 (A, C2, E2):
+
+| Candidate | Gemini | GLM |
+|---|---|---|
+| A | 2 | 2 |
+| C2 | 8 | 9 |
+| E2 | 5 | 7 |
+
+Both pick C2 over E2 and both say A is not good enough: it forces a read of every dashed card.
+
+## Where the critics disagreed
+
+- Loop 1 first place: Gemini C, GLM E.
+- Loop 2 tweak for C2: Gemini wants the edge muted, GLM wants more left padding.
+
+## Claims overruled after checking the pixels
+
+- Gemini, loop 1: C&#x27;s cyan edge &quot;matches the colour of the parent plan card&quot;. The cyan edge on the board is the running state&#x27;s (`box-shadow: inset 2px 0 0 var(--st-running)`), worn by every running card. A stage ahead with a cyan edge would say &quot;running&quot;. C2 takes the text colour.
+- GLM, loop 1: D&#x27;s dots &quot;nearly disappear&quot; in the light theme. In light they are the strongest of the five. The real flaw of D is that it only says &quot;different&quot;, not &quot;of a plan&quot;.
+- GLM, loop 1: C looks &quot;slightly less salient in light&quot;. It is as salient in light as in dark.
+- Gemini, loop 2: mute the edge. My first C2 used `--text-muted` and the edge was hard to see on the dark ground at 1x, so the shipped C2 uses `--text`. Gemini&#x27;s concern, that a bright edge draws the eye to a preview, is real but small: the edge is 3 px beside faint text.
+- GLM, loop 2: add left padding. At 1x the text sits clear of the edge in both themes, so no change.
+- Gemini, loop 1: &quot;increase the edge from 2 px to 4 px&quot;. The edge was 3 px.
+- Both, loop 1: B reads as dashes or a divider. True at 1x: the pips render as short bars, so B drops.
+
+## Findings that stand
+
+- The tab (E, E2) repeats &quot;Stage 2 of 3&quot; from the title. It adds a second statement of one fact. It also pushes the title to three lines in the narrow columns.
+- C2 is the smaller change and needs no Go change. B and E need `N` and `Of` on `stageFoot`.
+- C2 says &quot;belongs to a group&quot; and does not say &quot;of a plan&quot; by colour. The plan&#x27;s name in the foot still carries that. No colour stands for a plan on this board, so none was invented.
+- On the phone (390 px) C2 holds in both themes.
+- Not verified: the structural lab check (check.js) and the Go tests were not run on the candidates. `ghost_test.go` and `plan_board_test.go` may assert the ghost&#x27;s markup only for B and E.
+
+## Cost, time, what worked
+
+- Four critic calls, about $0.12 by the price list (0.03 each). No image generated. Cap 3 USD.
+- About 25 minutes of work.
+- The lab needs PostgreSQL: `scripts/pg-test.sh` failed because the machine has no PostgreSQL 17 binaries, so a throwaway `postgres:17` container served `FACTORYD_TEST_DATABASE_URL`. The templates and CSS are embedded, so each candidate needed a lab restart. Playwright was not installed: `playwright-core` with `/usr/bin/google-chrome` took the shots.
+- Contact sheets at 1700 px wide kept the pips and the tabs readable for the critics after the 1700 px resize.
+</pre></div><div class="box"><h2>Brief</h2><pre># Round 23: the stage ghost&#x27;s look (condensed form)
+
+## What the round designs
+
+One detail of the board: the ghost of a stage of a plan that is built in stages. A stage ahead stands in Queued (&quot;Stage 2 of 3 · title&quot;, its summary, the foot &quot;not planned yet · plan&quot;), a building stage in In progress, a done stage in Done. Round 22 found that these ghosts reuse the routine ghost&#x27;s face (C16, C46) so fully that the primary critic read them as routines at a glance. The round designs the smallest change that makes a stage ghost read as a stage of its plan.
+
+Owner&#x27;s words: &quot;I want to see the whole plan on the board but it should not add detail that is not there yet.&quot;
+
+## Fixed
+
+- The routine ghost (C16, C46), the card&#x27;s foot, the plan chip, the theme tokens, the contrast floor, the phone rule.
+- A ghost holds no button. The text of the stage ghost stays as built.
+- Nothing shipped changes: candidate A is the shipped look.
+
+## Questions
+
+1. Which cue makes a stage ghost read as a stage of its plan, not as a routine, at a glance?
+2. Does the cue add detail that is not there yet, or read as a real card?
+3. Does it hold in both themes at 1440 px and at 390 px?
+
+## Candidates (built in the real board, no image generated)
+
+| Id | Change | Patch |
+|---|---|---|
+| A | as built | none |
+| B | three pips before the title that show the stage&#x27;s place (▰▱▱) | [B.patch](patches/B.patch) |
+| C | a solid 3 px left edge in the cyan accent | [C.patch](patches/C.patch) |
+| D | a 2 px dotted border against the routine&#x27;s dashes | [D.patch](patches/D.patch) |
+| E | the place as a tab in the top right corner (&quot;2/3&quot;) | [E.patch](patches/E.patch) |
+
+Fix loop (two carried): C2 is C with the edge in the text colour, because cyan is the running state&#x27;s edge on this board. E2 is E as an outlined tab without fill. Patches: [C2.patch](patches/C2.patch), [E2.patch](patches/E2.patch). A connector between a ghost and its plan card was dropped: the ghost and the plan card stand in different columns.
+
+## Fixture
+
+The lab scene `stages` (`stagesScene` in internal/console/lab_test.go), the same as round 22: plan #640 with its solid card, one done stage, one building stage, one stage ahead, four routine ghosts. Code: branch `plan-stages` at 64b6ce1e4, candidates on the local branch `ghost-round`. Shots at 1440 px (board 1440x1900 and a columns crop) and at 390 px, both themes.
+
+## Limits
+
+At most 5 candidates, 2 carried into one fix loop, two critics (Gemini 2.5 Pro and GLM-5V), at most two loops, 3 USD, 75 minutes.
+</pre></div>

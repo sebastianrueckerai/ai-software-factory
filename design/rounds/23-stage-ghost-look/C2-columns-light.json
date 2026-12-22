@@ -1,0 +1,24 @@
+{
+  "model": "none: a screenshot of the console lab, candidate built on the branch ghost-round",
+  "prompt": "",
+  "refs": [],
+  "params": {
+    "scene": "stages (stagesScene, internal/console/lab_test.go)",
+    "candidate": "C2",
+    "candidate_name": "solid left edge in the text colour",
+    "code_commit": "4c83c98b8",
+    "patch": "patches/C2.patch",
+    "browser": "Playwright (playwright-core) with /usr/bin/google-chrome, reduced motion",
+    "viewport": "1440x1900",
+    "device_scale": 1,
+    "theme": "light",
+    "crop": "858,138,1418,1530"
+  },
+  "seed": null,
+  "label": "C2-columns-light",
+  "est_cost_usd": 0,
+  "created": "2026-12-23T00:17:11",
+  "outputs": [
+    "C2-columns-light.png"
+  ]
+}

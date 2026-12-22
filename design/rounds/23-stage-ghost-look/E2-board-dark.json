@@ -1,0 +1,24 @@
+{
+  "model": "none: a screenshot of the console lab, candidate built on the branch ghost-round",
+  "prompt": "",
+  "refs": [],
+  "params": {
+    "scene": "stages (stagesScene, internal/console/lab_test.go)",
+    "candidate": "E2",
+    "candidate_name": "outlined corner tab",
+    "code_commit": "56076219f",
+    "patch": "patches/E2.patch",
+    "browser": "Playwright (playwright-core) with /usr/bin/google-chrome, reduced motion",
+    "viewport": "1440x1900",
+    "device_scale": 1,
+    "theme": "dark",
+    "crop": null
+  },
+  "seed": null,
+  "label": "E2-board-dark",
+  "est_cost_usd": 0,
+  "created": "2026-12-23T00:17:10",
+  "outputs": [
+    "E2-board-dark.png"
+  ]
+}

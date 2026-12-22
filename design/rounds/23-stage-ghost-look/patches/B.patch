@@ -1,0 +1,62 @@
+diff --git a/internal/console/board.go b/internal/console/board.go
+index 7b1ed48a0..131f00c8a 100644
+--- a/internal/console/board.go
++++ b/internal/console/board.go
+@@ -2650,7 +2650,7 @@ func (c *Console) placeStages(ctx context.Context, v *boardView, d *boardData, f
+ 		chip := c.placeOf(ctx, v, card{Task: kernel.Task{Parent: k.ID, Source: kernel.SourcePlan, Repository: k.Repository}}, false)
+ 		for n, it := range items {
+ 			at := fmt.Sprintf("Stage %d of %d · %s", n+1, len(items), cmp.Or(it.Title, "cards before stages"))
+-			ghost := faceView{Key: "stage " + k.ID + "/" + it.ID, Stage: &stageFoot{Key: k.ID + "/" + it.ID}}
++			ghost := faceView{Key: "stage " + k.ID + "/" + it.ID, Stage: &stageFoot{Key: k.ID + "/" + it.ID, N: n + 1, Of: len(items)}}
+ 			ghost.title(escaped(at), at)
+ 			col := colDone
+ 			switch {
+diff --git a/internal/console/faceview.go b/internal/console/faceview.go
+index 9da9deba0..683e52f98 100644
+--- a/internal/console/faceview.go
++++ b/internal/console/faceview.go
+@@ -75,6 +75,7 @@ type faceView struct {
+ // Running while its cards build.
+ type stageFoot struct {
+ 	Key     string
++	N, Of   int
+ 	Items   []template.HTML
+ 	Running bool
+ }
+@@ -560,3 +561,8 @@ func (c *Console) setFaces(ctx context.Context, v *boardView, d *boardData) {
+ 		}
+ 	}
+ }
++
++// Pips marks the stage's place in its plan: one filled pip up to its own.
++func (s *stageFoot) Pips() string {
++	return strings.Repeat("▰", s.N) + strings.Repeat("▱", s.Of-s.N)
++}
+diff --git a/internal/console/static/console.css b/internal/console/static/console.css
+index d17bcbc2f..1c9ceae7b 100644
+--- a/internal/console/static/console.css
++++ b/internal/console/static/console.css
+@@ -6657,3 +6657,10 @@ form.composer:has(> .growbar:focus-visible) {
+     justify-content: center;
+   }
+ }
++/* a stage ghost's pips: its place in the plan */
++.card.ghost .glyph.pips {
++  font: 11px / 1 var(--font-mono);
++  letter-spacing: 0;
++  color: var(--accent);
++  vertical-align: 1px;
++}
+diff --git a/internal/console/templates/face.html b/internal/console/templates/face.html
+index e03dd6353..09a4de9b9 100644
+--- a/internal/console/templates/face.html
++++ b/internal/console/templates/face.html
+@@ -1,7 +1,7 @@
+ {{define "face"}}<article class="card face{{with .Routine}} ghost{{if .Held}} held{{end}}{{end}}{{if .Stage}} ghost{{end}}{{if .Needs}} need{{end}}{{if .Final}} final d-{{.Status}}{{end}}{{with .Accent}} edge-{{.}}{{end}}{{if .Stale}} stale{{end}}" {{with .Routine}}data-ghost="{{.Key}}"{{else}}{{with .Stage}}data-stage="{{.Key}}"{{else}}data-card="{{.ID}}"{{end}}{{end}}{{with .Key}} data-place="{{.}}"{{end}}{{with .Page}} data-case="{{.}}"{{end}}{{with .Link}} data-link="{{.}}"{{end}}>
+ {{if .Open}}{{with .Routine}}<button type="button" class="open" data-routine="{{.Key}}"><span class="visually-hidden">Open the routine {{.Title}}</span></button>{{else}}<a class="open" href="{{cardHref .Link}}"><span class="visually-hidden">Open {{or .Ref "the card"}}</span></a>{{end}}
+ {{end}}{{if and .Needs (or .Ref .Place .Unchecked .Marks .Since)}}<p class="band">{{with .Ref}}<span class="ref">{{.}}</span>{{end}}{{with .Place}} <span class="place">{{.}}</span>{{end}}{{if .Unchecked}} <span class="unchecked">brief not checked</span>{{end}}{{range .Marks}} <span class="{{.Class}}">{{.Words}}</span>{{end}}{{with .Since}} <span class="since">{{.}}</span>{{end}}</p>
+-{{end}}<p class="para">{{if .Routine}}<span class="glyph" aria-hidden="true">↻</span> {{end}}<strong class="title">{{.Title}}</strong>{{.Stop}}{{with .Why}} <span class="why">{{.}}</span>{{end}}</p>
++{{end}}<p class="para">{{if .Routine}}<span class="glyph" aria-hidden="true">↻</span> {{end}}{{with .Stage}}<span class="glyph pips" aria-hidden="true">{{.Pips}}</span> {{end}}<strong class="title">{{.Title}}</strong>{{.Stop}}{{with .Why}} <span class="why">{{.}}</span>{{end}}</p>
+ {{with .Gone}}<p class="gone">{{.}}</p>
+ {{end}}{{with .Found}}<p class="found">{{.}}</p>
+ {{end}}{{if .Sent}}<p class="sent" role="status">The answer is on its way to the card.</p>

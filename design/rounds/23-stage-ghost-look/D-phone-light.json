@@ -1,0 +1,24 @@
+{
+  "model": "none: a screenshot of the console lab, candidate built on the branch ghost-round",
+  "prompt": "",
+  "refs": [],
+  "params": {
+    "scene": "stages (stagesScene, internal/console/lab_test.go)",
+    "candidate": "D",
+    "candidate_name": "a dotted border of its own",
+    "code_commit": "36b6643e1",
+    "patch": "patches/D.patch",
+    "browser": "Playwright (playwright-core) with /usr/bin/google-chrome, reduced motion",
+    "viewport": "390x844 full page",
+    "device_scale": 1,
+    "theme": "light",
+    "crop": null
+  },
+  "seed": null,
+  "label": "D-phone-light",
+  "est_cost_usd": 0,
+  "created": "2026-12-23T00:13:18",
+  "outputs": [
+    "D-phone-light.png"
+  ]
+}

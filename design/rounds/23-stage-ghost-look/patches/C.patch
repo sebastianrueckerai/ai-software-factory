@@ -1,0 +1,12 @@
+diff --git a/internal/console/static/console.css b/internal/console/static/console.css
+index d17bcbc2f..5e00f4077 100644
+--- a/internal/console/static/console.css
++++ b/internal/console/static/console.css
+@@ -6657,3 +6657,7 @@ form.composer:has(> .growbar:focus-visible) {
+     justify-content: center;
+   }
+ }
++/* a stage ghost keeps its plan's edge: a solid cyan left side on the dashed box */
++.card.ghost[data-stage] {
++  border-left: 3px solid var(--accent);
++}

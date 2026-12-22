@@ -1,0 +1,13 @@
+diff --git a/internal/console/static/console.css b/internal/console/static/console.css
+index d17bcbc2f..5977b781e 100644
+--- a/internal/console/static/console.css
++++ b/internal/console/static/console.css
+@@ -6657,3 +6657,8 @@ form.composer:has(> .growbar:focus-visible) {
+     justify-content: center;
+   }
+ }
++/* a stage ghost has a border of its own: 2 px dots against the routine's dashes */
++.card.ghost[data-stage] {
++  border: 2px dotted var(--text-faint);
++  padding: 6px 7px 7px;
++}

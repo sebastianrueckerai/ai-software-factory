@@ -1,0 +1,24 @@
+{
+  "model": "none: a screenshot of the console lab, candidate built on the branch ghost-round",
+  "prompt": "",
+  "refs": [],
+  "params": {
+    "scene": "stages (stagesScene, internal/console/lab_test.go)",
+    "candidate": "D",
+    "candidate_name": "a dotted border of its own",
+    "code_commit": "36b6643e1",
+    "patch": "patches/D.patch",
+    "browser": "Playwright (playwright-core) with /usr/bin/google-chrome, reduced motion",
+    "viewport": "1440x1900",
+    "device_scale": 1,
+    "theme": "dark",
+    "crop": null
+  },
+  "seed": null,
+  "label": "D-board-dark",
+  "est_cost_usd": 0,
+  "created": "2026-12-23T00:13:17",
+  "outputs": [
+    "D-board-dark.png"
+  ]
+}
