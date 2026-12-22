@@ -1,0 +1,21 @@
+{
+  "model": "none: a screenshot of the console lab",
+  "prompt": "",
+  "refs": [],
+  "params": {
+    "source": "internal/console TestLab, scene stages (stagesScene)",
+    "code_commit": "d607d6823 (code repository, branch plan-stages; the scene was shot from the same tree before the rebase onto the reviewed stages-turns)",
+    "browser": "Playwright with /usr/bin/google-chrome",
+    "viewport": "1440x1900",
+    "device_scale": 1,
+    "theme": "dark",
+    "crop": null
+  },
+  "seed": null,
+  "label": "board-dark",
+  "est_cost_usd": 0,
+  "created": "2026-12-22T23:07:26",
+  "outputs": [
+    "board-dark.png"
+  ]
+}

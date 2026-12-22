@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22-stage-ghosts</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#f4f4f2;color:#111}
+h1{margin:0 0 4px} .meta{color:#666;margin-bottom:24px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:24px}
+section{background:#fff;padding:16px;border-radius:6px} h2{margin:0 0 12px;font-size:18px}
+.imgs{display:flex;gap:8px;align-items:flex-start} .imgs a{flex:1} .imgs img{width:100%;display:block;border:1px solid #ddd}
+pre{white-space:pre-wrap;font-size:12px;background:#f7f7f7;padding:8px} details{margin-top:8px}
+.notes,.crit{background:#fff;padding:16px;margin-bottom:24px;border-radius:6px}
+</style>
+<h1>22-stage-ghosts</h1><div class="meta">4 images · ~$0.06</div>
+<div class="notes"><pre># Round 22 notes: does a stage ghost read as a stage of its plan?
+
+One critic question, asked before any design round: the stage ghost reuses C16&#x27;s and C46&#x27;s routine ghost with a stage foot. Two critics read the same two crops (`columns-dark.png`, `columns-light.png`) with [the prompt](critique/prompt.md).
+
+## The verdicts, in the critics&#x27; words
+
+- **Gemini 2.5 Pro** ([critique/gemini.json](critique/gemini.json)), the primary critic: it classed each of the three stage ghosts as &quot;(a) a stage of the plan&quot;, by &quot;the text explicitly says &#x27;Stage 3 of 3&#x27; and the bottom left tag says &#x27;whiteboard&#x27;&quot;, and each routine ghost by &quot;the circular arrow &#x27;↻&#x27; icon and the schedule block&quot;. Its answer to the main question: &quot;Stage ghosts read as routines at a quick visual glance because their overall shape, text colors, and dashed borders are completely identical to the routine ghosts, lacking any visual grouping with the solid plan card.&quot; Its smallest change: &quot;Add a distinct symbol (such as a clipboard or folder icon) immediately before the word &#x27;Stage&#x27;, matching how routine ghosts use the &#x27;↻&#x27; icon to instantly signal their type.&quot;
+- **GLM-5V** ([critique/glm.json](critique/glm.json)): &quot;Stage ghosts read as stages of the plan beside them (the Whiteboard plan), not as routines&quot;, and &quot;No change needed&quot;. It also listed the two stale cards (amber dashed border) and the solid card #644 as dashed cards, so its reading of the frame is partly wrong.
+
+## The director&#x27;s check against the pixels
+
+- True: the stage ghost and the routine ghost share the border, the fill and the text colours, as C16 and C46 set them. That is the reuse the design asked for. A glance at the shape alone cannot tell them apart; the title&#x27;s first words and the glyph do.
+- True: every stage ghost opens with &quot;Stage i of 3&quot; and ends with the plan&#x27;s name as a link, and no routine ghost has either. Every routine ghost opens with ↻ and carries a schedule.
+- GLM&#x27;s &quot;no change needed&quot; rests partly on cards that are no ghosts. Gemini&#x27;s per-card reading and its summary disagree: it classes every stage ghost correctly and still says they read as routines at a glance.
+
+## Outcome
+
+The primary critic says the stage ghosts read as routines at a glance. By the rule set before the reading, no design round ran. The finding goes to Sebastian with the frames and the words above. The open decision is his: keep the reused ghost as built, or give the stage ghost its own mark (Gemini&#x27;s proposal: a glyph before &quot;Stage&quot;), which would be a new look and so a condensed round.
+
+Cost: two critic calls, about $0.06 by the price list. No image was generated.
+</pre></div>
+<main><section><h2>board-dark</h2><div class="imgs"><a href="board-dark.png"><img loading="lazy" src="board-dark.png" alt=""></a></div><details><summary>none: a screenshot of the console lab · ~$0.00</summary><pre></pre></details></section><section><h2>board-light</h2><div class="imgs"><a href="board-light.png"><img loading="lazy" src="board-light.png" alt=""></a></div><details><summary>none: a screenshot of the console lab · ~$0.00</summary><pre></pre></details></section><section><h2>columns-dark</h2><div class="imgs"><a href="columns-dark.png"><img loading="lazy" src="columns-dark.png" alt=""></a></div><details><summary>none: a screenshot of the console lab · ~$0.00</summary><pre></pre></details></section><section><h2>columns-light</h2><div class="imgs"><a href="columns-light.png"><img loading="lazy" src="columns-light.png" alt=""></a></div><details><summary>none: a screenshot of the console lab · ~$0.00</summary><pre></pre></details></section></main>
+<h2>Critiques</h2><div class="crit"><details><summary>gemini (google/gemini-2.5-pro)</summary><pre>Based on the visual information in the images:
+
+1. **List of dashed cards:**
+*   **&quot;Stage 3 of 3&quot;** (Queued): Reads as (a) a stage of the plan. *Visual cue:* The text explicitly says &quot;Stage 3 of 3&quot; and the bottom left tag says &quot;whiteboard&quot;.
+*   **&quot;↻ Update the&quot;** (Queued): Reads as (b) a recurring routine. *Visual cue:* The circular arrow &quot;↻&quot; icon and the schedule block (&quot;every Monday...&quot;).
+*   **&quot;↻ Template pass.&quot;** (Queued): Reads as (b) a recurring routine. *Visual cue:* The circular arrow &quot;↻&quot; icon and schedule text.
+*   **&quot;↻ Dependency update.&quot;** (Queued): Reads as (b) a recurring routine. *Visual cue:* The circular arrow &quot;↻&quot; icon and schedule text.
+*   **&quot;↻ Audit.&quot;** (Queued): Reads as (b) a recurring routine. *Visual cue:* The circular arrow &quot;↻&quot; icon.
+*   **&quot;Stage 2 of 3&quot;** (In Progress): Reads as (a) a stage of the plan. *Visual cue:* The text &quot;Stage 2 of 3&quot; and &quot;whiteboard&quot; tag.
+*   **&quot;Stage 1 of 3&quot;** (Done): Reads as (a) a stage of the plan. *Visual cue:* The text &quot;Stage 1 of 3&quot; and &quot;whiteboard&quot; tag.
+
+2. **The main question:** 
+Stage ghosts read as routines at a quick visual glance because their overall shape, text colors, and dashed borders are completely identical to the routine ghosts, lacking any visual grouping with the solid plan card. 
+
+3. **Suggested change:** 
+Add a distinct symbol (such as a clipboard or folder icon) immediately before the word &quot;Stage&quot;, matching how routine ghosts use the &quot;↻&quot; icon to instantly signal their type.</pre></details><details><summary>glm (glm-5v-turbo)</summary><pre>**1. Every dashed card, classified**
+
+| Column | First words | Reading | Visual cue that decides it |
+| :--- | :--- | :--- | :--- |
+| **Queued** | **Stage 3 of 3 – Share a board.** | **(a) a stage of the plan “Whiteboard”** | The title explicitly opens with **“Stage 3 of 3”**, matching the numbering of the plan’s other stages. |
+| | **Update the fixed versions of outside software every week.** | **(b) a recurring routine** | The title contains **“every week”**, and the body describes a periodic maintenance cycle (“Outside software held at one version misses its maker’s fixes…”). |
+| | **Template pass.** | **(b) a recurring routine** | The body states the trigger is **“hourly”** and **“on each configuration version”**. |
+| | **Dependency update.** | **(b) a recurring routine** | The body gives a calendar trigger: **“every Thursday”**. |
+| | **Audit.** | **(b) a recurring routine** | The body gives an event‑based trigger: **“every 20 merges”** (or “after 20 more merges”). |
+| **In Progress** | **Console: the chain’s steps on the card.** | **(c) unclear** | It lacks both a “Stage *X*” label and a temporal trigger; the words **“chain run”** and **“stale”** suggest an automated check (routine) or a workflow dependency (stage), but neither is definitive from the pixels alone. |
+| | **Footer: link the licence.** | **(c) unclear** | Like the Console card, it shows **“waiting for the chain”** and **“stale”** but carries no stage number, plan tag, or time interval. |
+| | **Toolbar: pen, note and eraser.** | **(a) a stage of the plan “Whiteboard”** | The foot line explicitly reads **“whiteboard 4/6”**, tying it directly to the Whiteboard plan card (#640) and its sequence of work items. |
+| | **Stage 2 of 3 – Polish the toolbar.** | **(a) a stage of the plan “Whiteboard”** | The title opens with **“Stage 2 of 3”**. |
+| **Done** | **Stage 1 of 3: The board and its API.** | **(a) a stage of the plan “Whiteboard”** | The title opens with **“Stage 1 of 3”**. |
+
+**2. Main question**
+
+Stage ghosts read as **stages of the plan beside them (the Whiteboard plan), not as routines**, because they are distinguished either by an explicit **“Stage *X* of *Y*”** prefix in the title or by carrying the plan’s own identifier (**“whiteboard *n*/6”**) in the metadata, whereas routines are uniformly marked by temporal recurrence keywords (*“every week,” “hourly,” “every Thursday,” “every 20 merges”*) and operations/maintenance wording.
+
+**3. Smallest change to prevent confusion**
+
+**No change needed** – the explicitly numbered stage ghosts are unambiguous, and the implicitly linked “Toolbar” ghost is sufficiently set apart from routines by the **“whiteboard 4/6”** tag and its feature‑oriented title (as opposed to the maintenance tone of the true routines).  
+*(If one insists on a hypothetical fix for the edge case, the single smallest change would be to prepend **“Stage 2: ”** to the “Toolbar: pen, note and eraser.” card so that every stage ghost shares the same explicit “Stage *X*” label, leaving zero room for misreading.)*</pre></details></div>
