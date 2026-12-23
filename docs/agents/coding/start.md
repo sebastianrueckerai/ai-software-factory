@@ -5,7 +5,7 @@
 - agent: coding
 - moment: start
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `f512e7c74f1f5e08dca3c482f8419399b15d16ef`, policy `92cd00020fd5`, harness `opencode 1.19.6`
+- pins: code `074745fad6790a0487ccf67a0b873c31b476b875`, policy `e7b052b4a7ab`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -70,7 +70,7 @@ Here is some useful information about the environment you are running in:
 
 ```text
 Repository: sf/ai-software-factory-code at 3cfe279e9831e2efcf12e748969ca7a434fe59ef
-factoryd's facts for this session: 3.42 of the 4.00 EUR budget left for its calls (the model review and the audit hold 0.40 EUR of it); 59 minutes of agent time left; session 2 of the 3 the policy allows before a human is asked. This card plans at most 0 changed lines, the direct track's line bound.
+factoryd's facts for this session: 3.42 of the 4.00 EUR budget left for its calls (the model review and the audit hold 0.40 EUR of it); 59 minutes of agent time left; session 2 of the 3 the policy allows before a human is asked. This card's line bound: at most 0 changed lines, added plus deleted, tests included, lock files left out.
 The sandbox has git, curl, ripgrep (rg), ssh, gcc and make, python3, PostgreSQL 17 (server and client, for tests), Go 1.26, Node 24 with npm. It reaches the factory's gateway and Git server and athens.platform.svc.cluster.local, registry.npmjs.org (the Go module proxy and the npm registry); every other name fails to resolve. A tool those hosts do not serve cannot be installed at runtime.
 Issue: https://git.aisoftwarefactory.world/sf/ai-software-factory-code/issues/1805
 Issue author: controller, a writer of the repository. The task is the card's brief between the lines <<<ISSUE-agentdoc1 and ISSUE-agentdoc1>>>.
@@ -98,6 +98,7 @@ Install what the checks need with go install, go run or npm, and ask for any oth
 - `check`
 - `edit`
 - `factory-tools_analyze_image`
+- `factory-tools_answer_finding`
 - `factory-tools_ci_log`
 - `factory-tools_delegate`
 - `factory-tools_digest`
@@ -108,6 +109,7 @@ Install what the checks need with go install, go run or npm, and ask for any oth
 - `factory-tools_request_cut`
 - `factory-tools_request_info`
 - `factory-tools_request_tool`
+- `factory-tools_store_images`
 - `factory-tools_web_scrape`
 - `factory-tools_web_search`
 - `glob`

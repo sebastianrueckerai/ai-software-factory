@@ -729,14 +729,17 @@ Added in Stage 9 (Task 76):
 
 - **Rules on the factory itself.** The code repository's `k8s/alerts`
   holds the rules for factoryd and the gateway: a 5xx rate above 5 % per
-  service, three restarts in 10 minutes, a roll not live 10 minutes after
+  service, counting only the 5xx a service answers of its own, three restarts in 10 minutes, a roll not live 10 minutes after
   its merge, and a CI queue p95 above 5 minutes. The infra repository holds
   the platform's: ClickHouse disk above 80 %, a CNPG instance not ready for
   5 minutes, Forgejo 5xx above 5 %, and "Job failed" per namespace. Each set
   is a `factory/signoz-rules` ConfigMap in the namespace it watches, so the
   `signoz-objects` job applies it like a project's, and an alert routes by
   the namespace label (8). Forgejo runs in `forgejo`, not `platform`, so
-  that namespace holds its own ConfigMap.
+  that namespace holds its own ConfigMap. The gateway passes a model or
+  tool provider's 5xx through and marks its server span
+  `upstream.failed`, so a provider's failures have their own warning rule,
+  labelled `provider`, which files a card and fails no roll.
 - **Two defects made rules match nothing**, both found in review against
   live SigNoz: SigNoz resolves an unqualified `k8s.namespace.name` to the
   resource, while Kubernetes events carry the namespace as an attribute,
@@ -1178,8 +1181,11 @@ plus deleted, tests included." The bound is 600 lines by default
 size, once, on the final diff. Each acceptance item cites by id the
 criteria it serves, and the card carries those criteria in full. A
 criterion carries the fields of its kind, stated at the feature's
-surface. The card writes and runs the tests of the test criteria it
-cites. The prover writes the hidden tests of the plan's extra promises
+surface. The card writes the tests of the test criteria it carries: it
+cites the criterion and lists a directory that holds its suite. The
+card's issue says so in a sentence, such as "This card writes its test
+TestBoardsCRUD in ./internal/server, and the criteria gate runs it on the
+card's head before the merge." The prover writes the hidden tests of the plan's extra promises
 and the tests that write the artifacts of its judgement and human
 criteria (7, criteria gate). The foundation's brief names the contracts every card builds on
 (how a handler gets the logged-in user, the store's interface, the server
@@ -1204,8 +1210,9 @@ stage files `min_cards` to `max_cards` cards, a later stage 1 to
 criteria. The spec process sets 20 cards and 20 criteria, and a plan has
 no bound on its stages. A later stage holds at most one foundation card,
 a stage exactly one integration card, and no dependency crosses a stage.
-Every criterion a stage brings in is cited by a card of the stage, and
-each feature card of the stage cites one. factoryd writes the
+Every criterion a stage brings in is cited by a card of the stage, each
+test criterion is carried by a card of the stage, and each feature card
+of the stage cites one. factoryd writes the
 integration card's acceptance items, one per criterion the stage brings
 in.
 
@@ -1290,9 +1297,14 @@ request (7) and then waits for a person: a merge finishes the task
 issue finishes it `closed` (since the fix round after Stage 16, 7), a trusted
 change request runs another session with the request as findings.
 Attempts start on `small`. Two things switch the running session to `big`
-in place: the 8-minute cap on a first attempt that has pushed nothing, and
-the stuck rule's `retry_stronger`, which follows the check-in's handover
-on a stuck trip (6.6). Returns of one stage past
+in place: the 8-minute cap on a first attempt that has pushed nothing,
+which leaves out the time its check commands run, and the stuck rule's
+`retry_stronger`, which follows the check-in's handover on a stuck trip
+(6.6). A model call cut at its output limit loses its answer, so the
+worker sends the session on with the measured limit, and two cuts with no
+tool call between them end the session. A session that ends on a cut call
+trips `ended_on_cut`: on `small` the next session starts on `big` from the
+branch, and on `big` the card asks a human with what was measured. Returns of one stage past
 `limits.stronger_after` start the next session on `big`. The limit is 3 in
 policy and 1 for a medium or large card.
 Since Stage 17 these climbs are the only way to `big`: the
@@ -1328,27 +1340,36 @@ agent's last message, never its command lines; an agent card on red checks at th
 cap offers return and close, not Approve; and a review's `concerns` without a
 finding is a remark on the card (change id `review-remark`).
 Since the escalation ladder's plan D, findings that wait for the next
-session are judged before it starts. factoryd runs one conversation under
+session go to a check-in before it starts. factoryd runs one conversation under
 purpose `checkin` on the class's `checkin_model` (else the review alias,
 5.3) inside the next session's pod, before the coding conversation, with
 the findings and their sources, the gates' results, the parent session's
 record and the card's facts as its input and eight tools: four answered by
 factoryd (the parent record, the card's facts, the gates, a transcript
 search) and four run in the workspace (`read_file`, `grep`, `git_log`,
-`run`). Its answer gives each finding one of three verdicts — confirmed,
-dropped or remark — and every drop names evidence the conversation
-gathered itself; the guards sit in code, not the prompt: a drop without
-checkable evidence becomes a confirm, a dropped finding a later review
-re-raises goes to a human with both records, and a finding the check-in
-confirms as many times as the session cap grants sessions goes to the
-human too. The verdicts attach to the review they judged and ride the next
-review's prompt; a round whose findings all dropped verifies again on the
-drop record, and only that verification's own approval merges. The
-conversation may instead hand the session a handover, which waits at the
+`run`). The check-in gives no verdict on a finding. The model review is
+the one place that decides whether a finding is open. The check-in, rung 1
+and the project agent may refute a finding with evidence that code reads
+at the call, and the session answers a finding with the tool
+`answer_finding`: `fixed` or `refuted`, a why and evidence. Each evidence
+item is one of a file's line at the head or at main, a path or a text the
+ref lacks, a line of the session's record, a step of the card or a check's
+result, and code reads each when it is filed. Each answer is a
+`finding_answer` step on the card. The next review reads the answers its
+last round's findings got and rules on each of those findings by its id.
+A finding the review keeps against a refutation whose evidence code read
+goes to a human once, as the findings-repeated ask, which offers
+"Overrule the review". Only a human overrules, and an overrule ends the
+finding for good. The overrule is also on offer at the session cap, the
+agent time cap, the budget floor and on a monitor flag while a review
+finding stands open. A human's comment on the card that no step took
+reaches the next session. The
+conversation may also hand the session a handover, which waits at the
 top of its brief (the worker holds the conversation's start ten minutes
-for it). The records: a `checkin` timeline step with the verdicts and the
-record, a `handover` step when it hands over, and the gateway's ledger
-refs `checkin/<alias>`. Plan E extends the same machinery to two more
+for it). Its time keeps room for its answer and one repair call, and a
+start check-in that reaches its time cap asks no one. The records: a
+`checkin` timeline step with the record, a `handover` step when it hands
+over, and the gateway's ledger refs `checkin/<alias>`. Plan E extends the same machinery to two more
 moments. A detector trip mid-session runs the check-in inside the running
 session's pod: a second conversation on the same alias, the live workspace
 readable through its tools and no `run`, deciding continue, message,
@@ -1893,13 +1914,14 @@ Besides its `version`, `policy.yaml` holds eleven sections:
   turn 1500 steps outlast 2 hours, so the agent time stays the bound) and
   supervisor calls 6 (it was 3), check-ins not counted — the per-session
   count retired by plan E, the key left in the vocabulary a pinned policy
-  loads. The escalation ladder's plan D added five keys for the check-in:
+  loads. The escalation ladder's plan D added five keys for the check-in, of which four stand:
   `checkin_calls` (20 model calls per check-in conversation since the
   2026-10-28 amendment, 12 per card before), `checkin_share` (10 percent of the card's
   budget, over all its conversations), `checkin_tail_kib` (24, the parent
   record's tail cut into the statement), `checkin_handover_chars` (2000,
   the note cap) and `checkin_sessions` (1, the fresh sessions one
-  confirmed finding gets before the human is asked); plan E applies them
+  confirmed finding got before the human was asked), which went with the
+  check-in's verdicts on findings on 2026-12-23; plan E applies them
   to the gate, session and dead moments. The per-task spend
   cap of 2 EUR stays the cost guard. The two time values form
   `policy.Time`, which a class in `policy.yaml`, a process file and a
@@ -2960,7 +2982,8 @@ the month only (roadmap 158).
 | `set_dependency` (Stage 16) | add or remove a dependency | confirm |
 | `replan` (roadmap 336) | send a card or a plan back to the planner | confirm |
 | `github_sync` (Stage 17) | Sync latest from GitHub | confirm |
-| `attach_analysis` (2026-10-18) | record what a wake turn found inside an ask | none |
+| `attach_analysis` (2026-10-18) | record what a turn found beside a card's ask, which moves no case. A turn that holds a case is refused it | none |
+| `hand_up` (2026-12-23) | hand the case a wake holds to a human, with what was found and the recommended answer, which cannot be undone | none |
 | `chat_search` (2026-10-18) | read every thread of the project | none |
 | `watch_card`, `unwatch_card`, `set_timer` (2026-10-18) | the thread's own watches and timers | none |
 | `inbox` (2026-11-03) | read the factory's thread: open asks first, then the newest rows, by word and by page | none |
@@ -3556,7 +3579,7 @@ The Waker (internal/factoryd/wakes.go) closes that gap. It watches the
 event stream behind its own per-repository cursor the way the Poker does,
 and for a chosen event class it starts one turn on the venue human's
 inbox thread: the existing chat loop, the same prompt and tools, at most
-8 model calls, spend on the monthly chat task, events `via: chat` with
+500 tool calls, spend on the monthly chat task, events `via: chat` with
 decider `agent`. The venue human is the Poker's recipient, the project's
 notify list else its approvers. The turn's acts are the agent's, with
 the agent's rights, and a call that needs a human's press becomes an
@@ -3605,6 +3628,24 @@ cap refuses the rungs' calls", with the line "The factory agent did not
 judge it: the month cap refuses its model calls too." The same check holds
 back rung 1, the check-in's judgment of the case.
 
+**The case turn's bound** (2026-12-23). A case's wake turn at rung 2 has
+a time cap that code measures, `limits.case_turn_time` (10 minutes when
+absent, 1 to 30 minutes), and its wake text opens with it. Past the cap,
+after a call cut at its output limit, or after a reply in text that
+leaves the case open, the turn makes one last call: the system prompt,
+the wake's text and the start of each result the turn read, up to 24 KiB,
+with only `answer` and `hand_up` on offer and one of them required. A
+case that this call does not end goes to a human at once, with the
+reason. A wake on a plan's question or confirmation runs the profile
+`plan-question`: the reads of the card, its history and steps, the plan
+and the planner's sessions, `answer` and `hand_up`, with no web search
+and no cluster inspection. The questions of one plan revision are one
+judgment: the wake names the revision's other open questions, and one
+`answer` call answers every question the agent decides, each in its
+`answers` list. An answer the list holds stands when another entry is
+refused for its own reason. An answer with a decision and no question
+decides the confirmation.
+
 **The merge attempt** (Sebastian, 2026-11-03). A pull request that
 misses an auto-merge condition writes an approval row, and until
 2026-11-03 it reached a human with no agent turn, since
@@ -3616,9 +3657,11 @@ and criteria rows only move the cursor. The turn's text names the row,
 were red at open. At merge rule `auto`, when the woken login is an
 approver, the text closes with "A merge you find safe takes
 approve_merge, a wrong one deny_merge, and the rest goes to a human with
-attach_analysis." Otherwise it closes with "A human approves merges
+attach_analysis." Since 2026-12-23 that hand-up is the tool `hand_up`.
+Otherwise it closes with "A human approves merges
 here.", and the code refuses `approve_merge` and `deny_merge` from a
-turn in the inbox at merge rule `human`, naming `attach_analysis`, so no
+turn in the inbox at merge rule `human`, naming `hand_up` in a case's
+wake and `attach_analysis` in any other turn, so no
 proposal doubles the row's own Approve button. The agent never approves
 a GitHub sync's pull request: `doApprove` refuses an agent's approval of
 a task whose source is the sync, at every merge rule. The wake's line
@@ -5429,7 +5472,9 @@ sizing task, as it has one screening task.
   reads the diff for four Go shapes (an unconditional `t.Skip` added, a
   removed `Test` function, a build constraint added to an old test file, a
   test file renamed away) and returns them as findings for the agent; it
-  catches these shapes only. Since roadmap 336 it reads the diff whole, up
+  catches these shapes only. A removed `Test` function that a test of the
+  same name in the diff replaces, or that a comment added in the diff
+  names, is no finding. Since roadmap 336 it reads the diff whole, up
   to 8 MiB in a minute. No gate reads a longer diff: the policy gate then
   requires a human's approval with a finding that names the changed lines
   and the bound, which the comment and the card carry.
@@ -5477,9 +5522,21 @@ sizing task, as it has one screening task.
   without `/cache`, `/bin/sh` by its absolute path. So an earlier session
   cannot plant `/cache/go/bin/sh` or poison `/cache/go-build` and fake the
   base's result.
-- **Criteria gate.** The card that cites a test criterion writes its test,
-  named by the criterion's suite and test name, and the gate runs it from
-  the tree. Once the foundation card of the stage a plan cuts has merged,
+- **Criteria gate.** The card that carries a test criterion writes its
+  test, at the criterion's suite and test name. A card carries a criterion
+  when it cites it and lists a directory that holds its suite. The
+  integration card of a stage carries a criterion only when no other card
+  of its stage cites it, so a test that only the assembled feature can
+  pass is the integration card's to write. One function (`carries`)
+  decides this for the gate and for the planner's hand-in, which refuses
+  a stage with a test criterion no card carries. The store refuses a test
+  criterion whose suite lies in a `proofs` directory at any depth. On any
+  other plan card the gate runs, at the approval, from the tree on the
+  card's head, the test of each criterion the card carries once no other
+  carrier still has to merge, and a missing or red test is a finding for
+  the card's session. It writes no verdict row. When a test comes due in
+  the merge turn, because another carrier merged in the meantime, it runs
+  before the merge. Once the foundation card of the stage a plan cuts has merged,
   or at once for a stage without one, the criteria sweep opens a prover
   task, a report task of the plan, source and class `prover`. Its session
   writes one hidden test per kept extra promise (hold-out), and one test
@@ -5496,7 +5553,12 @@ sizing task, as it has one screening task.
   with its blocker, or `unclear`. A criterion's test the cards cannot pass
   replans the plan once, and a hold-out's climbs the ladder to the project
   agent. The hold-outs are claims with numbers that a proposer model
-  writes after a revision, only for what the revision changed. A human
+  writes after a revision for the criteria no earlier decided round asked
+  about: a round is decided when its confirmation was answered or one of
+  its promises kept or dropped. So each criterion is asked about once, and
+  a revision that changes only cards and briefs asks for none and calls no
+  model. A kept promise changes no brief: the prover writes its hidden
+  test. A human
   keeps or drops each, and can drop a kept one later with a reason. The
   planner reads their claims, named `holdout-<idx>`, and their tests stay
   out of every planner and builder read until they ran once at the gate,
@@ -5518,7 +5580,8 @@ sizing task, as it has one screening task.
   with the criterion's pinned prompt, no tool and no diff, and its row
   records the model and the prompt's hash. A human criterion is settled
   on its row of the merge card, and Approve is held until every criterion
-  stands. The workflow's change id `blind-proofs` carries the change: the
+  stands. The integration card's gate writes every criterion's verdict
+  on the assembled head. The workflow's change id `blind-proofs` carries the change: the
   merge waits on the gate's rows, and the findings go to the builder. A
   plan card's session that ends without a push closes on `ProofsAtMain`,
   the proofs of its cited criteria at main's head: a full pass closes the
@@ -6365,7 +6428,7 @@ since Stage 6, but neither has run under load.
 | Approval on the phone | A push channel (ntfy or Forgejo notifications) and a small approval page (Happy, Optio). Folded into the notification service: Web Push and an installed PWA first, Telegram second, Discord, WhatsApp last | Roadmap 145, after Stage 15 |
 | Evaluation suite | A per-project regression suite from closed issues in Harbor's task format (instruction, environment, verifier), pass rate against a baseline in CI, and promptfoo's before-and-after table on every prompt change. Adopt the Harbor tool or only its format when built. Not the Harbor container registry | Revisit later |
 | Hold lock | One global Postgres advisory lock serialises every budget hold. In-memory counters flushed to Postgres (agentgateway) or deduction at several levels (Bifrost) are the references if it ever limits throughput | Revisit if hold latency grows |
-| Hold-out scenarios | Acceptance scenarios a step is graded against, kept outside that step's read access (StrongDM). Would belong to a spec stage of the configurable pipelines | Landed: extra promises (hold-outs) that a human keeps or drops at the confirmation (Sebastian, 2026-10-16). A prover session writes their hidden tests, with one blind try and no audit (Sebastian, 2026-11-03). The cards write the tests of the test criteria they cite |
+| Hold-out scenarios | Acceptance scenarios a step is graded against, kept outside that step's read access (StrongDM). Would belong to a spec stage of the configurable pipelines | Landed: extra promises (hold-outs) that a human keeps or drops at the confirmation (Sebastian, 2026-10-16). A prover session writes their hidden tests, with one blind try and no audit (Sebastian, 2026-11-03). The cards write the tests of the test criteria they carry |
 | Reader and writer split | A read-only agent for untrusted text, a writer that never sees it (GitLab). Rejected: every agent keeps the exact input, an optional scan for injection attempts guards it instead | Rejected (Sebastian, 2026-09-29) |
 | Command-level policy | Allowlisting commands inside the sandbox (Codex execpolicy, Ona exec-gate, OpenShell binary pins). Rejected: allowlisting every legitimate command is an endless race, so the sandbox allows everything and the blast radius stays contained | Rejected (Sebastian, 2026-09-29) |
 | Hard caps | A hold for each call's worst case under an advisory lock, the output clamped to the headroom, the real cost booked in full, a cut call books its hold until the settle window ends; caps per task, day and UTC month, the month over all projects, with LiteLLM's proxy budget behind it. Since Stage 17 the hold for a call's input calibrates from the task's earlier call on the same ref | Decided, calibrated |

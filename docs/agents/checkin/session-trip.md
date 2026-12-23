@@ -5,7 +5,7 @@
 - agent: checkin
 - moment: session-trip
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `f512e7c74f1f5e08dca3c482f8419399b15d16ef`, policy `92cd00020fd5`, harness `opencode 1.19.6`
+- pins: code `074745fad6790a0487ccf67a0b873c31b476b875`, policy `e7b052b4a7ab`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -36,8 +36,8 @@ Do this:
 
 ```text
 The factory paused session s-2135178888b8 for a scheduled check. No detector found trouble.
+The scheduled check asks one question: is this session still working toward its card's goal?
 The field `handover` holds at most 2000 characters.
-The agent's report per finding is the last message in its record: what it fixed, disputed or left open.
 
 The live session's record so far, its tail:
 <<<SESSION-TAIL>>>
@@ -101,7 +101,7 @@ The live session's record so far, its tail:
 
 SESSION-TAIL>>>
 
-calls left 20, 3.82 EUR left in the project's judgment budget this month, your answer due within 8m30s
+calls left 20, 3.82 EUR left in the project's judgment budget this month, your answer due within 7m0s
 ```
 
 ### tools

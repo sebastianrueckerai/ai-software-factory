@@ -35,7 +35,7 @@ flowchart TD
     next_approval --> stage_merge
     gate_checkin{"the check-in gate closes a session's turn: its supervisor judges the session's own report over the card's facts"}
     gate_checkin --> stage_checks
-    gate_criteria{"the criteria gate runs the prover's tests on the integration card, blind, and its verdict alone opens or keeps them"}
+    gate_criteria{"the criteria gate runs the tests a card carries on its head, and on the integration card every criterion's test and the prover's tests, blind, and its verdict alone opens or keeps them"}
     stage_merge -.->|"a plan closes when its criteria gate says so"| gate_criteria
     subgraph board_needs_you["Needs you"]
         state_waiting_human["waiting-human"]
