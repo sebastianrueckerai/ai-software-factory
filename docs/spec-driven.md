@@ -1,143 +1,186 @@
 # The spec-driven process, in short
 
-This is how the factory turns a roadmap item into merged code. One spec becomes criteria whose claims and numbers are fixed before any work starts. The criteria map to cards. A session the builders never meet writes each criterion's test. The cards build. One gate at the end runs every test on the assembled feature, the first run blind. It is built, roadmap items 285 to 291 and the blind proofs of [blind-proofs-plan-2026-11-03.md](blind-proofs-plan-2026-11-03.md), which replaced the hold-out audit and the review's verdicts on test criteria. This file brings a reader up to speed or serves as a reminder. The full design, the market research and every source sit in [the concept](spec-intake-concept-2026-10-16.md).
+This is how the factory turns a roadmap item or an issue into merged code. The human's own words become the plan's intent. A planner turns them into a spec, criteria and cards, one stored item at a time. The claims and numbers of the criteria are fixed before any work starts. A plan runs in stages, and each stage's cards write and run the tests of the criteria they cite. A prover that the builders never meet writes a hidden test for each extra promise a human kept. One gate on each stage's last card runs every test on the assembled feature. This file brings a reader up to speed or serves as a reminder. The full design, the market research and every source sit in [the concept](spec-intake-concept-2026-10-16.md).
 
 ## The model in one picture
 
 ```mermaid
 flowchart TD
-    item["A roadmap item or issue, as a plan-track card"] -->|"the planner drafts the spec and the criteria"| spec["The spec, at the confirmation question. The human's answer is the contract"]
-    spec -->|"each criterion has an id, a kind and the fields of its kind"| crit["n criteria"]
-    crit -->|"many to many, by id"| cards["m cards, filed in dependency order"]
-    crit -->|"once the foundation card merges"| prover["The prover writes one test per criterion on main. No workspace holds it"]
-    cards -->|"a green card is evidence, not the verdict"| last["The integration card: the criteria gate runs every test on the assembled feature"]
-    prover --> last
-    last -->|"green on the blind try"| met["Met"]
-    last -->|"any other outcome"| opened["The test opens to the builder, in full view"]
-    opened -->|"the builder fixes the work or the test"| last
-    met --> done["Every criterion met or waived: the plan closes"]
-    cards -.->|"during the work, a criterion or the spec turns out wrong"| question["The card raises a question. Nothing is rewritten silently"]
-    question -.->|"new id, revision recorded"| crit
-    question -.->|"the human answers, the planner runs again"| spec
+    item["An issue or a roadmap item, as a plan card"] --> intent["The intent: the human's own words"]
+    item --> planner["The planner stores the spec, stages, criteria and cards"]
+    intent -.->|"read beside each spec change"| planner
+    planner --> confirm["The human confirms the stage and keeps or drops each extra promise"]
+    confirm --> cards["The stage's cards: each writes and runs the tests of its criteria"]
+    confirm --> prover["The prover: one hidden test per kept extra promise"]
+    cards --> gate["The stage's integration card: the criteria gate runs every test"]
+    prover --> gate
+    gate -->|"a stage ahead"| turn["Stage turn: the planner plans the next stage"]
+    turn --> confirm
+    gate -->|"no stage ahead"| done["Every criterion met or waived: the plan closes"]
+    cards -.->|"a criterion or the spec turns out wrong"| question["A question, or a replan"]
+    question -.-> planner
 ```
 
 Two refinements the picture needs:
 
-1. A criterion is not done when its card closes. A green card that cites a criterion is evidence. The verdict comes once, on the integration card, because most criteria are only testable on the assembled feature. A card whose session ends without a push closes on the proofs of the criteria it cites, run at main. That run settles the card, never a criterion, and opens no test.
+1. A criterion is not done when its card closes. A green card that cites a criterion is evidence. The verdict comes on the stage's integration card, because most criteria are only testable on the assembled feature. A card whose session ends without a push closes on the proofs of the criteria it cites, run at main. That run settles the card, never a criterion.
 2. Foundation cards cite no criterion. They build the contracts the other cards build on.
 
 ## Who settles a criterion
 
-Every criterion says who settles it. There are four kinds:
+Every criterion says who settles it. The criteria belong to the plan, not to a stage. There are four kinds:
 
-| Kind | The proof | Who makes it | Who settles it | When |
+| Kind | The proof | Who writes it | Who settles it | When |
 |---|---|---|---|---|
-| test | one test, written blind, stored outside every workspace until it ran once | the prover session | the runner, from the test's report | at the integration card's gate, and at a no-push session end |
-| invariant | a test suite the repository already has, for example every test under `./...`; the proof is that it stays green | nobody, the suite is there | the runner, from the suite's report | the same |
-| judgement | an artifact a blind test writes, and a pinned prompt | the prover writes the test, the planner the prompt | one model call over the artifact | at the integration card's gate |
-| human | an artifact a blind test writes, or the evidence the criterion names | the prover, or the planner's text | the approver, one page of the merge's ask | before the integration card's merge |
+| test | one test, named by its suite and its test's name | the card that cites the criterion | the runner, from the test's report | on the card, and at each later integration card's gate |
+| invariant | a suite the repository already has, for example every test under `./...`, which must stay green | nobody, the suite is there | the runner, from the suite's report | the same |
+| judgement | an artifact a test writes, and a pinned prompt | the prover writes the test, the planner the prompt | one model call over the artifact | at the integration card's gate |
+| human | an artifact a test writes, or the evidence the criterion names | the prover, or the planner's text | the human, on a page of the merge's ask | before the integration card's merge |
 
-A test criterion carries a claim, inputs and expected numbers and no test name, and the prover decides how. An invariant carries its suite. A judgement carries its claim, what its artifact must show and a pinned prompt. A human criterion carries its claim and the evidence the approver reads. Every criterion also carries its promise: the claim in one plain sentence of at most 80 characters, which every ask shows in place of the claim. Validation refuses a criterion without a field of its kind or without a promise that passes the writing guide's check.
+A test criterion carries a claim, inputs, expected numbers, its suite and its test's name. The card that cites it writes that test to those inputs and numbers. An invariant carries its suite. A judgement carries its claim, what its artifact must show and a pinned prompt. A human criterion carries its claim and the evidence the human reads. Every criterion also carries its promise: the claim in one plain line, which every ask shows in place of the claim. The planner's store refuses a criterion that lacks a field of its kind or its promise.
 
-The line between judgement and human is fuzzy and the human draws it. The planner drafts the cheap judgement by default, and the human can move a criterion between the two kinds at any time. A flip of kind alone keeps the criterion's id.
+An extra promise is a claim the planner's list missed. It is not a criterion: the prover writes its hidden test, and the runner settles it at the integration card's gate.
+
+The line between judgement and human is fuzzy and the human draws it. The planner drafts the cheap judgement by default, and the human can move a criterion between the two kinds at any time.
+
+## How the planner works
+
+The planner works in small stored steps. Each tool call stores one item in a draft that factoryd keeps: `put_spec` the spec, `put_stage` a stage, `put_criterion` a criterion, `put_card` a card's row, `write_brief` and `edit_brief` a card's brief. `plan_list` and `plan_read` read the draft, and `plan_drop` takes one item out with a reason. Each put answers with the findings of the checks that read that item alone. `file_spec`, `file_criteria`, `file_cards` and `file_replan` hand the draft in, and a hand-in that passes ends the session. A session that is cut loses only the call in flight.
+
+The planner sizes each card by the direct track's line bound, 600 changed lines by default, which its brief states as a fact. Only the merge gate measures a change's size, once, on the final diff. A planner session has 4 hours, and a card's sessions have 8 hours of agent time together. Both are configuration.
 
 ## A change, end to end
 
-1. A roadmap item becomes a plan-track card.
-2. The planning session, the planner, reads the repository and drafts the spec: the outcome, a glossary, whether the work changes the manifests under `deploy/`, and the criteria. It then attacks its own draft once, looking for contradictions, ambiguity and missing edge cases, and turns each finding into a question. A question offers at most 3 choices, each with one line on what it changes, and "Answer in my words". The planner names one choice as recommended and builds the plan on it. When every answer is the recommended choice, the plan files as it stands. Any other answer starts another planner round.
-3. The confirmation asks the human "Confirm plan “X” with N cards and N promises?" and shows the outcome, the cards and the promises. The human answers "Confirm the plan", or "Ask for changes" with a note that starts another round. Each hold-out candidate, an extra criterion the list misses, asks on a page of its own, "Keep it" or "Drop it": a claim with inputs and expected numbers and no code. The criteria are fixed at the answered revision.
-4. The planner files the plan: foundation cards first, the integration card last. A plan bigger than one round of cards (`max_cards`) files the first round and keeps the rest as an outline. When a round's cards are done, the planner plans the next on top of what they built, and the integration card comes in the last. Every criterion is cited by at least one card, every non-foundation card cites at least one, and the integration card's acceptance items cite every criterion by id. When the spec changes the manifests under `deploy/`, one card has `deploy/` in its directories. Validation refuses a broken or incomplete plan before any work starts.
-5. The children file as cards with their dependencies and the planning card closes itself.
-6. The prover runs once the foundation card merges, at the confirmation for a plan without one: one test per test, judgement and human criterion and per okayed hold-out, on main. The prover runs each with `bash check test` and files the set through `file_proofs`, three filings at most. factoryd runs every filed test on main: a test of kind test must be red there, a judgement or human test must write its artifact, and what stays green or unrunnable is stored flagged and opens without a blind try. The tests live in the database alone.
-7. The cards run their stages: sessions, policy, checks, review, approval, merge. After every card only cheap checks run. Nothing reads the whole repository, nothing calls a model. A card whose session ends without a push closes on the proofs of the criteria it cites, run at main.
-8. On the integration card the criteria gate runs every stored test and every invariant on the head, in one sandbox, through `bash check test`, and reads each JUnit report. A green stored test meets its criterion, blind. Any other outcome opens the test: the next session gets its code and its output, commits it at its path, and fixes the work or the test, or raises a question on the criterion. From then on the test in the repository is the proof. A model judges each judgement criterion's artifact with its pinned prompt, and the review reads the diff for the feature's behaviours alone, with the opened tests' original code.
-9. The human settles each human criterion on its own page of the merge's ask: "It is met", "It is not met" with words that go back to the builder, or "Drop this promise" with a reason. "Merge it" opens once every criterion has a verdict, the bot merges, and the plan closes with every criterion met or waived.
+1. A roadmap item or an issue becomes a plan card. Its text joins the plan's intent when a human wrote it.
+2. The planner reads the repository and stores the spec: the outcome, a glossary, whether the work changes the manifests under `deploy/`, the stages and the criteria. It then attacks its own draft once, looking for contradictions, ambiguity and missing edge cases, and turns each finding into a question. A question offers 2 to 5 choices, each with one line on what it changes, and "Answer in my words". The planner names one choice as recommended and builds the plan on it. When every answer is the recommended choice, the plan files as it stands. Any other answer sends the plan back to the planner.
+3. A proposer model reads the revision and writes extra promises, only for what the revision changed against the last confirmed one. Each is a claim with inputs and expected numbers and no code.
+4. The confirmation asks the human "Confirm plan “X” with N cards and M promises?", or "Confirm stage i of n of plan “X”, with N cards and M promises?" for a plan of more than one stage. The human answers "Confirm the plan", or "Ask for changes" with a note that goes to the planner. Each extra promise asks on a page of its own, "Keep it" or "Drop it". The criteria are fixed at the answered revision.
+5. The stage's cards file in dependency order, foundation cards first and the integration card last. Every criterion the stage brings in is cited by a card of the stage, and every feature card cites one. factoryd writes the integration card's acceptance items, one per criterion the stage brings in. When the spec changes the manifests under `deploy/`, one card has `deploy/` in its directories. The hand-in refuses a broken or incomplete stage before any work starts.
+6. Once the stage's foundation card merges, or at once for a stage without one, the prover writes its tests on main: one per kept extra promise, and one per judgement and human criterion that writes the artifact. It files them through `file_proofs`. The filing is stored and ends the prover's session. factoryd then runs each test at main in a runner pod. A test of an extra promise must fail there, since the feature is not built yet. A run with findings starts the prover again with them, three runs at most. The tests live in the database alone.
+7. The cards run their gates: sessions, policy, checks, review, approval, merge. Each card writes the tests of the criteria it cites and makes them pass. The model review returns findings, which hold the merge, and follow-ups, which do not.
+8. On the integration card the criteria gate runs every test of every current criterion, an earlier stage's too, and every hidden test, in one sandbox, through `bash check test`, and reads each JUnit report. A green hidden test meets its promise, blind. Any other outcome opens the test: the next session gets its code and its output, commits it at its path, and fixes the work or the test, or raises a question. A model judges each judgement criterion's artifact with its pinned prompt.
+9. The human settles each human criterion on its own page of the merge's ask: "It is met", "It is not met" with words that go back to the builder, or "Drop this promise" with a reason. "Merge it" opens once every criterion has a verdict.
+10. When a stage ahead remains, the planner takes a stage turn on the code as it is then (next section). When none remains and every criterion is met or waived, the plan closes.
+
+## Stages
+
+A plan holds its work in stages, blocks of work in build order. The planner decides what goes first and says why (`order_why`). Each stage has its own cards, its own integration card and its own gate. The bounds on cards and criteria hold per stage: in the spec process a stage files at most 20 cards and adds or replaces at most 20 criteria. A plan has no bound on its number of stages.
+
+```mermaid
+flowchart TD
+    plan["The planner stores every stage, then plans the first stage's cards"] --> board["The board: real cards for the running stage, one stage card per stage ahead"]
+    board --> build["The running stage's cards build and merge"]
+    build --> gate["The stage's integration card: its gate passes"]
+    gate -->|"a stage ahead"| turn["Stage turn: add, replace or retire criteria, then plan the cards"]
+    turn --> board
+    gate -->|"the last stage"| close["The plan closes"]
+```
+
+A stage ahead holds a title and a summary, and the board shows it as one coarse card with no invented detail. Its cards are planned only at its turn, on top of what the stages before it built. A stage turn adds criteria, replaces one under a new id that names the old one in `replaces`, or retires one. A criterion a merged card cites can still be replaced: the merged card's citation then reads as the criterion that replaced it. A human's "It is met" on a human criterion carries to the next stage, unless a card of that stage works on the criterion again.
+
+Nothing a human asked for is dropped or deferred by a model. The planner names what it leaves undone, and the confirmation shows it. A revision that narrows what was asked goes to a human first (see "When the spec changes"). Only a human takes a part out.
+
+The plan card shows what the plan cost, a row per stage to the cent and the total.
 
 ## The asks a human answers
 
-Each ask of the process is a card in Needs you. Its face comes from the one face register in the code ([architecture.md](architecture.md), section 5.9): one question, a why line that says what stays blocked until the ask is settled, a story of what the plan promised, what happened and what is left, and 2 to 4 answers whose labels come from one vocabulary. An ask about several promises shows one page per promise. The table gives each ask's question and answers.
+Each ask of the process is a card in Needs you. Its face comes from the one face register in the code ([architecture.md](architecture.md), section 5.9): one question, a why line that says what stays blocked until the ask is settled, a story of what the plan promised, what happened and what is left, and 2 to 4 answers whose labels come from one vocabulary. An ask about several promises shows one page per promise.
+
+An ask climbs a ladder before it reaches a human. Rung 0 is factoryd's code, rung 1 the check-in, rung 2 the project agent, rung 3 the human. At full auto the project agent may answer a plan's questions, keep or drop each open extra promise and confirm a revision that takes nothing off main. An act of the agent is recorded as the agent's and runs with the agent's rights, also inside a chat turn a human started. Only a human's press carries a human's rights. The table gives each ask's question and answers.
 
 | Ask | Question | Answers |
 |---|---|---|
 | Plan question | the planner's question | the planner's choices, the recommended one first, each with its change line as its effect, and "Answer in my words" |
-| Plan confirmation | "Confirm plan “X” with N cards and N promises?" | "Confirm the plan", "Ask for changes" |
-| Confirmation that takes cards off main | "Confirm plan “X” with N cards and N promises, and take #A off main?" | "Confirm the plan", whose effect names the cards that leave main, and "Ask for changes" |
-| Hold-out candidate | "Keep this extra promise for plan “X”?" | "Keep it", "Drop it" |
+| Plan confirmation | "Confirm plan “X” with N cards and M promises?" | "Confirm the plan", "Ask for changes" |
+| Stage confirmation | "Confirm stage i of n of plan “X”, with N cards and M promises?" | "Confirm the plan", "Ask for changes" |
+| Confirmation that takes cards off main | "Confirm plan “X” with N cards and M promises, and take #A off main?" | "Confirm the plan", whose effect names the cards that leave main, and "Ask for changes" |
+| Extra promise | "Keep the extra promise “claim” for plan “X”?" | "Keep it", "Drop it" |
+| Change past what was asked | "Plan “X” narrows what was asked. Keep the change?", or widens, or contradicts | "Keep the change", "Undo the change", or an answer in the human's words |
 | Promises not met, one page each | "Plan “X” finished, but O of M promises are not met. Settle each one." | "Build the missing part" with its price, "Drop this promise", and "It is met" on a promise a human judges |
 | Promises no test checked, one page each | "Plan “X” finished, but no test checked its N promises. Settle each one." | "Run the tests now" where a run can check the promise, else "Build the missing part", and "Drop this promise". A promise a human judges takes "It is met", "It is not met" and "Drop this promise" |
+| A failed plan that cards wait on | "This plan failed, and cards wait for it. Start its last step again, or end the plan?" | "Try the failed card again", "End the failed card" |
 | Merge | "Merge “title”?" | "Merge it", "Send it back", "Reject and close it" |
 | Merge with red checks | "The checks of “title” are red. Send it back to its agent?" | "Send it back", "Reject and close it" |
 | Factory pull request with red checks | "The checks of “title” are red. Run them again, or close it?" | "Run the failed checks again", "Reject and close it" |
 | A promise a human judges, one page each before the merge | "Is this promise of the plan met?" | "It is met", "It is not met", "Drop this promise" |
 | Plan card closed with promises open | "Close plan “X” and drop its N open promises?" | "Drop them and close", "Keep the plan open" |
 
-The page of a promise no test checked says why no test ran, for example "The last card, #2011, closed without a merge, so the factory never ran the plan's tests." "Run the tests now" runs the plan's tests through the criteria gate's own path, with its money guard and its records, and only an approver may press it. No ask holds a colon, and no ask names an answer it does not offer.
+Only a human answers the change past what was asked, at full auto too. The page of a promise no test checked says why no test ran, for example "The last card, #2011, closed without a merge, so the factory never ran the plan's tests." "Run the tests now" runs the plan's tests through the criteria gate's own path, with its money guard and its records, and only an approver may press it. A failed plan's card also offers Retry and Close. No ask holds a colon, and no ask names an answer it does not offer.
 
 ### An ask closes itself when its reason goes away
 
 An ask stands for a reason. When the reason ends, the factory closes the ask and the work goes on, with no human. A stopped checks wait goes on once its checks are green. A cap's ask closes once the cap no longer binds. A card that the model provider stopped goes on once a call on its model answers again. The step that closes an ask reads facts and calls no model, and it runs every minute on each open ask. When a guard refuses the close, one line in the card's life says why. An ask that no agent could judge, because the provider refused its calls, goes back to the factory agent once the provider answers. Only an ask that needs a real decision waits for its answer. [architecture.md](architecture.md), section 5.9, lists the facts.
 
-## Blind proofs: one blind try, then the blindfold comes off
+## Extra promises: one blind try, then the blindfold comes off
 
-A hold-out is a criterion the spec's list missed. It is kept out of the plan, the briefs and the cards until its test ran once, and it is public after.
+An extra promise, also called a hold-out, is a claim the planner's list missed. The planner can read its claim. Its hidden test stays out of every planner and builder read until it ran once at the gate, and it is public after.
 
 ```mermaid
 flowchart TD
-    A["The planner writes the criteria. A drafting session, never the planner, proposes hold-outs: claims with numbers, no code"] --> B["The human confirms the criteria and okays or drops each hold-out"]
-    B --> C["Once the foundation merges, the prover writes one test per criterion and hold-out on main"]
-    C --> D["factoryd runs each on main. A test must be red there"]
+    A["After a revision, a proposer model writes extra promises for what changed"] --> B["A human keeps or drops each"]
+    B --> C["The prover writes one hidden test per kept promise and files them"]
+    C --> D["factoryd runs each at main in a runner pod. A test must fail there"]
+    D -->|"findings"| C
     D --> E["Stored on the plan, outside every workspace"]
     E --> F["The criteria gate runs it on the integration card's head, blind"]
     F -->|"green"| G["Met: the work passed a test it never saw"]
     F -->|"red, missing, skipped or no report"| H["Opened: the builder gets the test's code and its output"]
-    H --> I["The builder fixes the work or the test, or raises a question on the criterion"]
-    I --> J["The gate runs the test from the repository at every later head"]
+    H --> I["The builder fixes the work or the test, or raises a question"]
 ```
 
-The blindness is construction, not a rule: no brief carries a test and no sandbox holds it before its run. One blind try, then the blindfold comes off, whatever the outcome. There is no audit session and no hidden rewrite. A test will sometimes be wrong and the work will sometimes drift for good reason, and the builder, the review and the human answer which in the open. The review gets each opened test's original code, so a weakened test is a finding unless the builder's summary says why, and the card's drawer shows the original beside the repository's version. Each met row records blind or open.
+The blindness is construction, not a rule: no brief carries a hidden test and no sandbox holds it before its run. One blind try, then the blindfold comes off, whatever the outcome. A test will sometimes be wrong and the work will sometimes drift for good reason, and the builder, the review and the human answer which in the open. The review gets each opened test's original code, so a weakened test is a finding unless the builder's summary says why, and the card's drawer shows the original beside the repository's version. Each met row records blind or open.
+
+A run at main cannot tell whether the cards can ever make a test pass. So a review model judges the stored tests against the plan's cards in one call. A test it finds broken opens at the gate without a blind try. A criterion's test the cards cannot pass goes back to the planner once. An extra promise the cards cannot pass climbs the ladder, which may drop it.
+
+A human can drop a kept extra promise at any time before a gate found its test green, with a reason. The agent cannot: it tells the human why the promise should go.
 
 ## When the spec changes
 
 ```mermaid
 flowchart TD
-    wrong["During the work a criterion, its test or the spec turns out wrong"] --> q["The card raises a question. No card silently rewrites a criterion's test"]
-    q --> amend["The planner files an amendment: add a criterion, remove one, or change one under a new id that names the old one in replaces"]
-    amend --> record["The revision is recorded on the plan: what replaced what, and when"]
-    record --> restart["Children not yet started get the new brief. A card the amendment drops closes with its reason stated. Started and merged work keeps its branch as findings"]
-    restart --> refuse["A card that started against revision N cannot merge while the spec is past N. The merge is refused and the planner re-files the plan"]
+    wrong["A criterion, its test or the spec turns out wrong"] --> q["The card raises a question. No card rewrites a criterion silently"]
+    q --> replan["The planner files a revision: add, replace or retire criteria"]
+    replan --> check["One label call compares the spec's change with the intent"]
+    check -->|"inside"| files["The revision files. Nobody is asked"]
+    check -->|"narrows, widens or contradicts"| human["A human: Keep the change, or Undo the change"]
+    human -->|"keep"| files
+    human -->|"undo"| replan
+    files --> cards["Cards not started get the new entry. A started card keeps its entry or is dropped with a reason"]
 ```
 
-Criterion ids never change after the criteria are fixed. An id that changed its definition would make every record that cites it a lie, so a change is always a new id that names the old one in replaces, and the revision is visible on the plan.
+The intent is the human's own words addressed to the plan: the issue, the answers to its questions, change requests, replan notes and messages to its running planner. A model's words never join it, nor do words that came through the chat, since the project agent wrote them. When a revision changes the spec, one label call compares the change against the intent and answers `inside`, `narrows`, `widens` or `contradicts`. `inside` asks nobody. Any other label, or a call that gave none, becomes a question for a human. There is one such check, when the revision is filed.
+
+Criterion ids never change after the criteria are fixed. An id that changed its definition would make every record that cites it a lie, so a change is always a new id that names the old one in `replaces`, and the revision is visible on the plan. A card leaves the plan only by `plan_drop` with its reason, never by omission. A card that a newer revision dropped cannot merge.
 
 ## What the factory does that others do not
 
 Other spec-driven tools leave the spec as text a model reads against the code, once, at the end. The factory does four things differently, and each has a reason.
 
-**The criteria are data, not prose.** Each criterion carries an id, a kind and the fields of the kind. So programs do the bookkeeping: validation refuses a plan that forgets a criterion, and the gate runs each test and reads its report. A program cannot forget a test, skip a run or invent a result. A model asked the same question can.
+**The criteria are data, not prose.** Each criterion carries an id, a kind and the fields of the kind. So programs do the bookkeeping: the hand-in refuses a stage that forgets a criterion, and the gate runs each test and reads its report. A program cannot forget a test, skip a run or invent a result. A model asked the same question can.
 
-**The claim is fixed before the code exists, and the test is written blind.** The claims and numbers are fixed at the confirmation. The tests come from the prover on main before the feature exists, and each must fail there. A test the builder writes after its own code bends to that code.
+**The claim is fixed before the code exists.** The claims and numbers are fixed at the confirmation, before any card starts. The card's test must meet those inputs and numbers, so the test cannot bend to the code. The extra promises go further: the prover writes their tests on main before the feature exists, and each must fail there.
 
-**One blind try, then full view.** The tests are blind by construction, and one that is red, missing or skipped opens to the builder with its code and its output, in full view. A test kept hidden with no way to answer it goes wrong in the open: the one large deployment of hidden tests, SWE-bench Verified, rejected correct solutions and was abandoned. One blind try, then full view.
+**One blind try, then full view.** The hidden tests are blind by construction, and one that is red, missing or skipped opens to the builder with its code and its output, in full view. A test kept hidden with no way to answer it goes wrong in the open: the one large deployment of hidden tests, SWE-bench Verified, rejected correct solutions and was abandoned.
 
-**Nothing is rewritten silently.** Ids never change, revisions are recorded, and a stale card cannot merge. Rewriting a test quietly is how a spec dies: the code drifts, the spec text follows it, and no record says it happened. An opened test the builder changes shows in the review beside its original and in the drawer.
+**Nothing is rewritten silently.** Ids never change, revisions are recorded, a change past the intent asks a human, and a dropped card cannot merge. Rewriting a test quietly is how a spec dies: the code drifts, the spec text follows it, and no record says it happened. An opened test the builder changes shows in the review beside its original and in the drawer.
 
 Four smaller moves follow from the same shape:
 
-- The human confirms, never writes. The planner drafts because it sees the repository and costs a fraction of a human minute. The human answers one question, okays hold-outs, settles the human criteria one page each and approves merges. A human minute buys the most at the spec, before any code exists.
-- Verdicts and catches are data. Every verdict is a row with its source: the gate's blind or open, the model's with its prompt's hash, the approver's. Every catch names its finder on the plan: the self-attack's findings, the confirmation edits, questions, revisions, the prover's refusals, the opened tests and delta cards. One query gives the share of met criteria the blind try settled, which says whether the prover earns its session.
+- The human confirms, never writes the plan. The planner drafts because it sees the repository and costs a fraction of a human minute. The human's words stay as the intent. The human answers the questions, confirms each stage, keeps or drops extra promises, settles the human criteria one page each and approves merges. A human minute buys the most at the spec, before any code exists.
+- Verdicts and catches are data. Every verdict is a row with its source: the gate's blind or open, the model's with its prompt's hash, the human's. Every catch names its finder on the plan: the self-attack's findings, the confirmation edits, questions, revisions, the prover's refusals, the opened tests and delta cards. One query gives the share of met promises the blind try settled, which says whether the prover earns its session.
 - No spec tax. A medium change takes the spec path as one card that is its own integration, and the small stuff pays nothing: a bug fix's spec is the report plus the reproduction gate, a dependency bump's spec is the test suite.
-- Construction over prompts. Every guarantee lives in the schema, the validation, the gate and the routing. Prompts draft, they never enforce. A step that is too large is split by rule, not by asking the agent to be careful.
+- Construction over prompts. Every guarantee lives in the schema, the store's checks, the gate and the routing. Prompts draft, they never enforce. A step that is too large is split by rule, not by asking the agent to be careful.
 
 ## The limits
 
-- A wrong test the work can satisfy without a fight goes green and grades nothing. The dry run on main is the earlier catch, telemetry after merge is the backstop.
-- Whether the criteria cover the spec is a judgement no check makes. Hold-outs and the review's behaviour notes are the watch on it.
-- A proof the sandbox cannot run does not exist here: no browser in the default image (a card can run on a project image that has one, roadmap 281, but criteria stay in-process under `check`), no external database, no model call inside check. A judgement is one model call over what a test wrote, never over the diff, and any other want becomes a human criterion that names the weakness, or waits as a note.
-- One blind try per test. A test that opens red because it is wrong, or because a contract moved, costs the builder a session with the test in hand, about what writing it would have cost, and the blind share of met criteria says whether that pays.
+- A wrong test the work can satisfy without a fight goes green and grades nothing. The card's tests answer to the criterion's numbers, the run at main catches a hidden test that passes too early, and telemetry after merge is the backstop.
+- Whether the criteria cover the spec is a judgement no check makes. The extra promises and the review are the watch on it.
+- A proof the sandbox cannot run does not exist here: no browser in the default image (a card can run on a project image that has one, but criteria stay in-process under `check`), no external database, no model call inside check. A judgement is one model call over what a test wrote, never over the diff, and any other want becomes a human criterion that names the weakness, or waits as a note.
+- One blind try per hidden test. A test that opens red because it is wrong, or because a contract moved, costs the builder a session with the test in hand, and the blind share of met promises says whether that pays.
 
 ## Reading further
 
-- [The concept](spec-intake-concept-2026-10-16.md): the full design, the market research, every ruling and source.
-- [blind-proofs-plan-2026-11-03.md](blind-proofs-plan-2026-11-03.md): the blind proofs, the runner, the four kinds' checks and the account that led to them.
-- [roadmap.md](roadmap.md), items 285 to 291: the build, step by step.
+- [The concept](spec-intake-concept-2026-10-16.md): the full design, the market research and every source.
+- [blind-proofs-plan-2026-11-03.md](blind-proofs-plan-2026-11-03.md): the plan that led to the blind proofs and the runner.
+- [roadmap.md](roadmap.md), items 285 to 291 and 336: the build, step by step.
 - [architecture.md](architecture.md): where the pieces sit in the factory's planes.

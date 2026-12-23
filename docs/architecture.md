@@ -1117,18 +1117,27 @@ its part through a gateway tool of its own. A map step on `small` maps the
 repository once per head and files the map through `file_map`. A first
 plan then runs the spec step (`file_spec`), the criteria step
 (`file_criteria`) where the project's plan shape has an integration card,
-and the cards step (`file_cards`), each on the stronger rung. A later round
-runs the map and the cards step. A human's comment, an answer or a cut
-runs the map and the replan step (`file_replan`), and an off-main replan
-runs the revert step (`file_revert`) before them. A step files only its
-own part, the plan draft keeps it between the steps, and the last step
-stores the revision. A round holds `min_cards` to
-`max_cards` cards, each with a key, a role (`foundation`,
-`feature`, `integration`), a brief of at most 1500 characters, guidance
-directories, dependencies, acceptance items and a size of `small` or
-`medium`, and since Stage 16
-`large`. Since Stage 16 a plan may also carry up to five questions with 2
-to 5 choices each, which the human answers before acceptance (5.7).
+and the cards step (`file_cards`), each on the stronger rung. A stage
+turn runs the map, the criteria step and the cards step. A human's
+comment, an answer or a cut runs the map and the replan step
+(`file_replan`), and an off-main replan runs the revert step
+(`file_revert`) before them. Every step but the revert works on a draft
+that factoryd keeps in `plan_drafts` and `plan_draft_items`. Each tool
+call stores one item: `put_spec` the spec with its summary and
+`order_why`, `put_stage` one stage, `put_criterion` one criterion,
+`put_card` one card's row, `write_brief` and `edit_brief` one card's
+brief. Each put answers with the findings of the checks that read that
+item alone. `plan_list` and `plan_read` read the draft, and `plan_drop`
+takes one item out with a one-line reason. `file_spec`,
+`file_criteria`, `file_cards` and `file_replan` hand the draft in, and
+a passed hand-in ends the session at once, so a session cut short loses
+only the call in flight. The last hand-in stores the revision. A stage
+holds `min_cards` to `max_cards` cards, each with a key, a role
+(`foundation`, `feature`, `integration`), a title, a why line, a
+summary, a brief, guidance directories, dependencies, acceptance items
+and the rung it starts on, `cheap` for small or `frontier` for big. A
+plan may also carry up to five questions with 2 to 5 choices each, which
+the human answers before its cards file (5.7).
 `ValidatePlan` refuses a plan that breaks the shape, and the findings go
 back to the planner. factoryd, not the model, adds the edges that put the
 foundation first and the integration last. Each valid answer is a row in
@@ -1149,8 +1158,9 @@ one bot issue per card in topological order, queued on the direct track at
 main's head, with the Forgejo dependencies and rows in `task_deps`,
 idempotent by a marker in the body, and the plan card ends done. A
 revision with open questions waits in Needs you, recorded as an approval
-request of kind `plan`, and the answer that leaves no question open sends
-the planner back. A writer's comment sends the planner round again too,
+request of kind `plan`. The answer that leaves no question open files
+the cards when every answer keeps the revision as filed, and any other
+answer sends the planner back. A writer's comment sends the plan back to the planner too,
 and closing the issue ends the card. A child's brief carries the spec and
 the plan's summary, and its session runs the step `coding-card`, whose
 paragraph asks for tests of the acceptance items (5.9). Each child starts under the work bound and waits in the
@@ -1160,40 +1170,81 @@ backlog and "Start plan" moved them to ready. Live, the planner answered 9 cards
 seconds, took one change request and answered 10, and the acceptance filed
 them with 25 dependency rows. It sized the foundation, a Go API plus a Vite
 scaffold, `medium`, and the card failed at the wall-clock cap: the size
-rule has no ceiling the planner can measure. Since Stage 12 (Task 120) the
-guide sizes a card by what it produces, not by time: one package, one page
-or one set of endpoints with its tests, about ten files at most. Each
-acceptance item cites by id the criteria it serves, and the card carries
-those criteria in full. A criterion carries the fields of its kind,
-stated at the feature's surface, and the blind proofs (7, criteria gate)
-prove them. The foundation's brief names the contracts every card builds on
+rule had no ceiling the planner could measure. The planner sizes a card
+by the direct track's line bound, which the facts line of its brief
+states: "The direct track's line bound: at most N changed lines, added
+plus deleted, tests included." The bound is 600 lines by default
+(`tracks.direct.line_bound`). Only the merge gate measures a change's
+size, once, on the final diff. Each acceptance item cites by id the
+criteria it serves, and the card carries those criteria in full. A
+criterion carries the fields of its kind, stated at the feature's
+surface. The card writes and runs the tests of the test criteria it
+cites. The prover writes the hidden tests of the plan's extra promises
+and the tests that write the artifacts of its judgement and human
+criteria (7, criteria gate). The foundation's brief names the contracts every card builds on
 (how a handler gets the logged-in user, the store's interface, the server
 constructor tests import), and no card asks for a check `bash check` does
-not run. The planner's own class runs 30 minutes with no check-in. On the
+not run. Each planner session has the plan track's own time,
+`tracks.plan.session_time`, 4 hours, and a scheduled check-in at every
+`check_in` of it. On the
 round's exit test the planner answered seven cards in about a minute, the
 human accepted the first revision, and the foundation finished in one
 session of 19 minutes.
 
-**Big plans run in rounds** (roadmap 336). A plan bigger than one round
-of cards carries an `outline`, one line per part its later rounds plan.
-The planner files the first round. `Plan.Round` and each card's `round`
-are factoryd's stamps. A later round's answer holds only its own cards:
-factoryd keeps the settled cards of the earlier rounds, done and not
-reverted, in the stored revision, and the planner reads its last plan
-without them. The round rules: the first round files `min_cards` to
-`max_cards` cards, a later round 1 to `max_cards`; a later round holds at
-most one foundation card; the integration card comes only in the round
-that empties the outline, in its count, on its round's cards only; no
-dependency crosses a round; every criterion is cited by some card of
-some round, checked in the last round. Once every card of a round is
-done or closed, one at
-least done, `roundCheck`, in the criteria pass, records the replan step
-of origin `round` and sends the plan back to its planner, its issue left
-open. The plan closes, and `all_children_done` comes, only in the last
-round. Until then its group stays open, and so production stays held,
-through every round (decision 6). A person's close of the plan card ends
-its round: the card ends `closed`, nothing starts, and the group closes
-once none of its cards is open (`done`, `failed` or `closed`).
+**A plan runs in stages** (roadmap 336). A plan holds its work in
+stages, blocks of work in build order (`Plan.Stages`). The planner
+stores every stage with `put_stage`, its title, its summary and the
+stages it builds on, and a plan of more than one stage gives `order_why`,
+why the first goes first. Each stage has its own cards, its own
+integration card and its own gate. The criteria belong to the plan.
+`Plan.Stage` and each card's and criterion's `stage` are factoryd's
+stamps: the stage a revision cuts. The bounds hold per stage: the first
+stage files `min_cards` to `max_cards` cards, a later stage 1 to
+`max_cards`, and a stage adds or replaces at most `max_criteria`
+criteria. The spec process sets 20 cards and 20 criteria, and a plan has
+no bound on its stages. A later stage holds at most one foundation card,
+a stage exactly one integration card, and no dependency crosses a stage.
+Every criterion a stage brings in is cited by a card of the stage, and
+each feature card of the stage cites one. factoryd writes the
+integration card's acceptance items, one per criterion the stage brings
+in.
+
+The board shows the whole plan: the real cards of the running stage, and
+one coarse stage card for each stage ahead, with its summary and `not
+planned yet` and no invented detail. `planCloseCheck`, in the criteria
+pass, is the one place that finds a stage finished: once every criterion
+is met or waived on the stage's integration card and every card is
+final, it starts the next stage's turn (`nextStage`, a `stage_started`
+row, the plan card back to `queued`), or closes the plan when no stage is
+ahead. A stage's turn runs the criteria step, which adds criteria,
+replaces one under a new id that names the old one in `replaces`, or
+retires one, and then the cards step, on the code as it is then. A
+criterion a merged card cites can still be replaced: the merged card's
+citation then reads as the criterion that replaced it
+(`plans.Plan.Current`). A stage's gate runs every current criterion of
+the plan, an earlier stage's too. A human's met verdict on a human
+criterion carries to the next stage, unless a card of that stage cites
+the criterion. A plan of more than one stage asks "Confirm stage i of n
+of plan “X”, with N cards and M promises?". Until the plan closes its
+group stays open, and so production stays held. A human's close of the
+plan card ends it `closed`, and no later stage starts.
+
+Nothing a human asked for is dropped or deferred by a model. A card
+leaves a plan only by `plan_drop` with its reason, never by omission. A
+replan names what it leaves undone (`not_done`), and the confirmation
+shows it. The plan's intent holds the human's own words addressed to the
+plan (`plan_intent`): the issue's title and body when a human wrote it,
+the answers to its questions, change requests, replan notes and messages
+to its running planner. Words that came through the chat are the
+project agent's writing and never join, nor does a model's. When a
+revision changes the spec, `RequestPlan` compares the change with the
+intent in one label step, `intent-check`, and stores the label
+(`inside`, `narrows`, `widens` or `contradicts`). `inside` asks nobody.
+Any other label, or a check that gave none, adds a question only a human
+answers, at full auto too: "Plan “X” narrows what was asked. Keep the
+change?", with "Keep the change" and "Undo the change". There is no
+second check of the same question. The plan card's fold shows the plan's
+account (`PlanAccount`): a row per stage to the cent, and the total.
 
 **Labels.** factoryd creates the label set at boot on every project's
 repository, the seed projects' included (5.1), the `priority/*`, `severity/*`
@@ -1310,18 +1361,14 @@ brief. A mid-session handover's note rides the next session's brief when
 no ask goes with it and stays on the timeline when one does. The card's
 check-in share caps all three moments together, and `checkin_calls` caps
 each conversation (5.3, 6.6).
-Roadmap 336 adds a size trip and a working-state copy. The size
-trip fires once per session, when the card's diff (`card_diff`, added plus
-deleted lines against main) passes the line bound its size plans. It asks
-the check-in one question: will the rest of the card fit its bound, its
-budget and its time? It is never stuck. On a card the planner can cut, its
-answer `replan` cuts the card, as on any other trip. The brief's facts
-line states the bound, and the
-statement of a coding session's check-in carries a pace line: changed
-lines against the bound, euros and agent time spent and left, and the
-session number. Before a checkpoint has measured the card's diff, the line
-says the lines are not measured. A report or plan session's statement
-carries none.
+No detector measures a card's size while it runs. The card's line bound,
+the direct track's `tracks.direct.line_bound` plus the lines of its
+opened proofs, is a planning figure, and the session's brief states it in
+its facts line. The merge gate decides the size once, on the final diff:
+over `risk.large_lines` the change is class large and goes to the merge
+approval. The statement of a coding session's check-in carries a pace
+line: euros and agent time spent and left, and the session number. A
+report or plan session's statement carries none.
 
 The next session's brief carries a working-state section, copied from the
 record of the last session that left one. A session stopped by its start
@@ -1861,9 +1908,12 @@ Besides its `version`, `policy.yaml` holds eleven sections:
   that needs a day for a card says so in its own file. The agent time runs
   from 1 minute to 72 hours, the check-in is 0 or 10 minutes up to the
   agent time, and a resolved check-in not below the resolved agent time
-  becomes 0. The class `planner` sets 30 minutes and no check-in. Every
-  session kind, plan and report sessions included, takes its time from
-  the task's class, process and project.
+  becomes 0. The policy sets an agent time of 8 hours across a card's
+  sessions and a check-in at every 45 minutes. A planner session takes
+  the plan track's own time, `tracks.plan.session_time`, 4 hours, and its
+  check-in counts from the session's start. Every other session kind,
+  report sessions included, takes its time from the task's class, process
+  and project.
   Roadmap 199's facts and detectors (escalation ladder plan B) added four
   `limits` keys: `warn_at` (80) and `plan_warn_at` (67), the percent of a
   card's budget or a session's agent time at which factoryd sends the running
@@ -1994,8 +2044,8 @@ and the brief and the sandbox facts read the same list. A coding session
 is offered `analyze_image`, `delegate`, `deployment_health`, `digest`,
 `escalate`, `file_repro`, `manual`, `request_cut`, `request_info`,
 `request_tool`, `web_scrape` and `web_search`. A planner step gets
-`analyze_image`, `digest`, `manual`, `web_scrape`, `web_search` and its
-own filing tool.
+`analyze_image`, `digest`, `manual`, `web_scrape`, `web_search`, the
+draft tools its part needs and its own hand-in tool.
 The prover gets `file_proofs` and `manual`, the map step `file_map` and
 `manual`, and screening and sizing `analyze_image`, `manual` and their
 filing tool. A test fails a profile tool that no shipped class lists, and
@@ -2047,7 +2097,7 @@ gateway admits exactly the class's `review_model` or `supervisor_model` for
 that purpose, on a task that is running or in review, and holds, clamps,
 books and audits the call like an agent's. A brief also runs on a task
 waiting on a person. A brief or a review also runs on a done task, a plan
-at rest whose criteria card or delta round asks: its hold reopens the
+at rest whose criteria card or delta card asks: its hold reopens the
 task's final settlement, and the settle pass books the call once the hold
 is gone. The hold and ledger ref is
 `<purpose>/<alias>`, the audit row's `kind` names the purpose, and the
@@ -2550,6 +2600,15 @@ agents' cards, so a card that leaves Needs you stands at the top of Done
 with why it ended (C51). The new-task form's track select
 offers direct, the default, plan and human.
 
+A plan of more than one stage stands its stages on the board as ghosts
+at the foot of their columns, a view of the newest revision with no
+button: a stage ahead under Queued with its summary and `not planned
+yet`, the running stage under In progress with its cards done, and a done
+stage under Done. The running stage's own cards are real cards. The plan
+card's drawer lists the stages, the running one marked `(now)`, and its
+plan fold holds the plan's account, a row per stage to the cent and the
+total.
+
 - **Login.** Forgejo OAuth2, the authorisation code flow with PKCE (S256), a
   confidential client and an explicit scope list: `read:user`,
   `write:repository`, `write:issue`. Forgejo enforces requested scopes, and an
@@ -2845,13 +2904,18 @@ a task with no card, no workflow and no pod. The gateway admits the
 purpose `operator` for that task's capability `chat` only. A turn makes at
 most 8 model calls, each after a budget check and within 2 minutes.
 
-**Identity and audit.** The agent acts as the human who is chatting. Its
-tool calls run the same console actions as the buttons, with that human's
-Forgejo token, so Forgejo and the audit trail name the human, as the
-buttons do today (5.6). Every action records the same event whether a
-button or a tool call made it, with one extra field, `via: chat`. There is
-no agent credential and no new trust boundary. An action's own checks, the
-approvers list among them, hold whichever door it came through.
+**Identity and audit.** An act the agent makes is the agent's. Its tool
+calls run the same console actions as the buttons, but at the project's
+autonomy level with the agent's rights, in every turn, a turn a human
+started too, whatever the human typed. Its rows name the agent as the
+actor (`decider: agent`) and the human whose thread it ran on as
+`turn_of`. Only a human's press carries a human's rights: a call that
+needs one is a proposal whose Do it the human presses. A wake makes every
+Forgejo call as `factory-chat` with the project's chat token, so no
+record of it reads as the human's. Every action records the same event
+whether a button or a tool call made it, with one extra field, `via:
+chat`. An action's own checks, the approvers list among them, hold
+whichever door it came through.
 
 **Tools.** One typed tool per console action, plus reads. Some actions
 arrived with the round itself: the comment, the steer, the summary and the
@@ -3243,25 +3307,23 @@ the history and every depth come through a tool. What each part does:
   not among the text files (6.2).
 - **The planner's questions**. A plan carries up to five
   questions with 2 to 5 choices each, stored per revision and asked on the
-  plan card with a button per choice. Accept is refused while one is open.
-  The member answers on the card or through the chat's `answer`, which
-  takes the revision. After the last answer the plan's approval is
-  superseded, and the planner runs once more with the answers in its brief.
-  Since 2026-11-28 the questions are a field of the filing tools of the
-  spec, cards and replan steps (5.1), whose schema carries their shape.
-  Since the fix round `accept_plan` without a revision took the newest at
-  proposal time, and its proposal named the revision and sha it accepted, so
-  a revision added after the proposal was refused as stale. Since roadmap
-  225 no plan takes an acceptance: a revision with no open question files
-  its cards.
+  plan card with a button per choice and a free answer. The planner names
+  one choice as recommended and builds the revision on it. The human
+  answers on the card or through the chat's `answer`, which takes the
+  revision. When every answer is the recommended choice and the
+  confirmation is confirmed, the revision files its cards with no planner
+  session. Any other answer sends the planner back with the answers, and a
+  revision that asks an answered question again is refused with the
+  answer. The questions are a field of the hand-in tools of the spec,
+  cards and replan steps (5.1), whose schema carries their shape. No plan
+  takes an acceptance: a revision with no open question files its cards.
   In the exit test the planner asked three questions, and its next revision
   took the three answers.
 - **The deploy gate**. The planner's spec carries the field `deploy`: true
   when the work changes the manifests under `deploy/`, such as a Secret, an
   environment variable, a volume or a Service. When it is true, one card of
   the plan has `deploy/` in its `directories`. factoryd checks this when
-  the planner files the plan. A plan that files its cards in rounds meets
-  the check in its last round. A plan without that card goes back to the
+  the planner files the plan. A plan without that card goes back to the
   planner with the deploy-owner finding. The plan's comment marks the card
   in a deploy column. In the exit test the gate refused a revision without
   a deploy card, and the planner's next revision put the card back.
@@ -3352,7 +3414,7 @@ table (5.6). What it adds to the chat besides:
   console or the chat's `replan` (a confirm tool), works on any agent card
   that has not merged. The coder's `request_cut` names why the card is too
   big and the parts it sees. The check-in's decision `replan` can follow
-  any trip, the size trip among them. The check-in judges `request_cut`
+  any trip. The check-in judges `request_cut`
   and may answer `continue`, which tells the agent its card stays whole.
   While it judges, the ask is held. An escalation wins over a held cut, and
   a second cut replaces the held one. A direct card needs a plan track in
@@ -3383,14 +3445,19 @@ table (5.6). What it adds to the chat besides:
   record also gives the branch of every old card that holds work and did
   not merge.
 
-  The revision keeps, changes or drops each old card by key and `from`. A
-  card with the same key is kept, and a started card must keep its entry
-  unchanged. A new card whose `from` names an old card changes it, and
-  continues that card's branch. An old key left out is dropped, and a
-  started card it drops stops. A kept key is a key with a card row. The
-  rules R1 to R10 check the revision against the one before it when the
-  planner files it, and again before its first card files, so a card that
-  ended or merged in between gets its finding. A `filing` step marks that
+  The replan's draft starts as a copy of the newest revision's spec,
+  stages, criteria and cards, without each card that ended closed or
+  failed or came off main. Each card row shows its state: `done`, `in
+  work`, `drafted`, or how it ended after the copy. A card with the same
+  key is kept, and a started card keeps its entry as the revision it
+  started against has it. A new card whose `from` names an old card
+  changes it, and continues that card's branch. A card leaves the plan
+  only by `plan_drop` with its reason, never by omission, and a started
+  card it drops stops at the hand-in. `file_replan` hands the draft in
+  with `not_done`, what of the ask the replan leaves undone and why. The
+  hand-in checks the revision against the record when the planner files
+  it, and again before its first card files, so a card that ended or
+  started in between gets its finding. A `filing` step marks that
   second check passed, and a retried filing files the rest without a third.
   The mark holds until the next replan is asked: a revision filed again
   under a new replan is checked again, and a run that heals while a replan
@@ -3404,11 +3471,12 @@ table (5.6). What it adds to the chat besides:
   filing waits up to 10 minutes for the cards the revision drops, so their
   last pushes are in. Past that bound it files.
 
-  A started card is stale when a newer revision leaves out its key. The
-  stale rule stops it and closes it with the revision's number. A delta
-  card, held by no revision, is never stale. A revision that changes the
-  spec or a criterion of the newest confirmed revision asks the
-  confirmation again. The records: the plan's issue gets a comment with the
+  A started card is stale when a newer revision drops its key. The
+  stale rule stops it and closes it with the revision's number, and a
+  stale card cannot merge. A delta card, held by no revision, is never
+  stale. A revision that changes the spec, its stages or a criterion asks
+  the confirmation again, and one that changes the spec first meets the
+  intent check (5.1). The records: the plan's issue gets a comment with the
   counts of kept, changed, dropped and added cards and who asked, each old
   card gets a step that says what it became, and a cut says at which
   session and spend. The plan's `replanned` step comes last, since it ends
@@ -3418,11 +3486,11 @@ table (5.6). What it adds to the chat besides:
   A person may take a plan's merged cards off main first. The console's
   Replan has a box for it on a plan's card and its children, and the chat's
   `replan` takes `off_main`. The planner takes a merged card's work off
-  main only by naming its key in a top-level `take_off_main` list. R5 finds
-  a merged card still on main that the revision before held, when the
-  revision neither keeps nor names it. R5 leaves out the integration card.
-  R6 has the planner drop a merged integration card's key when the revision
-  adds cards, and its code stays on main. A card of a later revision lands
+  main only in the revert step, which names its keys through
+  `file_revert`. The replan's hand-in refuses a merged integration card
+  beside added cards, so a revision that adds cards drops it with
+  `plan_drop`, and its code stays on main. It also refuses a card taken
+  off main whose met criteria the revision still cites. A card of a later revision lands
   the work again with `from`, from its merge in main's history, which
   `git diff <merge>^1 <merge>` shows. `Runner.Replan` with `OffMain` is
   the seam that phase 6's held-production ask will call, as the console
@@ -3457,12 +3525,11 @@ table (5.6). What it adds to the chat besides:
   the pause lifts. The branch `salvage/<plan>` goes 30 days after the plan
   closed.
 
-  The merge gate no longer splits. A pull request over `large_lines` is
-  class large, and the gate asks a person to approve it or deny it, where
-  requesting changes sends it back to the agent.
-  The sizes a card may take are fractions of `large_lines`: small 30
-  percent, medium 60 percent and large the bound itself, and 300, 600 and
-  1000 lines where the bound is 0.
+  The merge gate does not split a change. A pull request over
+  `large_lines` is class large, and the gate asks a human to approve it
+  or deny it, where requesting changes sends it back to the agent. A card
+  carries no size of its own: the direct track's line bound is the one
+  planning figure.
 
 What stays open is in the roadmap (148, 158 to 160, 163, 176 and 178 to
 188).
@@ -3487,12 +3554,13 @@ and 2026-10-18). Between messages the project agent does not exist, and
 every loop around the chat that looked autonomous was deterministic code.
 The Waker (internal/factoryd/wakes.go) closes that gap. It watches the
 event stream behind its own per-repository cursor the way the Poker does,
-and for a chosen event class it starts one turn on the venue member's
+and for a chosen event class it starts one turn on the venue human's
 inbox thread: the existing chat loop, the same prompt and tools, at most
 8 model calls, spend on the monthly chat task, events `via: chat` with
-decider `agent`. The venue member is the Poker's recipient, the project's
-notify list else its approvers, and the turn runs as that member like a
-turn they started. A wake never fires on an event the agent itself
+decider `agent`. The venue human is the Poker's recipient, the project's
+notify list else its approvers. The turn's acts are the agent's, with
+the agent's rights, and a call that needs a human's press becomes an
+ask whose Do it runs it. A wake never fires on an event the agent itself
 caused: events `via: chat` wake nobody.
 
 | Wake class | Fires on | Levels |
@@ -3881,7 +3949,7 @@ is an error that names the step, and a field outside the type is refused.
 The check-in builds its tool from the same generator. The sessions file
 through gateway tools: screening through `file_screening`, sizing through
 `file_size`, the prover through `file_proofs` and the planner's steps
-through their own (5.1). A rule that code can check is a door check, not a
+through their put tools and their hand-in tool (5.1). A rule that code can check is a door check, not a
 prompt line: an information request holds one question, a case brief's
 story names no amount of money, a hold-out claim of two sentences is
 dropped, and a card brief's shell timeout over 600000 ms is clamped at
@@ -4553,8 +4621,8 @@ As built (Stage 6), with the defaults that tuning starts from:
   the task row, which a migration dropped with it, and it tripped on a
   resumed session's first tick (#186) and on a planner's first tick when
   the planner read the limits' agent time instead of its class's.
-- The **wall-clock cap** (2 hours of agent time by default since Stage 12,
-  20 minutes before) ends the session without a call, because the
+- The **wall-clock cap** (8 hours of agent time across a card's sessions
+  by default, a planner session's 4 hours) ends the session without a call, because the
   supervisor could only ask to continue, which would raise the cap. Since
   Stage 12 a cap keeps the work: a branch with commits goes to
   verification (5.1). On the Stage 11 exit test it failed 11 of 28
@@ -4675,9 +4743,9 @@ message resumes from the pushed head with the dead session's findings. An escala
 `waiting-human`, comments the reason on the issue and waits without a timer.
 The answer is a comment from a trusted human (owner, admin or write on the
 repository), newer than the escalation comment, written in Forgejo or in the
-console. It may grant a bounded slice of agent time, a quarter of the agent-time cap by default,
-never under the 5 minutes a session needs (30 minutes at the 2-hour cap),
-and never more than the full cap per answer. A human may raise a cap this
+console. It grants one more session's worth of agent time: the card's own
+average per session, a quarter of the agent-time cap before its first
+session, never under the 5 minutes a session needs. A human may raise a cap this
 way; the check-in never can.
 
 **Repeats and the cap** (Task 81). A redirect or `no_push`
@@ -5409,26 +5477,40 @@ sizing task, as it has one screening task.
   without `/cache`, `/bin/sh` by its absolute path. So an earlier session
   cannot plant `/cache/go/bin/sh` or poison `/cache/go-build` and fake the
   base's result.
-- **Criteria gate.** Once a plan's foundation card has merged, at the
-  confirmation for a plan without one, the criteria sweep opens a prover
-  task, a report task of the plan, source and class `prover`, whose
-  session writes one test per test, judgement and human criterion and per
-  okayed hold-out and files the set through `file_proofs`, three filings
-  at most. factoryd runs every filed test on main, and a test of kind test
-  must be red there: what stays green or unrunnable is stored flagged in
-  `plan_proofs` and opens at the gate without a blind try. The hold-outs
-  are claims with numbers proposed at the confirmation question, proven by
-  the prover as any criterion is, named `holdout-<idx>` and outside its
-  brief, and public once opened: no audit, no hidden rewrite. On the head
-  of the plan's integration card or a delta card the gate runs every
-  stored test and every invariant suite in one sandbox, through the
+- **Criteria gate.** The card that cites a test criterion writes its test,
+  named by the criterion's suite and test name, and the gate runs it from
+  the tree. Once the foundation card of the stage a plan cuts has merged,
+  or at once for a stage without one, the criteria sweep opens a prover
+  task, a report task of the plan, source and class `prover`. Its session
+  writes one hidden test per kept extra promise (hold-out), and one test
+  per judgement and human criterion that writes the criterion's artifact,
+  and files the set through `file_proofs`. The call checks the set's
+  shape in seconds. A filing of the right shape is stored and ends the
+  session. The prover's workflow then runs each test at main in a runner
+  pod: a hold-out's test must fail there, and a judgement's or a human's
+  test must write its artifact. A run with findings starts the prover
+  again with them, three runs per revision at most, and what still does
+  not fit is stored flagged in `plan_proofs` and opens at the gate without
+  a blind try. A review model then judges the stored tests against the
+  plan's cards in one call (`proof-judgment`): `can_pass`, `cannot_pass`
+  with its blocker, or `unclear`. A criterion's test the cards cannot pass
+  replans the plan once, and a hold-out's climbs the ladder to the project
+  agent. The hold-outs are claims with numbers that a proposer model
+  writes after a revision, only for what the revision changed. A human
+  keeps or drops each, and can drop a kept one later with a reason. The
+  planner reads their claims, named `holdout-<idx>`, and their tests stay
+  out of every planner and builder read until they ran once at the gate,
+  and public once opened: no audit, no hidden rewrite. On the head
+  of a stage's integration card or a delta card the gate runs, for every
+  current criterion of the plan, an earlier stage's too, the cards' tests
+  from the tree, every stored test and every invariant suite in one sandbox, through the
   agent-less worker in a pod with no token in the container that runs the
   tests and no shared cache, the list posted to the worker's message port
   under a bearer of which it holds the hash alone, each entry as
   `CHECK_REPORT=<path> bash check test <suite> [<name>]`, one report line
   per entry. The JUnit report's reading knows four outcomes, passed,
   failed, missing and skipped, and no report besides: skipped is never
-  met. A green stored test meets its criterion blind. Any other outcome
+  met. A green stored test meets its criterion or hold-out blind. Any other outcome
   opens the test, a finding that hands the builder its code and its
   output, and an opened test runs by suite and name at every later head.
   Each verdict is a row of source `gate`, blind or open. A judgement
@@ -5440,13 +5522,17 @@ sizing task, as it has one screening task.
   merge waits on the gate's rows, and the findings go to the builder. A
   plan card's session that ends without a push closes on `ProofsAtMain`,
   the proofs of its cited criteria at main's head: a full pass closes the
-  card done, anything else names the criteria not met by id. It replaced
-  the acceptance close, which matched shell commands against item texts
-  and never fired.
+  card done, anything else names the criteria not met by id. The plan
+  closes when every criterion is met or waived on the last stage's
+  integration card.
 - **Model review.** `review-frontier` reads the brief, the diff (cut at
   48 KiB until Stage 16, per part since) and the gate results, and answers
-  through its forced answer tool (5.9): a verdict of `approve` or
-  `concerns`, a summary of at most 500 characters and findings. The call runs under a
+  through its forced answer tool (5.9): a summary of at most 500
+  characters, findings and follow-ups. The answer carries no verdict
+  field: a finding holds the merge, so the verdict is `concerns` and the
+  card goes back to its session, and with none it is `approve`. A
+  follow-up holds nothing: the card's review line records it, the pull
+  request's comment lists it, and no approval waits on it. The call runs under a
   per-task key with a hold, like the supervisor's. A review the headroom
   cannot pay for, a failed call and an unreadable answer become a note on
   the card, never a failure. The activity heartbeats every 30 seconds with a
@@ -6279,7 +6365,7 @@ since Stage 6, but neither has run under load.
 | Approval on the phone | A push channel (ntfy or Forgejo notifications) and a small approval page (Happy, Optio). Folded into the notification service: Web Push and an installed PWA first, Telegram second, Discord, WhatsApp last | Roadmap 145, after Stage 15 |
 | Evaluation suite | A per-project regression suite from closed issues in Harbor's task format (instruction, environment, verifier), pass rate against a baseline in CI, and promptfoo's before-and-after table on every prompt change. Adopt the Harbor tool or only its format when built. Not the Harbor container registry | Revisit later |
 | Hold lock | One global Postgres advisory lock serialises every budget hold. In-memory counters flushed to Postgres (agentgateway) or deduction at several levels (Bifrost) are the references if it ever limits throughput | Revisit if hold latency grows |
-| Hold-out scenarios | Acceptance scenarios a step is graded against, kept outside that step's read access (StrongDM). Would belong to a spec stage of the configurable pipelines | Landed: hold-out criteria at the confirmation question (Sebastian, 2026-10-16). Since 2026-11-03 every test criterion is proven blind as well, by a prover session, with one blind try and no audit (Sebastian, 2026-11-03) |
+| Hold-out scenarios | Acceptance scenarios a step is graded against, kept outside that step's read access (StrongDM). Would belong to a spec stage of the configurable pipelines | Landed: extra promises (hold-outs) that a human keeps or drops at the confirmation (Sebastian, 2026-10-16). A prover session writes their hidden tests, with one blind try and no audit (Sebastian, 2026-11-03). The cards write the tests of the test criteria they cite |
 | Reader and writer split | A read-only agent for untrusted text, a writer that never sees it (GitLab). Rejected: every agent keeps the exact input, an optional scan for injection attempts guards it instead | Rejected (Sebastian, 2026-09-29) |
 | Command-level policy | Allowlisting commands inside the sandbox (Codex execpolicy, Ona exec-gate, OpenShell binary pins). Rejected: allowlisting every legitimate command is an endless race, so the sandbox allows everything and the blast radius stays contained | Rejected (Sebastian, 2026-09-29) |
 | Hard caps | A hold for each call's worst case under an advisory lock, the output clamped to the headroom, the real cost booked in full, a cut call books its hold until the settle window ends; caps per task, day and UTC month, the month over all projects, with LiteLLM's proxy budget behind it. Since Stage 17 the hold for a call's input calibrates from the task's earlier call on the same ref | Decided, calibrated |
@@ -6304,7 +6390,7 @@ since Stage 6, but neither has run under load.
 | Collector safety | A pass that sees a cluster node's IPv4 or another project's label deletes nothing | Decided |
 | Task board | The console draws it from the task table; every task is a Forgejo issue; a Forgejo project mirror once its API lands | Built |
 | Card faces | One brief per card behind one checked door, read by the agent and the card through one function. One face register with an entry per kind, one vocabulary of answer labels, kind lists a test holds against the code, and the guide's form per writer (5.9) | Built |
-| Project screen | One screen per project (5.7): status line, four columns as a view over the task states, the project agent's chat and the card drawer. The project agent is a tool-calling loop inside factoryd that acts as the human through the console's own actions and runs no code, with the OK per tool as `chat.confirm`. Members are a project's Forgejo writers, approvers per project file, GitHub import and export. Since Stage 16 the board's reads and actions are chat tools, the `system` tool is rendered from the code, refusals name the fitting action, and the planner asks its open questions before acceptance. Stage 17 built the drawer's Chat tab, the message queue, the status line across both columns, the event stream without a poll, the split, the approve warning and GitHub pull request mode | Built in Stage 15, exit test passed. Stage 16 built the chat as the window, members, approvers per project and GitHub import and export on 2026-10-11. Its exit test's chat-only run had one gap, main's CI result, which the `ci` read built after the run closed. A fix round the same evening built the fixes for seven of its findings. Stage 17 built its items on 2026-10-12, 4.11 last, live since roll #488. Its exit test's chat run had one gap, a pull request the factory opened outside a card (roadmap 187), and its lane criterion failed |
+| Project screen | One screen per project (5.7): status line, four columns as a view over the task states, the project agent's chat and the card drawer. The project agent is a tool-calling loop inside factoryd that acts through the console's own actions with its own rights and runs no code. Only a human's press carries a human's rights, and the OK per tool is `chat.confirm`. Members are a project's Forgejo writers, approvers per project file, GitHub import and export. Since Stage 16 the board's reads and actions are chat tools, the `system` tool is rendered from the code, refusals name the fitting action, and the planner asks its open questions before acceptance. Stage 17 built the drawer's Chat tab, the message queue, the status line across both columns, the event stream without a poll, the split, the approve warning and GitHub pull request mode | Built in Stage 15, exit test passed. Stage 16 built the chat as the window, members, approvers per project and GitHub import and export on 2026-10-11. Its exit test's chat-only run had one gap, main's CI result, which the `ci` read built after the run closed. A fix round the same evening built the fixes for seven of its findings. Stage 17 built its items on 2026-10-12, 4.11 last, live since roll #488. Its exit test's chat run had one gap, a pull request the factory opened outside a card (roadmap 187), and its lane criterion failed |
 | Merge authority | The `factory-merge` bot merges after a whitelisted human's approval, enforced by Forgejo's branch protection. Merge retries are capped at six. A project on `auto` merges class `normal` without a card after a proven reproduction or a strict improvement and an approving review; the factory's repositories stay on `human` | Built. `auto` built |
 | Intake tracks | Whoever files a card sets its track, direct or plan, from the project's process (roadmap 225), and the schema refuses an agent card without one. Every bug from any account or alert starts a task. An improvement files no card until a writer's label commits it. A direct card that is not small goes to the planner. Outsiders' bug reports pass a screening stage. Outsiders' writer-only labels are stripped. The poster's text is untrusted information between random markers | Built |
 | Projects | Each project its own Forgejo organisation with a CI user, runner registration, deploy key and deploy branch. Flux tenancy through a namespaced account. A default-deny network policy with the file's outside hosts only and a quota per environment. Stricter wins: a project file only tightens the policy's defaults. Reconciled hourly. Settings from the project's file, `objects: factory \| seed` and `agents: coder \| none`, so the factory's two repositories are projects like any. Registered by the reconcile with the admin's login from OpenBao. A cache volume per project for agents and pull request CI. Hostnames are an infra commit. Since Stage 17 a Template update pull request per project keeps the template's files in step | Built |
@@ -6420,7 +6506,7 @@ works `factory` and `demo-app`.
 | Principal | The name an SSH certificate is valid for. A commissioned server accepts only its own, `resource-<row id>` |
 | Project | A repository the factory builds software for, with its settings in a file of the infra repository, its own Forgejo organisation, namespaces and quota. The factory's own repositories are projects on `human`, their objects from the seed |
 | Inbox | A member's thread where the factory speaks: the Poker's rows and the Waker's turns. Since 2026-11-03 it refuses typed messages and keeps its buttons, is never the current thread, and the tool `inbox` reads it from any thread (5.7) |
-| Project agent | The chat's agent on the project screen: a tool-calling loop inside factoryd that acts as the human through the console's own actions, one event whatever the input, and runs no code. The tools that need a human's OK are the `chat.confirm` setting (5.7) |
+| Project agent | The chat's agent on the project screen: a tool-calling loop inside factoryd that acts through the console's own actions with its own rights, one event whatever the input, and runs no code. Only a human's press carries a human's rights, and the tools that need it are the `chat.confirm` setting (5.7) |
 | Project screen | The human's tool, one per project: status line, board, chat and card drawer, each with one job (5.7) |
 | Merge rule | A project's setting, `auto` or `human`: whether a qualifying change merges without a card |
 | Member | A write collaborator on a project's Forgejo repository. A member gets the project screen of the projects they write and never the factory-level pages (5.7) |
@@ -6436,8 +6522,11 @@ works `factory` and `demo-app`.
 | Stage | One step of the `stages` block of a process file, from screening to merge, with one `on_findings` setting |
 | Process | A file `processes/<name>.yaml` of four blocks, tracks, dependencies, stages and merge, that a project names. The loader and `config check` refuse one that cannot work |
 | Track | How a card's work runs, set by whoever files it: `direct` builds at once, `plan` plans first and files the plan's cards on the direct track. Replaced the lanes (roadmap 225) |
-| Planner | The capability class whose plan steps (a repository map, the spec, the criteria, the cards, a replan, a revert) each file their part of a plan of cards from a spec through a tool of their own, never code |
-| Plan card | The approval card of kind `plan` where approvers accept a plan revision, after which factoryd files one card per planned card |
+| Planner | The capability class whose plan steps (a repository map, the spec, the criteria, the cards, a replan, a revert) each store their part of a plan item by item in a draft that factoryd keeps and hand it in through a tool of their own, never code |
+| Plan card | The card of a plan: it asks the plan's questions and its confirmation, holds the plan's stages and its account, and files the running stage's cards |
+| Plan stage | A block of a plan's work in build order, with its own cards, integration card and gate. Not a stage of a process file |
+| Intent | A plan's record of a human's own words addressed to it: the issue, answers, change requests, replan notes and messages to its planner |
+| Extra promise | A hold-out: a claim with inputs and expected numbers that a proposer model adds after a revision and a human keeps or drops. The prover writes its hidden test |
 | Card brief | A card's title, why line, summary and full text, stored in fields behind one checked door and read by the agent and the card through one function (5.9) |
 | Why line | One sentence under a card's title on why its work exists, or on a card that asks, why the question came up and what waiting costs |
 | Face register | The code's one table of every kind's face: its ask, why line, story and answers (5.9) |
