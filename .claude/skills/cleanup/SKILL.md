@@ -19,7 +19,7 @@ Two times a full test run beside three helpers and the local factory's machines 
 
     .claude/skills/cleanup/capped go test -race ./internal/roll/
 
-All commands started this way share one limit: 20 GB of memory and 8 of the 16 cores. Past the memory limit the kernel kills the command and the machine stays usable. A run that ends with `signal: killed` hit the limit: run fewer things at once, or a full run with `go test -p 4`. Never raise the limit and never start a heavy command without `capped`.
+All commands started this way share one limit: 20 GB of memory and 8 of the 16 cores. Past the memory limit the kernel kills the command and the machine stays usable. The system's memory guard (systemd-oomd) watches this group too, and ends a command in it when the group stands at 30 % memory pressure. Without that, work near the limit raised the pressure of the whole login, and the guard killed the editor. A run that ends with `signal: killed` hit the limit: run fewer things at once, or a full run with `go test -p 4`. Never raise the limit and never start a heavy command without `capped`.
 
 ## The check
 
