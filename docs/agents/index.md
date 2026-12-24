@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `3b9660aa4e9b3004f11441048b093ec5434837be`; every permalink points there.
-- policy `4c97cbcd18ee`, the tree the captures read.
+- code SHA `7bd47a0bbf848c3ad7b83e9bf63ef3843eff24ff`; every permalink points there.
+- policy `68cdf7a015a4`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -47,7 +47,7 @@ The table counts each agent's first request: every word the model reads before i
 | [digest](digest.md) | `small` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [image-look](image-look.md) | `vision` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [follow-liveness](follow-liveness.md) | `small` | 1 | 16 | 0 | 0 | 6 | 10 |
-| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3188 | 0 | 1044 | 235 | 1909 |
+| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3187 | 0 | 1044 | 235 | 1908 |
 | [tell-read](tell-read.md) | `premium` | 11 | 1563 | 0 | 1044 | 235 | 284 |
 | [plan-question](plan-question.md) | `big` | 11 | 1706 | 0 | 1044 | 235 | 427 |
 | [case-last-call](case-last-call.md) | `big` | 2 | 1793 | 0 | 1044 | 235 | 514 |
@@ -92,7 +92,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [digest](digest.md) | 22 | 35779 | the file's text |
 | [image-look](image-look.md) | 20 | 122 | the image |
 | [follow-liveness](follow-liveness.md) | 286 | 12 | the liveness input |
-| [project-agent](project-agent.md) | 30461 | 401 | project, human and autonomy, the human's message, the project now, board status |
+| [project-agent](project-agent.md) | 30450 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11464 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
 | [plan-question](plan-question.md) | 13255 | 485 | project, human and autonomy, the project now, board status, the wake's text |
 | [case-last-call](case-last-call.md) | 13767 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |

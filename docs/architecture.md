@@ -3661,8 +3661,11 @@ absent, 1 to 30 minutes), and its wake text opens with it. Past the cap,
 after a call cut at its output limit, or after a reply in text that
 leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
-with only `answer` and `hand_up` on offer and one of them required. A
-case that this call does not end goes to a human at once, with the
+with only `answer` and `hand_up` on offer and one of them required. Once a
+call of the turn is cut at its output limit, or by its timeout while its
+stream carried thinking or words, every later call of that step asks for
+low thinking depth (`reasoning_effort` low). A call that streamed nothing
+ends refused. A case that this call does not end goes to a human at once, with the
 reason. A wake on a plan's question or confirmation runs the profile
 `plan-question`: the reads of the card, its history and steps, the plan
 and the planner's sessions, `answer` and `hand_up`, with no web search
@@ -5510,7 +5513,9 @@ sizing task, as it has one screening task.
   human's to decide. The project agent's one action on its merge ask is
   `rerun_checks` on red checks, once per head, since a re-run decides
   nothing. It can still only hand up the rest, since a denial would close the
-  pull request and end its card with no person's word.
+  pull request and end its card with no person's word. On a factory pull
+  request whose class keeps a human, the agent may only run the checks
+  again (`cases.FactoryMergeRefusal`).
   Through Stage 7 every other class needed a human's approval. The globs are
   path-generic, so a project's migrations and deploy
   manifests class like the factory's own: `**/migrations/**` is
@@ -5629,7 +5634,10 @@ sizing task, as it has one screening task.
   replans the plan once, and a hold-out's climbs the ladder to the project
   agent. An opened hold-out that the integration card's sessions cannot
   make pass is offered for a drop in the card's check-in ask, "Drop what
-  cannot pass". The hold-outs are claims with numbers that a proposer model
+  cannot pass". The monitor flags an opened test of the plan that changed
+  after the plan was confirmed. The flag is keyed on the test and its two
+  contents, so the same change is raised once and not on each push. The
+  hold-outs are claims with numbers that a proposer model
   writes after a revision for the criteria no earlier decided round asked
   about: a round is decided when its confirmation was answered or one of
   its promises kept or dropped. So each criterion is asked about once, and
@@ -5896,6 +5904,14 @@ dependents came to the human at once, and an answer starts a card
 regardless of its other dependencies, so the human answered each in the
 plan's order by hand, and a refiled card is no plan child and
 lost the plan's spec section (backlog 81).
+
+A dependency that a pending replan stopped is no failure to ask about.
+`planning.Dependencies` is the one decider. The card waits with no ask
+and the line "waits for the revision of plan #P that replaces #k". When
+the revision files, the wait moves to the card that carries the work on.
+A replan that ends without such a card ends the wait as any closed
+dependency does. The answer "make it wait for a card" is takeable on the
+ask's own state, and its field takes a card number.
 
 **The merge queue** (Task 102). With `merge: {queue:
 project}` a task at the approval stage enters its project's queue, a row in
