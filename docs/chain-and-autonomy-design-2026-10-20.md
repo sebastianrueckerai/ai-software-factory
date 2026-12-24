@@ -66,7 +66,7 @@ can fail.
   specific code. The factory's own repository is one project with an outside
   deployer, which happens to be factoryd's roller.
 - Every silence becomes a verdict with a worker: red gets an agent, a stall
-  gets one deterministic re-run and then a human card, a card the chain
+  gets a human card (it first got one deterministic re-run, gone since 2026-12-24), a card the chain
   never carried raises an alert that names it, a dead poller trips an alert.
 - The human sees only exceptions the AI cannot handle, and money above a
   pool the human set once. One slider from less to more, four positions.
@@ -296,6 +296,12 @@ A stall is operational. The ladder:
 4. A green head resolves the alerts and closes the open stall card, as
    `ResolveChainAlerts` resolves today.
 
+Correction, 2026-12-24: the stall ladder has no re-run step now. Forgejo runs
+a run again only once it has ended, so nothing of a pending head runs again.
+A pending head past the bound files the one stall card, whose answers are
+Look again and Dismiss. A red head whose jobs the platform took down runs
+those jobs again once, with no card.
+
 The agent repair card is no longer filed for a stall. The chain alerts stay
 on the /alerts page as well.
 
@@ -417,8 +423,8 @@ What the factory takes from 17:
 - A roll end to end: filed, dependencies written, merged, rollout measured,
   status posted, reconciler flips the roll card and the carried cards on
   one tick, the roll request settled.
-- The stall ladder: one re-run per head, the human card once per repository,
-  closed on green.
+- The stall ladder: the human card once per repository, closed on green (the
+  re-run step is gone, see section 6.5).
 - The replay test suite of the workflow (ladder_replay_test.go's rig) with a
   history that recorded `chain-done`.
 
@@ -565,7 +571,7 @@ the policy file.
 4. Forgejo 17 is a task of this plan.
 5. The roll is a visible card and the cards it carries depend on it.
    Reverses "a roll is no card" (2026-10-18).
-6. A stall gets one re-run and then a human card, for every repository.
+6. A stall gets a human card, for every repository (the one re-run before it is gone, see section 6.5).
 7. One slider, four positions. Full auto means the AI merges. The merge
    gate decides by who wrote the change. The high class merges at full auto
    on the AI's verdict with the audit as a required pass. For that case
@@ -651,6 +657,8 @@ flowchart TD
   V -->|merged card with no carry row past the bound| U["Alert chain uncarried, naming the card"]
   U --> P
 ```
+
+Correction, 2026-12-24: the first move of the stall ladder in the diagram is gone. A pending head past the bound files the stall card at once, with the answers Look again and Dismiss.
 
 ### 11.3 The merge gate: who wrote the change decides
 

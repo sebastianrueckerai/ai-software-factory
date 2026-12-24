@@ -1131,7 +1131,9 @@ call stores one item: `put_spec` the spec with its summary and
 `put_card` one card's row, `write_brief` and `edit_brief` one card's
 brief. Each put answers with the findings of the checks that read that
 item alone. `plan_list` and `plan_read` read the draft, and `plan_drop`
-takes one item out with a one-line reason. `file_spec`,
+takes one item out with a one-line reason. The steps that write criteria,
+the criteria step and the replan, find the spec's summary whole in their
+brief, as the contract their expected values follow. `file_spec`,
 `file_criteria`, `file_cards` and `file_replan` hand the draft in, and
 a passed hand-in ends the session at once, so a session cut short loses
 only the call in flight. The last hand-in stores the revision. A stage
@@ -1604,7 +1606,11 @@ app registered live after roll 44aa5cc:
   security context and `imagePullSecrets`, and a staging job that waits for
   the rollout, close it. The template's deletion rule also compares a
   branch with `main`'s head, not the merge base, so a branch behind `main`
-  read as deleting a file (backlog 83).
+  read as deleting a file (backlog 83). A project the console files from a
+  template also gets the routine `update` with no schedule. The registrar
+  starts it once, when the project is ready and its default image is pinned,
+  so the lock files the seed copied stand current before the first scan. A
+  vulnerability fix whose move the update dropped goes on the scan card.
   Since Stage 12 `ts-go` works out of the box (Tasks 118, 119).
   It seeds a minimal working app: a Go server with `/healthz`, a 404 JSON
   under `/api/` and the embedded single-page app under `/app/`, built by
@@ -2449,7 +2455,10 @@ it over SSH in the live proof. No step is offered these tools today (5.4).
   public IPv4, or when anything listed carries another project's `factory`
   label. Either means the token opens the wrong project. A hand-made,
   unlabelled server is still deleted. The CI project's collector (7.1) runs
-  the same code.
+  the same code. The collector is the one decider on a build machine:
+  factoryd's stop or start takes none, so a job's runner pod runs on through
+  a roll, and the next factoryd's collector ends the machine by the same
+  rules. It deletes a server the provider lists `off` too.
 - **Reachability and access.** factoryd reads the live leases every 10
   seconds and adds each server's address on port 22 to the task's egress
   policy. It drops the address at the same cutoff the collector uses. The
@@ -3471,6 +3480,13 @@ table (5.6). What it adds to the chat besides:
   the plan. The plan goes back to its planner with its counters at zero
   and money for one session. The planner starts after the stopped cards
   end, merge or close.
+
+  The replan's step is the one decision on which cards stop: it names
+  them, and the planner waits ten minutes at most for them. A card the step
+  names hands its work back at any plan status. A card that a rung below the
+  human names (the architect is no person) is spared while its pull request
+  is the plan's criteria-gate trigger. It runs on to its merge press and is
+  no stop.
 
   The planner reads a record of each old card, fenced as information: the
   card's state, the reviews' and stages' findings, the check-in's notes and
@@ -5400,6 +5416,13 @@ the CI spawner has not yet written.
 | `own_limit` | none | names the limit and says it is the job's own use |
 | no record, or `unknown` | 1, at the job's first attempt only | names the kill |
 
+A job whose build machine is gone gets a death record too, class `platform`,
+rule `machine_gone`. The CI spawner stores it, cancels the job's run and runs
+again by code once, with no card: on main the chain poller does it, on a pull
+request the checks gate. A cancelled run on main is red at once. A stalled
+head, one pending past its bound, files the stall card with the answers Look
+again and Dismiss, and runs nothing again.
+
 A job that fails again after its last re-run stays red, and its note says
 so. A kill of a child process inside a living pod leaves no pod death,
 only the marker, so it takes the single re-run. The gate pods of 7 get
@@ -5484,8 +5507,10 @@ sizing task, as it has one screening task.
   schema copy, a GitHub sync, a revert) has no agent, so its forbidden
   paths go to a human's approval that names them (roadmap 261). A class whose
   outcome is `forbidden` counts as a human class, so that approval is the
-  human's whole: the project agent can only hand it up, since a denial would
-  close the pull request and end its card with no person's word.
+  human's to decide. The project agent's one action on its merge ask is
+  `rerun_checks` on red checks, once per head, since a re-run decides
+  nothing. It can still only hand up the rest, since a denial would close the
+  pull request and end its card with no person's word.
   Through Stage 7 every other class needed a human's approval. The globs are
   path-generic, so a project's migrations and deploy
   manifests class like the factory's own: `**/migrations/**` is
@@ -5632,7 +5657,17 @@ sizing task, as it has one screening task.
   met. A green stored test meets its criterion or hold-out blind. Any other outcome,
   a test that does not build at the head included, opens the test, a finding that hands the builder its code and its
   output, and an opened test runs by suite and name at every later head.
-  Each verdict is a row of source `gate`, blind or open. A judgement
+  Each verdict is a row of source `gate`, blind or open. An opened test with
+  no blind try gives one order: fix the test first. An opened test whose file
+  at the head is not its stored code is `changed`, and the monitor's flag on
+  it keys on the test and the two contents the gate compared, so a settled
+  flag stays settled while they stand. A gate's runner pod that finds no room
+  ends its activity, and the gate waits for a node in its own step with no
+  bound, as the proofs at main do. While a plan's prover waits for a place,
+  its card offers Close, and a queued screening does too. A hold-out dropped
+  whose test a card's gate opened leaves that card's branch at the card's
+  next session: the worker removes the file when its content is the opened
+  code, and the brief says so. A judgement
   criterion is one model call per run, over the artifact a test wrote,
   with the criterion's pinned prompt, no tool and no diff, and its row
   records the model and the prompt's hash. A human criterion is settled
@@ -5999,6 +6034,27 @@ guard. Live: PR #100 merged by `factory-merge` after the human's approval
 and a 405 before it, and PR #126 went through every gate, the review, the
 console approval and the merge.
 
+**Setting a test project back in time** (2026-12-24). `scripts/project-rewind`
+of the infra repository is a tool for the person who runs the factory, to test
+the factory. It is no verb of the product: no console button, no chat tool and
+no card reaches it. After a fault late in a long run is fixed, it sets one test
+project back to a moment before the fault, so the same run goes on from there
+with the factory's current code. It uses only data the factory keeps anyway: a
+copy of the Postgres cluster recovered from the WAL archive to that second
+(within its 30 days), the commits that git still holds for every branch and
+pull request, and the sessions bucket's timelines, cut at the time. `plan`
+changes nothing and lists the project's open cards at the time. `apply` stops
+factoryd, ends the project's workflows and namespaces, swaps the project's
+rows, sets the refs and cuts the timelines, then starts factoryd, whose heal
+pass starts a workflow for every card. Its limits: it does not set back a
+session's workspace (a card in a session starts a new one from its last pushed
+commit), money (ledger, audit and holds stay real), the project's
+registration, image pins and mirrors, a gate's artifacts, or CI jobs that ran
+at the time. It refuses the factory's own repository, a project with a mirror,
+a time that is not in the past and a project with no card at the time. The
+[runbook](https://github.com/sebastianrueckerai/ai-software-factory-infra/blob/main/docs/project-rewind.md)
+holds the verbs, the refusals and a measured run.
+
 ### 7.1 The untrusted runner
 
 Forgejo's runner has no Kubernetes backend and no autoscaler, and a runner
@@ -6131,7 +6187,9 @@ At most two build VMs run at once (`CI_BUILD_VMS_MAX`, the CI project's
 quota). Further build jobs wait in Forgejo's queue, and ordinary jobs are
 unaffected. Teardown deletes the server, then its firewall, then the
 namespace, whatever ended the pod. factoryd runs the collector of 5.5 on the
-CI project every minute, with the collector interlock. A build VM's lease
+CI project every minute, with the collector interlock. No shutdown sweep of
+factoryd exists: `scripts/factory-off` of the infra repository deletes every
+server left in the CI project once the nodes are off. A build VM's lease
 is the 45-minute job deadline plus 15 minutes. Live proofs: `buildkitd`
 answered 40 to 47 seconds after the create, the VM was gone 3 seconds after
 the job, a killed factoryd left a server that the collector deleted 62

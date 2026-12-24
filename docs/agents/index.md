@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `7578c9e35f7efe1e78444c8241257d4236368ee1`; every permalink points there.
-- policy `5c01ccde5462`, the tree the captures read.
+- code SHA `3b9660aa4e9b3004f11441048b093ec5434837be`; every permalink points there.
+- policy `4c97cbcd18ee`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -47,9 +47,9 @@ The table counts each agent's first request: every word the model reads before i
 | [digest](digest.md) | `small` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [image-look](image-look.md) | `vision` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [follow-liveness](follow-liveness.md) | `small` | 1 | 16 | 0 | 0 | 6 | 10 |
-| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3183 | 0 | 1044 | 235 | 1904 |
+| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3188 | 0 | 1044 | 235 | 1909 |
 | [tell-read](tell-read.md) | `premium` | 11 | 1563 | 0 | 1044 | 235 | 284 |
-| [plan-question](plan-question.md) | `big` | 11 | 1701 | 0 | 1044 | 235 | 422 |
+| [plan-question](plan-question.md) | `big` | 11 | 1706 | 0 | 1044 | 235 | 427 |
 | [case-last-call](case-last-call.md) | `big` | 2 | 1793 | 0 | 1044 | 235 | 514 |
 | [research](research.md) | `big` | 6 | 335 | 0 | 0 | 142 | 193 |
 | [compact](compact.md) | `small` | 0 | 90 | 0 | 0 | 90 | 0 |
@@ -92,9 +92,9 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [digest](digest.md) | 22 | 35779 | the file's text |
 | [image-look](image-look.md) | 20 | 122 | the image |
 | [follow-liveness](follow-liveness.md) | 286 | 12 | the liveness input |
-| [project-agent](project-agent.md) | 30391 | 401 | project, human and autonomy, the human's message, the project now, board status |
+| [project-agent](project-agent.md) | 30461 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11464 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
-| [plan-question](plan-question.md) | 13185 | 485 | project, human and autonomy, the project now, board status, the wake's text |
+| [plan-question](plan-question.md) | 13255 | 485 | project, human and autonomy, the project now, board status, the wake's text |
 | [case-last-call](case-last-call.md) | 13767 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
 | [research](research.md) | 3515 | 67 | the agent's question |
 | [compact](compact.md) | 518 | 124 | the folded turns |
@@ -227,6 +227,7 @@ Blocks several agents carry byte for byte, by content hash:
 | `938696d9124c` · `opencode 1.19.6` | 258 | [planner](planner.md) — the harness's environment; [prover](prover.md) — the harness's environment |
 | `940d59455b59` · `gateway.Server.toolServer` | 513 | [coding](coding.md) — tool factory-tools_store_images; [message-responder](message-responder.md) — tool factory-tools_store_images |
 | `95745f97ac9f` · `SandboxFacts` | 391 | [coding](coding.md) — the sandbox facts; [screening](screening.md) — the sandbox facts; [planner](planner.md) — the sandbox facts; [prover](prover.md) — the sandbox facts; [message-responder](message-responder.md) — the sandbox facts |
+| `95e6fa7ea1cf` · `(*turn).offered` | 355 | [project-agent](project-agent.md) — tool plan; [plan-question](plan-question.md) — tool plan |
 | `97c63d025620` · `gateway.Server.toolServer` | 583 | [coding](coding.md) — tool factory-tools_request_close; [message-responder](message-responder.md) — tool factory-tools_request_close |
 | `a08fbc9d3fbd` · `BriefText` | 20 | [coding](coding.md) — the brief's opening marker; [screening](screening.md) — the brief's opening marker; [planner](planner.md) — the brief's opening marker; [prover](prover.md) — the brief's opening marker; [message-responder](message-responder.md) — the brief's opening marker |
 | `a2eead8de887` | 246 | [checkin](checkin.md) — tool transcript_read; [case-checkin](case-checkin.md) — tool transcript_read |
@@ -249,7 +250,6 @@ Blocks several agents carry byte for byte, by content hash:
 | `e32e47cfb17a` · `ToolsLine` | 77 | [coding](coding.md) — the tools line; [planner](planner.md) — the tools line; [prover](prover.md) — the tools line; [message-responder](message-responder.md) — the tools line |
 | `e3dec7e1b527` | 358 | [project-agent](project-agent.md) — tool web_search; [research](research.md) — tool web_search |
 | `e8aa08956c3f` · `gateway.Server.toolServer` | 1017 | [coding](coding.md) — tool factory-tools_file_repro; [message-responder](message-responder.md) — tool factory-tools_file_repro |
-| `eada6c705359` · `(*turn).offered` | 285 | [project-agent](project-agent.md) — tool plan; [plan-question](plan-question.md) — tool plan |
 | `ee015ae00301` · `gateway.Server.toolServer` | 525 | [coding](coding.md) — tool factory-tools_request_cut; [message-responder](message-responder.md) — tool factory-tools_request_cut |
 | `f16b15f48877` · `(*turn).offered` | 496 | [project-agent](project-agent.md) — tool costs; [tell-read](tell-read.md) — tool costs |
 | `f38fce964f73` | 31 | [project-agent](project-agent.md) — the human's message; [vision](vision.md) — the agent's ask |

@@ -386,7 +386,7 @@ A card's kind is not one field. It follows from its source, its track and its pa
 | Factory pull request on a project without agents | Template | "Handled, close" |
 | Chat escalation | The chat agent | The agent's own words |
 | Alert | Template | "Wait for it to clear", "Handled, close" |
-| Chain stall | Template | "Re-run again", "Check again", "Dismiss" |
+| Chain stall | Template | "Look again", "Dismiss" (the table lists the answers of 2026-11-16: "Re-run again" and "Check again" are gone) |
 | Chain repair | Template | "Handled, close" |
 | Roll refused | Template | "Fixed, close" |
 | Roll failed | Template | "Retry the roll", "Park", "Close" |

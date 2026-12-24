@@ -13,6 +13,8 @@ Two clocks lived as Go constants, and nothing in the console showed them. Both a
 
 Both were decided in the roadmap (165, 187, 203, 242) and both surprised. The template pass filed eight cards at once on 2026-10-13, and every one failed at intake (old item 260). The weekly card's rhythm drifts, since it counts from the last filing and not from a clock time. Both clocks were timers in a goroutine's memory: a restart moved them, and no record said when the next run was.
 
+A project the console files from a template gets a third kind of start, the routine `update` with no schedule. The registrar starts it once, when the project is ready and its default image is pinned, so the lock files the seed copied stand current before the first vulnerability scan. A fix whose move the update dropped goes on the scan card.
+
 More runs on a clock without filing cards: the hourly reconcile, the daily revert pass, the pulse's 60 second fallback, the CNPG backup at 02:00 as a ScheduledBackup and the Forgejo dump at 02:30 as a CronJob in the cluster, and main's nightly CI run, which the roller once misread as a push run and answered with fix card #804.
 
 ## What the baseline rules
