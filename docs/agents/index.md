@@ -4,14 +4,14 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `074745fad6790a0487ccf67a0b873c31b476b875`; every permalink points there.
+- code SHA `9b927c49a9a89c13f4d72f2bbb6b085267e436b1`; every permalink points there.
 - policy `e7b052b4a7ab`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
-- 35 pages. Regenerate at the code repository's root: `go run ./cmd/agentdoc -out <design repo>/docs/agents -flow <design repo>/docs/card-flow.md -policy <infra repo>/factory -opencode <pinned opencode>`; no LLM runs.
+- 38 pages. Regenerate at the code repository's root: `go run ./cmd/agentdoc -out <design repo>/docs/agents -flow <design repo>/docs/card-flow.md -policy <infra repo>/factory -opencode <pinned opencode>`; no LLM runs.
 
-Fixture ids: `agentdoc-fixture` (coding, screening, planner, prover, message-responder, checkin, case-checkin, architect, architect-audit, model-review, security-audit, gate-supervisor, judgement, delta-planner, holdout-proposer, proof-judgment, answer-screener, track, thin-issue, asked-question, several-asks, card-editor, field-repair, intent-check, plan-namer, digest, image-look, follow-liveness); `t-chat-fixture-2026-11` (project-agent, research, compact, title, attachment-digest, read-digest, vision). Every capture is a fixture task, not live data.
+Fixture ids: `agentdoc-fixture` (coding, screening, planner, prover, message-responder, checkin, case-checkin, architect, architect-audit, model-review, security-audit, gate-supervisor, judgement, delta-planner, holdout-proposer, proof-judgment, answer-screener, track, thin-issue, asked-question, several-asks, card-editor, field-repair, intent-check, plan-namer, digest, image-look, follow-liveness); `t-chat-fixture-2026-11` (project-agent, tell-read, plan-question, case-last-call, research, compact, title, attachment-digest, read-digest, vision). Every capture is a fixture task, not live data.
 
 ## The inventory
 
@@ -22,9 +22,9 @@ The table counts each agent's first request: every word the model reads before i
 | [coding](coding.md) | `small` | 25 | 2686 | 715 | 0 | 853 | 1118 |
 | [screening](screening.md) | `small` | 6 | 755 | 252 | 0 | 370 | 133 |
 | [planner](planner.md) | `big` | 21 | 1786 | 341 | 0 | 340 | 1105 |
-| [prover](prover.md) | `big` | 9 | 1169 | 487 | 0 | 469 | 213 |
+| [prover](prover.md) | `big` | 9 | 1213 | 487 | 0 | 478 | 248 |
 | [message-responder](message-responder.md) | `small` | 25 | 3780 | 715 | 1044 | 903 | 1118 |
-| [checkin](checkin.md) | `big` | 10 | 796 | 0 | 0 | 455 | 341 |
+| [checkin](checkin.md) | `big` | 10 | 855 | 0 | 0 | 455 | 400 |
 | [case-checkin](case-checkin.md) | `big` | 10 | 1101 | 0 | 71 | 471 | 559 |
 | [architect](architect.md) | `premium` | 7 | 596 | 0 | 0 | 316 | 280 |
 | [architect-audit](architect-audit.md) | `premium` | 7 | 453 | 0 | 0 | 235 | 218 |
@@ -34,7 +34,7 @@ The table counts each agent's first request: every word the model reads before i
 | [judgement](judgement.md) | `big` | 1 | 86 | 0 | 0 | 63 | 23 |
 | [delta-planner](delta-planner.md) | `big` | 1 | 258 | 0 | 0 | 143 | 115 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 195 | 0 | 0 | 142 | 53 |
-| [proof-judgment](proof-judgment.md) | `big` | 1 | 427 | 0 | 0 | 354 | 73 |
+| [proof-judgment](proof-judgment.md) | `big` | 1 | 434 | 0 | 0 | 361 | 73 |
 | [answer-screener](answer-screener.md) | `big` | 1 | 169 | 0 | 0 | 147 | 22 |
 | [track](track.md) | `big` | 1 | 102 | 0 | 0 | 93 | 9 |
 | [thin-issue](thin-issue.md) | `big` | 1 | 111 | 0 | 0 | 87 | 24 |
@@ -42,12 +42,15 @@ The table counts each agent's first request: every word the model reads before i
 | [several-asks](several-asks.md) | `small` | 1 | 67 | 0 | 0 | 44 | 23 |
 | [card-editor](card-editor.md) | `big` | 1 | 1328 | 0 | 1222 | 13 | 93 |
 | [field-repair](field-repair.md) | `small` | 1 | 68 | 0 | 0 | 52 | 16 |
-| [intent-check](intent-check.md) | `big` | 1 | 100 | 0 | 0 | 45 | 55 |
+| [intent-check](intent-check.md) | `big` | 1 | 107 | 0 | 0 | 52 | 55 |
 | [plan-namer](plan-namer.md) | `small` | 1 | 38 | 0 | 0 | 13 | 25 |
 | [digest](digest.md) | `small` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [image-look](image-look.md) | `vision` | 0 | 0 | 0 | 0 | 0 | 0 |
 | [follow-liveness](follow-liveness.md) | `small` | 1 | 16 | 0 | 0 | 6 | 10 |
-| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3158 | 0 | 1044 | 210 | 1904 |
+| [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3183 | 0 | 1044 | 235 | 1904 |
+| [tell-read](tell-read.md) | `premium` | 11 | 1563 | 0 | 1044 | 235 | 284 |
+| [plan-question](plan-question.md) | `big` | 11 | 1701 | 0 | 1044 | 235 | 422 |
+| [case-last-call](case-last-call.md) | `big` | 2 | 1793 | 0 | 1044 | 235 | 514 |
 | [research](research.md) | `big` | 6 | 335 | 0 | 0 | 142 | 193 |
 | [compact](compact.md) | `small` | 0 | 90 | 0 | 0 | 90 | 0 |
 | [title](title.md) | `small` | 0 | 33 | 0 | 0 | 33 | 0 |
@@ -61,12 +64,12 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 
 | agent | fixed bytes | example bytes | example parts |
 |---|---|---|---|
-| [coding](coding.md) | 23170 | 4714 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
+| [coding](coding.md) | 23170 | 4613 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
 | [screening](screening.md) | 6172 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [planner](planner.md) | 18047 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
-| [prover](prover.md) | 10139 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
+| [prover](prover.md) | 10382 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [message-responder](message-responder.md) | 29235 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
-| [checkin](checkin.md) | 6536 | 511 | the statement, the answer deadline, the parent session's tail |
+| [checkin](checkin.md) | 6886 | 511 | the statement, the answer deadline, the parent session's tail |
 | [case-checkin](case-checkin.md) | 9158 | 1651 | the statement, the card's life, the calls left and the answer's due time |
 | [architect](architect.md) | 6062 | 2213 | the case's material, the calls left and the answer's due time |
 | [architect-audit](architect-audit.md) | 4378 | 4825 | the plan's material, the calls left and the answer's due time |
@@ -76,7 +79,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [judgement](judgement.md) | 717 | 192 | the criterion's prompt, the artifact |
 | [delta-planner](delta-planner.md) | 2416 | 623 | the delta call's facts, the spec |
 | [holdout-proposer](holdout-proposer.md) | 1624 | 384 | the hold-out call's facts, the spec |
-| [proof-judgment](proof-judgment.md) | 3026 | 1136 | the judgment's facts |
+| [proof-judgment](proof-judgment.md) | 3051 | 1007 | the judgment's facts |
 | [answer-screener](answer-screener.md) | 1217 | 193 | the screening call's facts, the answer between markers |
 | [track](track.md) | 778 | 98 | the card's issue |
 | [thin-issue](thin-issue.md) | 783 | 98 | the card's issue |
@@ -84,12 +87,15 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [several-asks](several-asks.md) | 541 | 56 | the human's text |
 | [card-editor](card-editor.md) | 7583 | 1648 | the case's facts |
 | [field-repair](field-repair.md) | 572 | 199 | the field, its text and its faults |
-| [intent-check](intent-check.md) | 818 | 321 | the human's words, the spec now and the change |
+| [intent-check](intent-check.md) | 869 | 483 | the human's words, the spec now and the change |
 | [plan-namer](plan-namer.md) | 420 | 237 | the plan's facts |
 | [digest](digest.md) | 22 | 35779 | the file's text |
 | [image-look](image-look.md) | 20 | 122 | the image |
 | [follow-liveness](follow-liveness.md) | 286 | 12 | the liveness input |
-| [project-agent](project-agent.md) | 30268 | 401 | project, human and autonomy, the human's message, the project now, board status |
+| [project-agent](project-agent.md) | 30391 | 401 | project, human and autonomy, the human's message, the project now, board status |
+| [tell-read](tell-read.md) | 11464 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
+| [plan-question](plan-question.md) | 13185 | 485 | project, human and autonomy, the project now, board status, the wake's text |
+| [case-last-call](case-last-call.md) | 13767 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
 | [research](research.md) | 3515 | 67 | the agent's question |
 | [compact](compact.md) | 518 | 124 | the folded turns |
 | [title](title.md) | 178 | 35 | the thread's first message |
@@ -165,9 +171,12 @@ Blocks several agents carry byte for byte, by content hash:
 | `06f4764a6e6f` · `factoryd.JoinFiles` | 206 | [model-review](model-review.md) — the diff; [security-audit](security-audit.md) — the diff |
 | `07f6c5b3d82f` · `opencode 1.19.6` | 421 | [coding](coding.md) — tool uses; [planner](planner.md) — tool uses; [message-responder](message-responder.md) — tool uses |
 | `08d9d8e33a87` | 122 | [image-look](image-look.md) — the image; [vision](vision.md) — the image |
+| `0cb237df958d` · `(*turn).offered` | 379 | [project-agent](project-agent.md) — tool session; [tell-read](tell-read.md) — tool session; [plan-question](plan-question.md) — tool session |
 | `0cd58ce091be` | 440 | [checkin](checkin.md) — tool grep; [case-checkin](case-checkin.md) — tool grep |
+| `0f3290d5d0c8` · `(*turn).offered` | 343 | [project-agent](project-agent.md) — tool pr; [tell-read](tell-read.md) — tool pr |
 | `1154e2d170a4` · `factoryd.(*gates).TextFact` | 56 | [asked-question](asked-question.md) — the human's text; [several-asks](several-asks.md) — the human's text |
 | `1b6554d12714` · `BriefText` | 36 | [coding](coding.md) — the poster heading; [screening](screening.md) — the poster heading; [planner](planner.md) — the poster heading; [prover](prover.md) — the poster heading; [message-responder](message-responder.md) — the poster heading |
+| `1d288ea104fd` · `(*turn).offered` | 582 | [project-agent](project-agent.md) — tool session_step; [plan-question](plan-question.md) — tool session_step |
 | `223220ca36ce` · `BriefText` | 47 | [coding](coding.md) — the issue link; [screening](screening.md) — the issue link; [planner](planner.md) — the issue link; [prover](prover.md) — the issue link; [message-responder](message-responder.md) — the issue link |
 | `22cfe27d79b0` · `opencode 1.19.6` | 568 | [coding](coding.md) — tool write; [prover](prover.md) — tool write; [message-responder](message-responder.md) — tool write |
 | `2350e860e6f5` · `opencode 1.19.6` | 725 | [coding](coding.md) — tool grep; [screening](screening.md) — tool grep; [planner](planner.md) — tool grep; [prover](prover.md) — tool grep; [message-responder](message-responder.md) — tool grep |
@@ -176,12 +185,14 @@ Blocks several agents carry byte for byte, by content hash:
 | `280892ed6d59` · `BriefText` | 43 | [coding](coding.md) — the repository line; [screening](screening.md) — the repository line; [planner](planner.md) — the repository line; [prover](prover.md) — the repository line; [message-responder](message-responder.md) — the repository line |
 | `2830c46d1803` · `SessionFacts.Line` | 167 | [screening](screening.md) — the session's facts; [planner](planner.md) — the session's facts; [prover](prover.md) — the session's facts |
 | `2f37c470537c` · `BriefText` | 141 | [coding](coding.md) — what the bounds left out; [screening](screening.md) — what the bounds left out; [planner](planner.md) — what the bounds left out; [prover](prover.md) — what the bounds left out; [message-responder](message-responder.md) — what the bounds left out |
+| `2f44786e9c0c` · `prompts.Build` | 6966 | [project-agent](project-agent.md) — the profile's texts; [tell-read](tell-read.md) — the profile's texts; [plan-question](plan-question.md) — the profile's texts; [case-last-call](case-last-call.md) — the profile's texts |
 | `30a0924a3360` · `factoryd.ConcurrencyBlock` | 6 | [model-review](model-review.md) — the concurrency summary; [security-audit](security-audit.md) — the concurrency summary |
 | `3767e4fa1211` | 250 | [architect](architect.md) — tool read_file; [architect-audit](architect-audit.md) — tool read_file |
 | `39354e5d2a21` · `opencode 1.19.6` | 576 | [coding](coding.md) — tool outline; [planner](planner.md) — tool outline; [message-responder](message-responder.md) — tool outline |
 | `3985c45ccf89` · `factoryd.Spec` | 116 | [delta-planner](delta-planner.md) — the spec; [holdout-proposer](holdout-proposer.md) — the spec |
 | `3f491e957e68` · `opencode 1.19.6` | 845 | [coding](coding.md) — tool todowrite; [message-responder](message-responder.md) — tool todowrite |
 | `4338ca5edbc0` · `SessionFacts.Line` | 337 | [coding](coding.md) — the session's facts; [message-responder](message-responder.md) — the session's facts |
+| `47564ee05d9c` · `imagesFact` | 56 | [project-agent](project-agent.md) — sandbox images; [tell-read](tell-read.md) — sandbox images; [plan-question](plan-question.md) — sandbox images |
 | `4ad701caa7e0` · `gateway.Server.toolServer` | 403 | [coding](coding.md) — tool factory-tools_web_search; [planner](planner.md) — tool factory-tools_web_search; [message-responder](message-responder.md) — tool factory-tools_web_search |
 | `4b836f58da4e` | 231 | [checkin](checkin.md) — tool card_facts; [case-checkin](case-checkin.md) — tool card_facts |
 | `4dc5d2f4197d` · `factoryd.DueOwnLine` | 47 | [case-checkin](case-checkin.md) — the calls left and the answer's due time; [architect](architect.md) — the calls left and the answer's due time; [architect-audit](architect-audit.md) — the calls left and the answer's due time |
@@ -194,10 +205,12 @@ Blocks several agents carry byte for byte, by content hash:
 | `5b79bfa7f1d9` | 682 | [project-agent](project-agent.md) — tool read_doc; [research](research.md) — tool read_doc |
 | `68939addd5c1` · `opencode 1.19.6` | 306 | [coding](coding.md) — tool check; [message-responder](message-responder.md) — tool check |
 | `6b04d4ae8e17` · `factoryd.IssueInput` | 98 | [track](track.md) — the card's issue; [thin-issue](thin-issue.md) — the card's issue |
+| `6b1250abc997` · `(*turn).offered` | 390 | [project-agent](project-agent.md) — tool inbox; [tell-read](tell-read.md) — tool inbox |
 | `6d204a50507d` | 354 | [project-agent](project-agent.md) — tool web_scrape; [research](research.md) — tool web_scrape |
 | `6edbc64a5dee` · `CardBrief.AgentText` | 108 | [coding](coding.md) — the card's brief; [screening](screening.md) — the card's brief; [planner](planner.md) — the card's brief; [prover](prover.md) — the card's brief; [message-responder](message-responder.md) — the card's brief |
 | `6fd400fc6e13` | 220 | [architect](architect.md) — tool list_dir; [architect-audit](architect-audit.md) — tool list_dir |
 | `71b872fa8be6` · `opencode 1.19.6` | 919 | [coding](coding.md) — tool edit; [prover](prover.md) — tool edit; [message-responder](message-responder.md) — tool edit |
+| `74e3694c2f49` · `agentNow` | 300 | [project-agent](project-agent.md) — the project now; [tell-read](tell-read.md) — the project now; [plan-question](plan-question.md) — the project now |
 | `79a8df9e10ad` | 118 | [checkin](checkin.md) — tool gates; [case-checkin](case-checkin.md) — tool gates |
 | `7a5c574288f7` | 573 | [project-agent](project-agent.md) — tool file; [research](research.md) — tool file |
 | `7d682fa4f789` · `opencode 1.19.6` | 301 | [coding](coding.md) — the harness's environment; [message-responder](message-responder.md) — the harness's environment |
@@ -205,8 +218,11 @@ Blocks several agents carry byte for byte, by content hash:
 | `7ed7061cf6be` · `gateway.Server.toolServer` | 625 | [coding](coding.md) — tool factory-tools_ci_log; [message-responder](message-responder.md) — tool factory-tools_ci_log |
 | `7f324fa86796` | 2692 | [coding](coding.md) — the author's answers; [screening](screening.md) — the author's answers; [planner](planner.md) — the author's answers; [prover](prover.md) — the author's answers; [message-responder](message-responder.md) — the author's answers |
 | `81f32966a04b` · `gateway.Server.toolServer` | 331 | [coding](coding.md) — tool factory-tools_web_scrape; [planner](planner.md) — tool factory-tools_web_scrape; [message-responder](message-responder.md) — tool factory-tools_web_scrape |
+| `8404297a8ab8` · `(*turn).offered` | 498 | [project-agent](project-agent.md) — tool session_steps; [plan-question](plan-question.md) — tool session_steps |
 | `863c0c439e89` · `gateway.Server.toolServer` | 648 | [coding](coding.md) — tool factory-tools_analyze_image; [screening](screening.md) — tool factory-tools_analyze_image; [planner](planner.md) — tool factory-tools_analyze_image; [message-responder](message-responder.md) — tool factory-tools_analyze_image |
 | `8aa9e62524c0` · `gateway.Server.toolServer` | 267 | [screening](screening.md) — tool factory-tools_manual; [prover](prover.md) — tool factory-tools_manual |
+| `8d0d09d3761e` · `(*turn).offered` | 380 | [project-agent](project-agent.md) — tool history; [tell-read](tell-read.md) — tool history; [plan-question](plan-question.md) — tool history |
+| `91d90613d0ab` · `agentIdentity` | 126 | [project-agent](project-agent.md) — project, human and autonomy; [tell-read](tell-read.md) — project, human and autonomy; [plan-question](plan-question.md) — project, human and autonomy; [case-last-call](case-last-call.md) — project, human and autonomy |
 | `9334deccfab1` | 496 | [checkin](checkin.md) — tool cluster_facts; [case-checkin](case-checkin.md) — tool cluster_facts |
 | `938696d9124c` · `opencode 1.19.6` | 258 | [planner](planner.md) — the harness's environment; [prover](prover.md) — the harness's environment |
 | `940d59455b59` · `gateway.Server.toolServer` | 513 | [coding](coding.md) — tool factory-tools_store_images; [message-responder](message-responder.md) — tool factory-tools_store_images |
@@ -214,13 +230,18 @@ Blocks several agents carry byte for byte, by content hash:
 | `97c63d025620` · `gateway.Server.toolServer` | 583 | [coding](coding.md) — tool factory-tools_request_close; [message-responder](message-responder.md) — tool factory-tools_request_close |
 | `a08fbc9d3fbd` · `BriefText` | 20 | [coding](coding.md) — the brief's opening marker; [screening](screening.md) — the brief's opening marker; [planner](planner.md) — the brief's opening marker; [prover](prover.md) — the brief's opening marker; [message-responder](message-responder.md) — the brief's opening marker |
 | `a2eead8de887` | 246 | [checkin](checkin.md) — tool transcript_read; [case-checkin](case-checkin.md) — tool transcript_read |
+| `a83befa8f224` · `(*turn).snapshot` | 192 | [project-agent](project-agent.md) — board status; [tell-read](tell-read.md) — board status; [plan-question](plan-question.md) — board status |
 | `aa816068db3d` · `prompts.Build` | 4213 | [coding](coding.md) — the profile's texts; [message-responder](message-responder.md) — the profile's texts |
 | `b08a8bb42600` · `AGENTS.md` | 245 | [coding](coding.md) — AGENTS.md; [message-responder](message-responder.md) — AGENTS.md |
+| `b12c62296c06` · `(*turn).offered` | 441 | [project-agent](project-agent.md) — tool session_search; [plan-question](plan-question.md) — tool session_search |
 | `bd8411b368e7` · `gateway.Server.toolServer` | 573 | [coding](coding.md) — tool factory-tools_request_info; [message-responder](message-responder.md) — tool factory-tools_request_info |
+| `be15a5182ac0` · `(*turn).offered` | 343 | [project-agent](project-agent.md) — tool card_step; [plan-question](plan-question.md) — tool card_step |
 | `c17c7251b1ac` | 280 | [checkin](checkin.md) — tool transcript_search; [case-checkin](case-checkin.md) — tool transcript_search |
 | `c71a45397eec` · `gateway.Server.toolServer` | 876 | [coding](coding.md) — tool factory-tools_delegate; [message-responder](message-responder.md) — tool factory-tools_delegate |
 | `c76be33b7e2d` · `gateway.Server.toolServer` | 523 | [coding](coding.md) — tool factory-tools_request_tool; [message-responder](message-responder.md) — tool factory-tools_request_tool |
+| `c94b39f65d7e` · `(*turn).offered` | 210 | [project-agent](project-agent.md) — tool board_digest; [tell-read](tell-read.md) — tool board_digest |
 | `d309f14ed39e` | 617 | [architect](architect.md) — tool inspect; [architect-audit](architect-audit.md) — tool inspect |
+| `d587ce35214a` · `(*turn).offered` | 282 | [project-agent](project-agent.md) — tool find_cards; [tell-read](tell-read.md) — tool find_cards |
 | `dcc3a724fb08` | 319 | [project-agent](project-agent.md) — tool tree; [research](research.md) — tool tree |
 | `dcf7fe72b2ca` · `opencode 1.19.6` | 830 | [coding](coding.md) — tool read; [screening](screening.md) — tool read; [planner](planner.md) — tool read; [prover](prover.md) — tool read; [message-responder](message-responder.md) — tool read |
 | `dea8bdfa5db5` · `gateway.Server.toolServer` | 995 | [coding](coding.md) — tool factory-tools_escalate; [prover](prover.md) — tool factory-tools_escalate; [message-responder](message-responder.md) — tool factory-tools_escalate |
@@ -228,9 +249,14 @@ Blocks several agents carry byte for byte, by content hash:
 | `e32e47cfb17a` · `ToolsLine` | 77 | [coding](coding.md) — the tools line; [planner](planner.md) — the tools line; [prover](prover.md) — the tools line; [message-responder](message-responder.md) — the tools line |
 | `e3dec7e1b527` | 358 | [project-agent](project-agent.md) — tool web_search; [research](research.md) — tool web_search |
 | `e8aa08956c3f` · `gateway.Server.toolServer` | 1017 | [coding](coding.md) — tool factory-tools_file_repro; [message-responder](message-responder.md) — tool factory-tools_file_repro |
+| `eada6c705359` · `(*turn).offered` | 285 | [project-agent](project-agent.md) — tool plan; [plan-question](plan-question.md) — tool plan |
 | `ee015ae00301` · `gateway.Server.toolServer` | 525 | [coding](coding.md) — tool factory-tools_request_cut; [message-responder](message-responder.md) — tool factory-tools_request_cut |
+| `f16b15f48877` · `(*turn).offered` | 496 | [project-agent](project-agent.md) — tool costs; [tell-read](tell-read.md) — tool costs |
 | `f38fce964f73` | 31 | [project-agent](project-agent.md) — the human's message; [vision](vision.md) — the agent's ask |
+| `f3b10df84b59` · `factoryd.CaseTurnLine` | 64 | [plan-question](plan-question.md) — the turn's time; [case-last-call](case-last-call.md) — the turn's time |
 | `f411a81ef49c` · `gateway.Server.toolServer` | 495 | [coding](coding.md) — tool factory-tools_manual; [message-responder](message-responder.md) — tool factory-tools_manual |
+| `f42639da90ef` · `(*turn).offered` | 311 | [project-agent](project-agent.md) — tool card; [tell-read](tell-read.md) — tool card; [plan-question](plan-question.md) — tool card |
+| `fb234dbb5ca7` · `(*turn).offered` | 620 | [project-agent](project-agent.md) — tool read_reply; [tell-read](tell-read.md) — tool read_reply; [plan-question](plan-question.md) — tool read_reply |
 
 ## The factory at a glance
 
@@ -271,6 +297,8 @@ graph LR
   end
   subgraph the-human["the human's page"]
     case-checkin["case-checkin"]
+    architect["architect"]
+    architect-audit["architect-audit"]
     card-editor["card-editor"]
     human["the human"]
   end
@@ -282,6 +310,9 @@ graph LR
     title["title"]
     compact["compact"]
     vision["vision"]
+    tell-read["tell-read"]
+    plan-question["plan-question"]
+    case-last-call["case-last-call"]
   end
   deploy["merge and deploy"]
   follow-liveness["follow-liveness"]
@@ -318,4 +349,7 @@ graph LR
   project-agent -.-> research
   project-agent -.-> attachment-digest
   project-agent -.-> read-digest
+  project-agent -.-> tell-read
+  project-agent -.-> plan-question
+  project-agent -.-> case-last-call
 ```
