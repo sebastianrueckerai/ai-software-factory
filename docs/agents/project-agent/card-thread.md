@@ -5,7 +5,7 @@
 - agent: project-agent
 - moment: card-thread
 - card: `sf/ai-software-factory-code#1805` (the store holds no card-bound thread; the thread below is controller's, number 5)
-- pins: code `7bd47a0bbf848c3ad7b83e9bf63ef3843eff24ff`, policy `68cdf7a015a4`, harness `opencode 1.19.6`
+- pins: code `4ae4af753de8783499cbdf2ed7a96a165d4ad596`, policy `c98fc6060a5b`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -855,7 +855,6 @@ Sandbox images: none; every card runs the factory image.
 - `give_room`
 - `hold_card`
 - `release_hold`
-- `read_doc`
 - `notes_read`
 - `notes_write`
 - `active_threads`

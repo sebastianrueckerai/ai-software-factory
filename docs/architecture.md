@@ -3066,6 +3066,9 @@ attachment and absent otherwise. The chat's `steer` is gone, since
 `tell_card` routes a text to a running session by the card's state, and
 `card_history` became `history` with a `task_id`.
 
+A project that names no document repository (`chat.doc_repo`) is offered none
+of `read_doc`, `write_doc` and `show_doc`, and its researcher neither.
+
 **A token's turns.** A chat token (5.6) drives the same turn path as the
 browser, as the human, through five tools. Each runs on the token's project
 and answers JSON.
@@ -3387,7 +3390,9 @@ the history and every depth come through a tool. What each part does:
   project seeded before the template change kept its old CI, and a fork's
   pull-request run could reach staging on 8080, without secrets. Since
   Stage 17 template updates reach existing projects (5.1), and staging
-  admits only the project's smoke runner on 8080 (7.1).
+  admits only the project's smoke runner on 8080 (7.1). The template's stub
+  says that a server which checks no token gets a write with no token, so no
+  human stores a Secret that nothing reads.
   In the exit test the deploy card's Secret reached CI only after an
   operator named it in the project file, the gap the fix round closed.
 - **Budgets by size** (5.3): small 2, medium 5 and
@@ -3674,7 +3679,11 @@ judgment: the wake names the revision's other open questions, and one
 `answer` call answers every question the agent decides, each in its
 `answers` list. An answer the list holds stands when another entry is
 refused for its own reason. An answer with a decision and no question
-decides the confirmation.
+decides the confirmation. The statement of each case of a revision that
+answers a replan names the request first: who asked, when, and the words. An
+`answer` that carries both an action and a hold-out gets one refusal that
+names both call forms. On a human card's case, `text` that equals a choice's
+label or value takes that choice.
 
 **The merge attempt** (Sebastian, 2026-11-03). A pull request that
 misses an auto-merge condition writes an approval row, and until
@@ -5422,7 +5431,11 @@ the CI spawner has not yet written.
 A job whose build machine is gone gets a death record too, class `platform`,
 rule `machine_gone`. The CI spawner stores it, cancels the job's run and runs
 again by code once, with no card: on main the chain poller does it, on a pull
-request the checks gate. A cancelled run on main is red at once. A stalled
+request the checks gate. A cancelled run on main's head is red at once. A run
+cancelled on a commit main has left is no red, since Forgejo cancels the
+unfinished run when a newer push arrives. The poller reads main's head after
+the run list, files no card and runs nothing again for such a run, and its
+cards take the verdict of the first later run. A stalled
 head, one pending past its bound, files the stall card with the answers Look
 again and Dismiss, and runs nothing again.
 
@@ -5671,7 +5684,9 @@ sizing task, as it has one screening task.
   it keys on the test and the two contents the gate compared, so a settled
   flag stays settled while they stand. A gate's runner pod that finds no room
   ends its activity, and the gate waits for a node in its own step with no
-  bound, as the proofs at main do. While a plan's prover waits for a place,
+  bound, as the proofs at main do. The wait is a `gate_room` timeline step
+  whose `wait_s` is its seconds. The criteria gate's record names the seconds
+  of the sandbox's setup, of the pod's start and of the proofs' run. While a plan's prover waits for a place,
   its card offers Close, and a queued screening does too. A hold-out dropped
   whose test a card's gate opened leaves that card's branch at the card's
   next session: the worker removes the file when its content is the opened
