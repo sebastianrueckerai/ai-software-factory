@@ -4,7 +4,7 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `a04eb6590e5793ca30d1e391be3242bfc5a73a44`; every permalink points there.
+- code SHA `7578c9e35f7efe1e78444c8241257d4236368ee1`; every permalink points there.
 - policy `5c01ccde5462`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
@@ -22,7 +22,7 @@ The table counts each agent's first request: every word the model reads before i
 | [coding](coding.md) | `small` | 25 | 2686 | 715 | 0 | 853 | 1118 |
 | [screening](screening.md) | `small` | 6 | 755 | 252 | 0 | 370 | 133 |
 | [planner](planner.md) | `big` | 21 | 1786 | 341 | 0 | 340 | 1105 |
-| [prover](prover.md) | `big` | 9 | 1213 | 487 | 0 | 478 | 248 |
+| [prover](prover.md) | `big` | 9 | 1231 | 487 | 0 | 496 | 248 |
 | [message-responder](message-responder.md) | `small` | 25 | 3780 | 715 | 1044 | 903 | 1118 |
 | [checkin](checkin.md) | `big` | 10 | 855 | 0 | 0 | 455 | 400 |
 | [case-checkin](case-checkin.md) | `big` | 10 | 1101 | 0 | 71 | 471 | 559 |
@@ -34,7 +34,7 @@ The table counts each agent's first request: every word the model reads before i
 | [judgement](judgement.md) | `big` | 1 | 86 | 0 | 0 | 63 | 23 |
 | [delta-planner](delta-planner.md) | `big` | 1 | 258 | 0 | 0 | 143 | 115 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 195 | 0 | 0 | 142 | 53 |
-| [proof-judgment](proof-judgment.md) | `big` | 1 | 434 | 0 | 0 | 361 | 73 |
+| [proof-judgment](proof-judgment.md) | `big` | 1 | 453 | 0 | 0 | 345 | 108 |
 | [answer-screener](answer-screener.md) | `big` | 1 | 169 | 0 | 0 | 147 | 22 |
 | [track](track.md) | `big` | 1 | 102 | 0 | 0 | 93 | 9 |
 | [thin-issue](thin-issue.md) | `big` | 1 | 111 | 0 | 0 | 87 | 24 |
@@ -67,7 +67,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [coding](coding.md) | 23170 | 4613 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
 | [screening](screening.md) | 6172 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [planner](planner.md) | 18047 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
-| [prover](prover.md) | 10382 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
+| [prover](prover.md) | 10464 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [message-responder](message-responder.md) | 29235 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
 | [checkin](checkin.md) | 6886 | 511 | the statement, the answer deadline, the parent session's tail |
 | [case-checkin](case-checkin.md) | 9158 | 1651 | the statement, the card's life, the calls left and the answer's due time |
@@ -79,7 +79,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [judgement](judgement.md) | 717 | 192 | the criterion's prompt, the artifact |
 | [delta-planner](delta-planner.md) | 2416 | 623 | the delta call's facts, the spec |
 | [holdout-proposer](holdout-proposer.md) | 1624 | 384 | the hold-out call's facts, the spec |
-| [proof-judgment](proof-judgment.md) | 3051 | 1007 | the judgment's facts |
+| [proof-judgment](proof-judgment.md) | 3224 | 1120 | the judgment's facts |
 | [answer-screener](answer-screener.md) | 1217 | 193 | the screening call's facts, the answer between markers |
 | [track](track.md) | 778 | 98 | the card's issue |
 | [thin-issue](thin-issue.md) | 783 | 98 | the card's issue |

@@ -5580,22 +5580,27 @@ sizing task, as it has one screening task.
   running stage, its cards so far and the stages ahead: every test runs
   at the running stage's gate, so it reaches nothing of a stage ahead.
   The session files its tests through `file_proofs`, one or more a call,
-  and the call checks each entry on its own in seconds. A refused entry
-  names its finding and changes no row, and a stored proof is never filed
-  again. Once the plan owes the session nothing more, factoryd ends it.
+  and the call checks each entry on its own in seconds, for what the
+  prover can correct: a path outside a proofs directory, a suite that does
+  not hold its path, a Go file that does not parse or declares no test of
+  the declared name. A refused entry names its finding and changes no row,
+  and a stored proof is never filed again. Once the plan owes the session nothing more, factoryd ends it.
   The prover's workflow then runs the filed tests at main in a runner
-  pod: a hold-out's test must fail there, and a judgement's or a human's
-  test must write its artifact. Each test that fits is stored at once. A
-  test sent back starts the prover's next session with its finding, three
-  runs per proof and revision at most, and a proof whose third run still
-  does not fit is stored flagged in `plan_proofs` and opens at the gate
-  without a blind try. A criterion's stored proof stands while the plan
+  pod, once. The result there is a fact on the row: failed, passed or did
+  not build, since main holds none of the stage's later cards. Every test
+  is stored at once with its result and runs blind at the gate. The
+  prover's next session starts only for a proof no session filed. A
+  criterion's stored proof stands while the plan
   keeps its claim, inputs and expected numbers, and a replan that changes
   them owes it again. Once the plan owes nothing, or its prover ended for
   good, a review model judges the stored tests against the plan's stages
   up to the running one and their cards in one call (`proof-judgment`):
   `can_pass`, `cannot_pass` with its blocker, or `unclear`. A test that
-  needs a stage ahead cannot pass. A criterion's test the cards cannot pass
+  needs a stage ahead cannot pass. For a test that passed at main it also
+  answers `asserts`: `claim`, or `nothing` when the test would pass
+  whatever the code did. The gate waits for that answer, runs the test
+  blind on `claim`, and opens the test with no blind try on `nothing`, or
+  when the judgment ended without an answer after three failed calls. A criterion's test the cards cannot pass
   replans the plan once, and a hold-out's climbs the ladder to the project
   agent. An opened hold-out that the integration card's sessions cannot
   make pass is offered for a drop in the card's check-in ask, "Drop what
@@ -5624,8 +5629,8 @@ sizing task, as it has one screening task.
   `CHECK_REPORT=<path> bash check test <suite> [<name>]`, one report line
   per entry. The JUnit report's reading knows four outcomes, passed,
   failed, missing and skipped, and no report besides: skipped is never
-  met. A green stored test meets its criterion or hold-out blind. Any other outcome
-  opens the test, a finding that hands the builder its code and its
+  met. A green stored test meets its criterion or hold-out blind. Any other outcome,
+  a test that does not build at the head included, opens the test, a finding that hands the builder its code and its
   output, and an opened test runs by suite and name at every later head.
   Each verdict is a row of source `gate`, blind or open. A judgement
   criterion is one model call per run, over the artifact a test wrote,
