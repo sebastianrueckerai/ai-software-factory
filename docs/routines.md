@@ -23,7 +23,7 @@ More runs on a clock without filing cards: the hourly reconcile, the daily rever
 - The autonomy plan, decision 2: the agent never invents tasks. A routine is the factory's, not the agent's. A human writes it through the chat.
 - Architecture 5.6, "Settings read-only": the Policy page shows the commit in force, and a change is a commit. Roadmap 239: a level change lands as the approver's pull request on the project file.
 - Roadmap 239: the inbox is the one thread the factory speaks in uninvited, one poke per state change, with a decider line when the agent acted on its own. Roadmap 145: routine agent activity never notifies, the pulse covers it.
-- One roll is open per repository, and a newer set folds into it. A human's close of a template update stands until the render changes, and a template update whose card failed is filed again once.
+- One roll is open per repository, and a newer set folds into it. A human's close of a template update stands until the render changes, and a template update whose card failed, or whose card the project agent closed, is filed again once.
 - Every read the console offers is a read tool of the chat.
 - [goal.md](goal.md): immutable and re-seedable end to end, and modern development practice without half measures.
 

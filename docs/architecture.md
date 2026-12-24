@@ -1643,7 +1643,8 @@ app registered live after roll 44aa5cc:
   `deploy/`, adds `deploy/smoke.sh` only when main lacks it, merges main
   into a pull request that no longer merges, and leaves a person's close
   without a merge standing until the render changes. A template update
-  whose card failed is filed again once. The merge queue's sync
+  whose card failed, or whose card the project agent closed with no person's
+  word, is filed again once. The merge queue's sync
   updates the pull request's branch as the owner of its fork,
   `factory-projects`, since the bot has no write right there. The pull
   request passes the project's normal gates. Live, the pass opened
@@ -4934,6 +4935,13 @@ of the table's default, else the policy's `default`, else 120 seconds:
 | Merge | 90 | One API call under a 2-minute timeout, so the first default of 300 s could never fire |
 | every other activity | 120 | One API call each, seconds |
 
+The bound of a gate that runs in a runner pod (reproduction, criteria, proofs)
+measures the run, from the moment the pod starts. While the pod waits for a
+node or for its start, `GateWatch`'s clock for that run stops, and the trip is
+armed again for what is left of the bound. A wait for a node is no run: no
+model is asked about it, and the card in review shows it in the words of a
+queued session's wait ("waits for a node:" and the resource no node has free).
+
 `GateWatch` writes a `gate_bound` alert (8) for each attempt still running
 at its bound. Only the six long gates, RunSession, WaitChecks,
 GateReproduction, ModelReview, GateAudit (since Stage 10) and Merge, go on to the supervisor: the short gates' 2-minute timeout ends before a supervisor answer
@@ -5053,7 +5061,11 @@ that holds wins.
    session's own later kill.
 6. `disruption` (`platform`): the pod carries a `DisruptionTarget`
    condition: a preemption, a taint eviction, an eviction request, a pod
-   cleanup or a kubelet stop.
+   cleanup or a kubelet stop. A pod already gone holds no condition, so the
+   scheduler's `Preempted` event and the taint manager's
+   `TaintManagerEviction` event name the cause instead, and the short phrase
+   says why Kubernetes stopped the pod. A deletion that Kubernetes names no
+   cause of stays a deletion outside the factory.
 7. `gone_after_restart` (`platform`): the pod was gone when factoryd came
    back from a restart.
 8. `deleted` (`platform`): the pod was gone or deleting, and factoryd did
@@ -5210,7 +5222,9 @@ nodes' admin key and no agent holds a direct credential. The pass runs each
 minute and files the card itself, not through a SigNoz alert, because the
 alert webhook routes by the namespace's project and factoryd's namespace
 would put a Talos problem on the code project's agents. Deaths that a cold
-start explains do not count.
+start explains do not count, and neither does a CI job's pod that the
+scheduler preempted for a pod of higher priority: the priority classes rank
+a CI pod below every platform pod, so the scheduler may take its place.
 
 ## 7. Chunk 5: verification and delivery
 
@@ -5468,7 +5482,10 @@ sizing task, as it has one screening task.
   own approvers: only Sebastian approves its merge (5.6). A forbidden class fails an agent's task and closes the pull
   request. A pull request factoryd opened itself (a template update, a
   schema copy, a GitHub sync, a revert) has no agent, so its forbidden
-  paths go to a human's approval that names them (roadmap 261).
+  paths go to a human's approval that names them (roadmap 261). A class whose
+  outcome is `forbidden` counts as a human class, so that approval is the
+  human's whole: the project agent can only hand it up, since a denial would
+  close the pull request and end its card with no person's word.
   Through Stage 7 every other class needed a human's approval. The globs are
   path-generic, so a project's migrations and deploy
   manifests class like the factory's own: `**/migrations/**` is
@@ -5854,7 +5871,9 @@ goes back to the agent on backlog 70's path, red checks after a sync go
 back with the prefix "after main was merged in:", and either way the task
 leaves the queue. `LeaveQueue` runs on every exit and in `Finish`, and the
 heal pass signals every queue's head once a minute. Review and audit are
-not run again, since the agent's diff is unchanged. On the exit test 15
+not run again, since the agent's diff is unchanged. When main's new commits touch no file of the pull request, the
+checks that passed on the old head hold for the synced head. Red checks that went to the card run again on the
+synced head, and its own checks decide the request. On the exit test 15
 pull requests merged through the queue and no two turns overlapped. Six
 were synced and re-checked: two web cards editing the same routes file
 merged cleanly after a sync, and one sync's re-run caught an image that
