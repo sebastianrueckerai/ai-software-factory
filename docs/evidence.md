@@ -36,7 +36,7 @@ A big request is measured and split, each criterion states its claim before any 
 |---|---|---|---|
 | A big request splits into a plan of dependent cards: whoever files a card decides its track, and the track step sends an issue filed with no track to the planner when the label model reads it as plan work, where the process has a plan track | `internal/factoryd/gates_trackstep.go`, `internal/taskflow/intake.go`, `internal/factoryd/planning_plan.go` | `internal/gates/trackstep_test.go`, `internal/planning/tracks_test.go` | Stage 11: a spec card became ten planned cards and a deployed link shortener. 2026-10-30: two cards filed by the chat were sized live (large, medium) and switched to the plan track; the large plan filed ten cards |
 | Criteria carry an id, a kind and the fields of their kind, and the criteria gate runs each criterion's test and each invariant suite on the assembled feature, reading the JUnit report of the project's own check | `internal/factoryd/gates_criteria.go`, `internal/factoryd/gates.go` (readJUnit), `cmd/agent-worker/repro.go` | `internal/gates/carriedtests_test.go`, `internal/gates/reading_test.go`, `internal/proofs/filing_test.go`, `cmd/agent-worker/repro_test.go` | not yet |
-| The builders never see a criterion's test before the gate has run it once: a prover session writes it on main, and it is stored outside every workspace | `internal/factoryd/proofs_prover.go`, `internal/factoryd/gates_criteria.go` | `internal/proofs/filing_test.go`, `internal/proofs/prover_pass_test.go`, `internal/gates/open_proofs_test.go` | not yet |
+| The builders never see a hidden test before the gate has run it once: a prover session writes one on main for each kept extra promise, and the test that writes each judgement and human criterion's artifact, and each is stored outside every workspace | `internal/factoryd/proofs_prover.go`, `internal/factoryd/gates_criteria.go` | `internal/proofs/prover_loop_test.go`, `internal/proofs/filing_test.go`, `internal/gates/blindproofs_test.go`, `internal/gates/open_proofs_test.go` | not yet |
 | A card started on an older spec cannot merge | `internal/factoryd/planning_plan.go` (ErrStalePlan) | `internal/gates/planrev_test.go` | not yet |
 
 ## 4. Nothing merges unproven
@@ -59,7 +59,7 @@ An issue with a reproduction becomes a card, and the gate proves the fault and t
 |---|---|---|---|
 | A Forgejo issue becomes a card within a minute, and a heal pass catches a lost webhook | `internal/intake/intake.go`, `internal/intake/healpass.go` (HealPass) | `internal/intake/issue_cards_test.go`, `internal/intake/healpass_test.go` | Scene 33: the lab filed an issue on the scene's repository for real, card 126 |
 | The reproduction gate runs the repro at the base commit and at the head | `internal/factoryd/workflow_stages.go`, `internal/taskflow/stages.go`, `cmd/agent-worker/repro.go` | `internal/gates/reproduction_test.go`, `cmd/agent-worker/repro_test.go` | Scene 33: base_exit 1, exit 0, merged |
-| An outsider's issue is screened for injection before any session runs | `internal/factoryd/workflow_stages.go` (ScreenSuspect), `internal/sanitize` | `internal/taskflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
+| An outsider's issue is screened for injection before any session runs | `internal/taskflow/intake.go` (screen), `internal/sanitize` | `internal/taskflow/screening_test.go`, `internal/ladder/sanitize_test.go` | not yet |
 
 ## 6. Live software feeds back
 

@@ -9,7 +9,7 @@ Two clocks lived as Go constants, and nothing in the console showed them. Both a
 | Clock | Rhythm | What it files | Where |
 |---|---|---|---|
 | The weekly upstream card | 7 days after the last filing, none while one is open | A human card, "Weekly bump of the pinned outside inputs", on the code repository, author factoryd | `internal/factoryd/upstream.go`, run by the roller's poll |
-| The template pass | 5 minutes after factoryd starts, then hourly and on each new configuration version | A "Template update" pull-request card per project whose render differs | `internal/factoryd/templateupdate.go`, run by the registrar |
+| The template pass | 5 minutes after factoryd starts, then hourly and on each new configuration version | A "Template update" pull-request card per project whose render differs | `internal/projects/templateupdate.go`, run by the registrar |
 
 Both were decided in the roadmap (165, 187, 203, 242) and both surprised. The template pass filed eight cards at once on 2026-10-13, and every one failed at intake (old item 260). The weekly card's rhythm drifts, since it counts from the last filing and not from a clock time. Both clocks were timers in a goroutine's memory: a restart moved them, and no record said when the next run was.
 
@@ -20,10 +20,10 @@ More runs on a clock without filing cards: the hourly reconcile, the daily rever
 - [layers.md](layers.md): "Everything whole-repository or model-driven is its own card at a checkpoint: scheduled, triggered by a signal, or started by hand. Never per card." And: "Periodic cards: the missing primitive for checkpoints. An audit at a checkpoint is a routine that files a card to run its brief, and the clock is process config." Primitives are code, compositions are data.
 - Roadmap 225: chat shapes work, the roadmap holds intentions, the board shows commitments. A queue holds work waiting for capacity, never for a decision. Whoever files a card sets its track.
 - Roadmap 205: the roadmap is never a scheduler input.
-- The autonomy plan, decision 2: the agent never invents tasks. A routine is the factory's, not the agent's. A member writes it through the chat.
+- The autonomy plan, decision 2: the agent never invents tasks. A routine is the factory's, not the agent's. A human writes it through the chat.
 - Architecture 5.6, "Settings read-only": the Policy page shows the commit in force, and a change is a commit. Roadmap 239: a level change lands as the approver's pull request on the project file.
 - Roadmap 239: the inbox is the one thread the factory speaks in uninvited, one poke per state change, with a decider line when the agent acted on its own. Roadmap 145: routine agent activity never notifies, the pulse covers it.
-- One roll is open per repository, and a newer set folds into it. A human's close of a template update stands until the render changes.
+- One roll is open per repository, and a newer set folds into it. A human's close of a template update stands until the render changes, and a template update whose card failed is filed again once.
 - Every read the console offers is a read tool of the chat.
 - [goal.md](goal.md): immutable and re-seedable end to end, and modern development practice without half measures.
 

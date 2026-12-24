@@ -1245,7 +1245,11 @@ the answers to its questions, change requests, replan notes and messages
 to its running planner. Words that came through the chat are the
 project agent's writing and never join, nor does a model's. When a
 revision changes the spec, `RequestPlan` compares the change with the
-intent in one label step, `intent-check`, and stores the label
+intent in one label step, `intent-check`. The step reads each change
+with its text before and after (a criterion's promise, a stage's title
+and summary, the outcome, the glossary entries), the outcome and the
+stages' titles to place it, and none of the criteria the change leaves
+alone. It stores the label
 (`inside`, `narrows`, `widens` or `contradicts`). `inside` asks nobody.
 Any other label, or a check that gave none, adds a question only a human
 answers, at full auto too: "Plan “X” narrows what was asked. Keep the
@@ -1355,7 +1359,10 @@ at the call, and the session answers a finding with the tool
 item is one of a file's line at the head or at main, a path or a text the
 ref lacks, a line of the session's record, a step of the card or a check's
 result, and code reads each when it is filed. Each answer is a
-`finding_answer` step on the card. The next review reads the answers its
+`finding_answer` step on the card. The session's hand-in is refused while
+an open finding of the last review has no answer since that review, and the refusal
+names each by its id and the call `answer_finding`. A refutation by the
+check-in or a rung counts as an answer. The next review reads the answers its
 last round's findings got and rules on each of those findings by its id.
 A finding the review keeps against a refutation whose evidence code read
 goes to a human once, as the findings-repeated ask, which offers
@@ -1635,7 +1642,10 @@ app registered live after roll 44aa5cc:
   `job-env-audit` refuses that. The pass writes only `.forgejo/` and
   `deploy/`, adds `deploy/smoke.sh` only when main lacks it, merges main
   into a pull request that no longer merges, and leaves a person's close
-  without a merge standing until the render changes. The pull
+  without a merge standing until the render changes. A template update
+  whose card failed is filed again once. The merge queue's sync
+  updates the pull request's branch as the owner of its fork,
+  `factory-projects`, since the bot has no write right there. The pull
   request passes the project's normal gates. Live, the pass opened
   uptime's and hello-import's pull requests and, once the template moved
   the smoke job to a runner of its own (7.1), uptime2's, which merged.
@@ -5334,10 +5344,16 @@ surely as a real defect, and factoryd cannot tell them apart: Forgejo
 15.0.9 serves no job log over its API, and the image build also fails on a
 real Dockerfile error. So a blind re-run would double every real red.
 Instead, when a session leaves the head as it was and the same head fails
-its checks again, factoryd runs them once more, once per head, by an
-empty commit on the bot's branch through Forgejo's contents API
-(`RerunChecks`), before the findings go back to the agent; a re-run's own
-head is never re-run. Change id `checks-rerun`. The case that asked for it
+its checks again, factoryd runs them once more, once per head
+(`RerunChecks`), before the findings go back to the agent. It re-runs
+the head's red jobs on the head itself, once per job, and makes an empty
+commit on the bot's branch only when no red job can run again. A re-run's
+own head is never re-run. Change id `checks-rerun`. When a card's
+check-in finds that a red check failed for a cause outside the repository
+(the runner, the cluster or a service the job reaches), it hands up with
+the reason kind `outside_repository`. Rung 0 then runs the head's red
+checks again, once per head, and asks nobody. The same stop on the same
+head after that re-run is the human's. The case that asked for it
 came up live: the lane's first filing of the fix held the whole change in
 its first session, its image build failed twice on one head, and the next
 sessions circled until the controller pushed that empty commit by hand and
@@ -5539,20 +5555,34 @@ sizing task, as it has one screening task.
   before the merge. Once the foundation card of the stage a plan cuts has merged,
   or at once for a stage without one, the criteria sweep opens a prover
   task, a report task of the plan, source and class `prover`. Its session
-  writes one hidden test per kept extra promise (hold-out), and one test
-  per judgement and human criterion that writes the criterion's artifact,
-  and files the set through `file_proofs`. The call checks the set's
-  shape in seconds. A filing of the right shape is stored and ends the
-  session. The prover's workflow then runs each test at main in a runner
+  writes the proofs the plan owes: one hidden test per kept extra promise
+  (hold-out), and one test per judgement and human criterion that writes
+  the criterion's artifact, each with no standing stored proof. That owed
+  list is the one list the prover's guide shows, the filing checks and
+  the store counts. The guide opens with the plan's store and names the
+  running stage, its cards so far and the stages ahead: every test runs
+  at the running stage's gate, so it reaches nothing of a stage ahead.
+  The session files its tests through `file_proofs`, one or more a call,
+  and the call checks each entry on its own in seconds. A refused entry
+  names its finding and changes no row, and a stored proof is never filed
+  again. Once the plan owes the session nothing more, factoryd ends it.
+  The prover's workflow then runs the filed tests at main in a runner
   pod: a hold-out's test must fail there, and a judgement's or a human's
-  test must write its artifact. A run with findings starts the prover
-  again with them, three runs per revision at most, and what still does
-  not fit is stored flagged in `plan_proofs` and opens at the gate without
-  a blind try. A review model then judges the stored tests against the
-  plan's cards in one call (`proof-judgment`): `can_pass`, `cannot_pass`
-  with its blocker, or `unclear`. A criterion's test the cards cannot pass
+  test must write its artifact. Each test that fits is stored at once. A
+  test sent back starts the prover's next session with its finding, three
+  runs per proof and revision at most, and a proof whose third run still
+  does not fit is stored flagged in `plan_proofs` and opens at the gate
+  without a blind try. A criterion's stored proof stands while the plan
+  keeps its claim, inputs and expected numbers, and a replan that changes
+  them owes it again. Once the plan owes nothing, or its prover ended for
+  good, a review model judges the stored tests against the plan's stages
+  up to the running one and their cards in one call (`proof-judgment`):
+  `can_pass`, `cannot_pass` with its blocker, or `unclear`. A test that
+  needs a stage ahead cannot pass. A criterion's test the cards cannot pass
   replans the plan once, and a hold-out's climbs the ladder to the project
-  agent. The hold-outs are claims with numbers that a proposer model
+  agent. An opened hold-out that the integration card's sessions cannot
+  make pass is offered for a drop in the card's check-in ask, "Drop what
+  cannot pass". The hold-outs are claims with numbers that a proposer model
   writes after a revision for the criteria no earlier decided round asked
   about: a round is decided when its confirmation was answered or one of
   its promises kept or dropped. So each criterion is asked about once, and
@@ -5562,7 +5592,12 @@ sizing task, as it has one screening task.
   keeps or drops each, and can drop a kept one later with a reason. The
   planner reads their claims, named `holdout-<idx>`, and their tests stay
   out of every planner and builder read until they ran once at the gate,
-  and public once opened: no audit, no hidden rewrite. On the head
+  and public once opened: no audit, no hidden rewrite. While the plan
+  owes a proof its prover may still store, the criteria gate runs no test
+  and waits. Rung 0 holds that wait's case (`wait_on_proofs`), checks it
+  each minute and asks no rung above it. Once no owed proof can still
+  come, it takes the card's head through the gates again, and a proof no
+  prover stored is held unmet with the reason. On the head
   of a stage's integration card or a delta card the gate runs, for every
   current criterion of the plan, an earlier stage's too, the cards' tests
   from the tree, every stored test and every invariant suite in one sandbox, through the
@@ -5811,7 +5846,9 @@ project}` a task at the approval stage enters its project's queue, a row in
 through the approval wait and the merge: syncing before the approval keeps
 `dismiss_stale_approvals` from asking the human twice. At the head,
 `SyncWithMain` merges `main` into the pull request through Forgejo's
-update endpoint as the bot when `main` has moved, and the checks run again
+update endpoint as the owner of the head's fork (the bot, or
+`factory-projects` for a template update, and any other fork is refused)
+when `main` has moved, and the checks run again
 on the new head, recorded as factoryd's own move. A 409 is a conflict and
 goes back to the agent on backlog 70's path, red checks after a sync go
 back with the prefix "after main was merged in:", and either way the task

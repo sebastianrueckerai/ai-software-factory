@@ -11,7 +11,7 @@ The landing page, with a three-minute film and a short clip per feature, is in [
 ## How a card runs
 
 1. **Roadmap:** linked Markdown in your repository.
-2. **Spec:** each criterion states its claim and its numbers before the code exists. You confirm the spec, and a separate session writes the tests.
+2. **Spec:** each criterion states its claim and its numbers before the code exists. You confirm the spec. Each card writes the tests of its criteria, and a separate session writes hidden tests for the extra promises you keep.
 3. **Cards:** the planner files them in dependency order.
 4. **Sandbox:** the agent works in a throwaway gVisor pod with no credentials and no internet.
 5. **Pull request:** the factory pushes, not the agent.
