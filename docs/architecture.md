@@ -5667,8 +5667,9 @@ sizing task, as it has one screening task.
   good, a review model judges the stored tests against the plan's stages
   up to the running one and their cards in one call (`proof-judgment`):
   `can_pass`, `cannot_pass` with its blocker (`outside_the_plan`,
-  `contradicts_the_plan`, `broken_test` or `beyond_the_claim`, a test that
-  asserts what its claim does not say), or `unclear`. A test that
+  `contradicts_the_plan`, `broken_test`, a test that fails through an error of
+  its own on code that meets its claim, or `beyond_the_claim`, a test that
+  checks more than its claim says), or `unclear`. A test that
   needs a stage ahead cannot pass. For a test that passed at main it also
   answers `asserts`: `claim`, or `nothing` when the test would pass
   whatever the code did. The gate waits for that answer, runs the test
@@ -5677,7 +5678,8 @@ sizing task, as it has one screening task.
   judged `cannot_pass` with `broken_test` or `beyond_the_claim` goes back to
   its writer, the prover, once: its row is owed again (state `okayed`, the
   column `repairs` counts), the event `proofs_sent_back` names it by its id,
-  and the prover's brief carries the judgment's reason and recommendation.
+  and the prover's brief carries the test's code, which the prover's clone of
+  main never held, and the judgment's reason and recommendation.
   The prover files the test again and the judgment runs on it again. In that
   round the test reaches neither the planner nor the ladder, the gates wait
   on it as on a proof not stored, and the monitor flag `proofs_missing` does
@@ -5685,10 +5687,22 @@ sizing task, as it has one screening task.
   opens with no blind try, a test beyond its claim is taken as one the cards
   contradict, so a criterion's replans the plan once, and a hold-out's climbs
   the ladder to the project agent, as the monitor flag `proof_cannot_pass`
-  says. An opened hold-out that the integration card's sessions cannot
+  says. A proof judged again after its repair that climbs gets its own flag
+  key, the proof's id with its repairs, so its ask comes again. The monitor
+  opens no second case for a flag whose case was answered between the
+  pass's read and its open: a pass that read a live case on the key finishes
+  that case and opens none. An opened hold-out that the integration card's sessions cannot
   make pass is offered for a drop in the card's check-in ask, "Drop what
   cannot pass" (`drop_promise`), which takes a `holdouts` list of the extra
-  promises it drops. The drop's result names a promise a criteria gate found met by its
+  promises it drops. The ask has a second answer for the project agent
+  (rung 2) and a human (rung 3, "Send the tests back"): `return_test`
+  sends the tests of the extra promises it names in `holdouts` back to the
+  prover, their writer, with a required note. The project agent never reads
+  a hold-out's test, so the writer is the one that can check it. The prover's
+  next brief carries the note. A test goes back once. The answer refuses a
+  test that went back already, a dropped promise, a test open at the gate and
+  a promise with no stored test, each with the state and the fitting
+  answer. The drop's result names a promise a criteria gate found met by its
   number, "holdout N". The monitor flags an opened test of the plan that changed
   after the plan was confirmed. The flag is keyed on the test and its two
   contents, so the same change is raised once and not on each push. The
