@@ -14,7 +14,7 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 - The round is the only heavy job on the machine. Stop builds and test runs first. Never run a trial beside one.
 - Never edit a version or a digest by hand. `upstream-bump -held apply` writes them.
 - The live step runs only when the trial's round ended with exit 0.
-- Run the live step while no card runs and outside 02:00 to 03:00 UTC: the database's daily backup runs then, and a restore does not rewind what the factory wrote to its backup bucket.
+- Run the live step while no card runs and outside 02:00 to 03:00 UTC: the database's daily backup and Forgejo's dump run then.
 - The trial must be down at the end, whatever happened: `bases/local/base trial down`.
 - Sebastian's home address, keys and names never enter a repository, a commit or a report.
 
@@ -46,17 +46,18 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
        bases/local/base trial up
        cp <code worktree>/upstream-images.txt <code worktree>/upstream-files.txt .
+       cp ~/.local/bin/talosctl ~/.cache/update-round/talosctl.before
+       install ~/.cache/update-round/talosctl ~/.local/bin/talosctl
        bases/local/base trial round $TALOS $K8S
        bases/local/base trial down
 
-   `up` must run before the copy, so the trial starts at the versions the live factory runs. `up` refuses when memory is short: free memory, do not force it. The round takes about 14 minutes. It saves the trial, upgrades it, checks it and runs one card from issue to merge. On a failed step it restores the trial and exits 1 with one line that names the step. On exit 1: run `down`, report the line to Sebastian, and stop. Never go on to the live factory.
+   `up` must run before the copy and before the new `talosctl`, so the trial starts at the versions the live factory runs. The round refuses unless `talosctl` is at `$TALOS`: an older one does not know the new Talos's upgrade paths. `up` refuses when memory is short: free memory, do not force it. The round takes about 14 minutes. It saves the trial, upgrades it, checks it and runs one card from issue to merge. On a failed step it restores the trial and exits 1 with one line that names the step. On exit 1: run `down`, put the old tool back (`install ~/.cache/update-round/talosctl.before ~/.local/bin/talosctl`), report the line to Sebastian, and stop. Never go on to the live factory.
 
-6. **Update the live factory.** Check first: no agent session runs (`kubectl get pods -A | grep factory-agents-` prints nothing), and the time is outside 02:00 to 03:00 UTC. Tell Sebastian that the factory is away for 40 to 60 minutes. Then, from the same infra worktree:
+6. **Update the live factory.** Check first: no disruption budget but OpenBao's and a database primary's allows 0 (`kubectl get pdb -A`: such a pod holds its node's drain until the round gives up), no agent session runs (`kubectl get pods -A | grep factory-agents- | grep -v factory-agents-gate-` prints nothing: each project's gate pod always runs), and the time is outside 02:00 to 03:00 UTC. Tell Sebastian that the factory is away for 40 to 60 minutes. Then, from the same infra worktree:
 
-       install ~/.cache/update-round/talosctl ~/.local/bin/talosctl
        bases/local/base local round $TALOS $K8S
 
-   On exit 0 it prints the versions before and after. On exit 1 it has restored the saved state: report the line and stop. If it says that the restore failed too, stop and ask Sebastian. Do not try a repair alone.
+   On exit 0 it prints the versions before and after. On exit 1 it has restored the saved state: put the old `talosctl` back as in step 5, report the line and stop. If it says that the restore failed too, stop and ask Sebastian. Do not try a repair alone.
 
 7. **Land the lists.** Commit `upstream-images.txt` in the code worktree and merge it by a pull request to the code repository's `main`. Do not commit the lists in the infra repository: after the deploy the factory opens that pull request itself. `kubectl` on this machine (`/usr/local/bin/kubectl`) should match the new Kubernetes minor.
 
@@ -73,4 +74,4 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
 ## What the trial does not prove
 
-The trial is one node with empty data. Unproven on the live factory until its first round: the database's switch of its primary away from a node that restarts, and a clean stop within 300 seconds under load. The saved copy is the way back for both. A restore brings back the disks. It does not take back what the factory sent out before: backups in the bucket, mirrored commits, comments on GitHub.
+The trial is one node with empty data. Unproven on the live factory until its first round: the database's switch of its primary away from a node that restarts, and a clean stop within 300 seconds under load. The saved copy is the way back for both. A restore brings back the disks and moves the database's archive in the bucket back to the save. It does not take back mirrored commits and comments on GitHub. After a restore, check that both database replicas stream: `select application_name, state from pg_stat_replication` on the primary.
