@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `6d101aa1b02e9442587f30dba62df3e326d66464`; every permalink points there.
-- policy `c98fc6060a5b`, the tree the captures read.
+- code SHA `c8cd5560000964e94f9aaf1f0a190cf3f9c6fd60`; every permalink points there.
+- policy `38e7da2a88e9`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -31,7 +31,7 @@ The table counts each agent's first request: every word the model reads before i
 | [model-review](model-review.md) | `big` | 1 | 682 | 0 | 202 | 171 | 309 |
 | [security-audit](security-audit.md) | `big` | 1 | 264 | 0 | 0 | 38 | 226 |
 | [gate-supervisor](gate-supervisor.md) | `big` | 1 | 433 | 0 | 71 | 242 | 120 |
-| [judgement](judgement.md) | `big` | 1 | 93 | 0 | 0 | 70 | 23 |
+| [judgement](judgement.md) | `big` | 1 | 88 | 0 | 0 | 65 | 23 |
 | [delta-planner](delta-planner.md) | `big` | 1 | 258 | 0 | 0 | 143 | 115 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 195 | 0 | 0 | 142 | 53 |
 | [proof-judgment](proof-judgment.md) | `big` | 1 | 453 | 0 | 0 | 345 | 108 |
@@ -50,7 +50,7 @@ The table counts each agent's first request: every word the model reads before i
 | [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3187 | 0 | 1044 | 235 | 1908 |
 | [tell-read](tell-read.md) | `premium` | 11 | 1563 | 0 | 1044 | 235 | 284 |
 | [plan-question](plan-question.md) | `big` | 11 | 1706 | 0 | 1044 | 235 | 427 |
-| [case-last-call](case-last-call.md) | `big` | 2 | 1813 | 0 | 1044 | 235 | 534 |
+| [case-last-call](case-last-call.md) | `big` | 2 | 1810 | 0 | 1044 | 235 | 531 |
 | [research](research.md) | `big` | 6 | 335 | 0 | 0 | 142 | 193 |
 | [compact](compact.md) | `small` | 0 | 90 | 0 | 0 | 90 | 0 |
 | [title](title.md) | `small` | 0 | 33 | 0 | 0 | 33 | 0 |
@@ -76,7 +76,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [model-review](model-review.md) | 5528 | 792 | the review's facts, the task brief, the diff, the concurrency summary, the gates' results |
 | [security-audit](security-audit.md) | 2254 | 308 | the audit's facts, the diff, the concurrency summary |
 | [gate-supervisor](gate-supervisor.md) | 2846 | 917 | the diagnosis bundle |
-| [judgement](judgement.md) | 753 | 250 | the criterion's prompt, the artifact |
+| [judgement](judgement.md) | 728 | 215 | the criterion's prompt, the artifact |
 | [delta-planner](delta-planner.md) | 2416 | 623 | the delta call's facts, the spec |
 | [holdout-proposer](holdout-proposer.md) | 1624 | 384 | the hold-out call's facts, the spec |
 | [proof-judgment](proof-judgment.md) | 3224 | 1120 | the judgment's facts |
@@ -95,7 +95,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [project-agent](project-agent.md) | 30450 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11464 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
 | [plan-question](plan-question.md) | 13255 | 485 | project, human and autonomy, the project now, board status, the wake's text |
-| [case-last-call](case-last-call.md) | 13999 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
+| [case-last-call](case-last-call.md) | 13988 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
 | [research](research.md) | 3515 | 67 | the agent's question |
 | [compact](compact.md) | 518 | 124 | the folded turns |
 | [title](title.md) | 178 | 35 | the thread's first message |

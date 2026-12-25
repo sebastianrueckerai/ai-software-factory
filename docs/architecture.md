@@ -3669,9 +3669,10 @@ leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
 with only `answer` and `hand_up` on offer and one of them required. The
 request carries their schemas, so the call runs them though the thread never
-fetched them. A last call whose calls leave the case open, such as a refused
-`hand_up`, gets one more last call that reads their results, and only then
-the case goes to a human. Each
+fetched them. A last call whose calls leave the case open gets one more last
+call that reads their results: once after an answer held for its `confirm`,
+once after any other call, such as a refused `hand_up`. A turn has at most
+three last calls, and only then the case goes to a human. Each
 call of the turn asks the output limit that fits a third of the turn at 36
 tokens a second after 19 seconds for its start (`factoryd.CallTokens`, at
 least 2048 tokens), and a check-in's calls ask it of `limits.checkin_time`
@@ -3682,9 +3683,12 @@ recommends no answer the agent may give itself. At full auto the agent also
 decides a goal conflict, waives a criterion and confirms the delivered
 cards on a plan's criteria case. An action that cannot be undone (`replan`,
 `restart_plan`, `close`, `drop_promise`, `hand_back`) is marked so in the
-action table. The agent's `answer` with such an action does nothing at its
-first call and says what the act will do, and it runs at the second call
-with `confirm: true`. Only the `answer` tool holds: a tool named for its
+action table. The agent's `answer` with such an action does nothing at a
+call that confirms no held answer and says what the act will do, naming the
+action as the agent sent it. It runs at a call with `confirm: true` after the
+turn held the same answer, by its card, its case and its action; a confirm
+with nothing held is refused. A drop that would take nothing runs at once.
+Only the `answer` tool holds: a tool named for its
 act, as `close` or `replan`, and a human's press act at once. Money caps, a missing credential or
 access, the merge classes that keep a human, a revision that takes merged
 work off main and a change of the spec's outcome stay a human's. Once a
@@ -5713,8 +5717,9 @@ sizing task, as it has one screening task.
   whose test a card's gate opened leaves that card's branch at the card's
   next session: the worker removes the file when its content is the opened
   code, and the brief says so. A judgement
-  criterion is one model call per run, over the artifact a test wrote,
-  with the criterion's pinned prompt, no tool and no diff, and its row
+  criterion is one model call per run, over the artifact a test wrote that
+  passed: a test that did not pass takes the red-test path and no call reads
+  its artifact. The call has the criterion's pinned prompt, no tool and no diff, and its row
   records the model and the prompt's hash. Below full auto a human criterion is settled
   on its row of the merge card, and Approve is held until every criterion
   stands. At full auto the criteria gate judges a human criterion's artifact
