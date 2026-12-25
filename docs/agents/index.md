@@ -4,7 +4,7 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `6a53be408ba5b24fbb3da5880a60e0dd1a00b727`; every permalink points there.
+- code SHA `d374daf7775bc5364a9424e1d9fd6047346e76d7`; every permalink points there.
 - policy `467914174461`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
@@ -34,7 +34,7 @@ The table counts each agent's first request: every word the model reads before i
 | [judgement](judgement.md) | `big` | 1 | 87 | 0 | 0 | 64 | 23 |
 | [delta-planner](delta-planner.md) | `big` | 1 | 258 | 0 | 0 | 143 | 115 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 195 | 0 | 0 | 142 | 53 |
-| [proof-judgment](proof-judgment.md) | `big` | 1 | 453 | 0 | 0 | 345 | 108 |
+| [proof-judgment](proof-judgment.md) | `big` | 1 | 465 | 0 | 0 | 357 | 108 |
 | [answer-screener](answer-screener.md) | `big` | 1 | 169 | 0 | 0 | 147 | 22 |
 | [track](track.md) | `big` | 1 | 102 | 0 | 0 | 93 | 9 |
 | [thin-issue](thin-issue.md) | `big` | 1 | 111 | 0 | 0 | 87 | 24 |
@@ -79,7 +79,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [judgement](judgement.md) | 722 | 215 | the criterion's prompt, the artifact |
 | [delta-planner](delta-planner.md) | 2416 | 623 | the delta call's facts, the spec |
 | [holdout-proposer](holdout-proposer.md) | 1624 | 384 | the hold-out call's facts, the spec |
-| [proof-judgment](proof-judgment.md) | 3224 | 1120 | the judgment's facts |
+| [proof-judgment](proof-judgment.md) | 3315 | 1120 | the judgment's facts |
 | [answer-screener](answer-screener.md) | 1217 | 193 | the screening call's facts, the answer between markers |
 | [track](track.md) | 778 | 98 | the card's issue |
 | [thin-issue](thin-issue.md) | 783 | 98 | the card's issue |

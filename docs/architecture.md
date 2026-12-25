@@ -5666,17 +5666,30 @@ sizing task, as it has one screening task.
   them owes it again. Once the plan owes nothing, or its prover ended for
   good, a review model judges the stored tests against the plan's stages
   up to the running one and their cards in one call (`proof-judgment`):
-  `can_pass`, `cannot_pass` with its blocker, or `unclear`. A test that
+  `can_pass`, `cannot_pass` with its blocker (`outside_the_plan`,
+  `contradicts_the_plan`, `broken_test` or `beyond_the_claim`, a test that
+  asserts what its claim does not say), or `unclear`. A test that
   needs a stage ahead cannot pass. For a test that passed at main it also
   answers `asserts`: `claim`, or `nothing` when the test would pass
   whatever the code did. The gate waits for that answer, runs the test
   blind on `claim`, and opens the test with no blind try on `nothing`, or
-  when the judgment ended without an answer after three failed calls. A criterion's test the cards cannot pass
-  replans the plan once, and a hold-out's climbs the ladder to the project
-  agent. An opened hold-out that the integration card's sessions cannot
+  when the judgment ended without an answer after three failed calls. A test
+  judged `cannot_pass` with `broken_test` or `beyond_the_claim` goes back to
+  its writer, the prover, once: its row is owed again (state `okayed`, the
+  column `repairs` counts), the event `proofs_sent_back` names it by its id,
+  and the prover's brief carries the judgment's reason and recommendation.
+  The prover files the test again and the judgment runs on it again. In that
+  round the test reaches neither the planner nor the ladder, the gates wait
+  on it as on a proof not stored, and the monitor flag `proofs_missing` does
+  not count it. Only a second failure is settled as before: a broken test
+  opens with no blind try, a test beyond its claim is taken as one the cards
+  contradict, so a criterion's replans the plan once, and a hold-out's climbs
+  the ladder to the project agent, as the monitor flag `proof_cannot_pass`
+  says. An opened hold-out that the integration card's sessions cannot
   make pass is offered for a drop in the card's check-in ask, "Drop what
   cannot pass" (`drop_promise`), which takes a `holdouts` list of the extra
-  promises it drops. The monitor flags an opened test of the plan that changed
+  promises it drops. The drop's result names a promise a criteria gate found met by its
+  number, "holdout N". The monitor flags an opened test of the plan that changed
   after the plan was confirmed. The flag is keyed on the test and its two
   contents, so the same change is raised once and not on each push. The
   hold-outs are claims with numbers that a proposer model
