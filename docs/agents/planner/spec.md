@@ -5,7 +5,7 @@
 - agent: planner
 - moment: spec
 - card: `sf/ai-software-factory-code#2192`
-- pins: code `4ae4af753de8783499cbdf2ed7a96a165d4ad596`, policy `c98fc6060a5b`, harness `opencode 1.19.6`
+- pins: code `a8be2de16368e93bfa959fd5cb747ec54d37e2d7`, policy `c98fc6060a5b`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 

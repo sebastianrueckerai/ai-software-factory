@@ -4,7 +4,7 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `4ae4af753de8783499cbdf2ed7a96a165d4ad596`; every permalink points there.
+- code SHA `a8be2de16368e93bfa959fd5cb747ec54d37e2d7`; every permalink points there.
 - policy `c98fc6060a5b`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
@@ -50,7 +50,7 @@ The table counts each agent's first request: every word the model reads before i
 | [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3187 | 0 | 1044 | 235 | 1908 |
 | [tell-read](tell-read.md) | `premium` | 11 | 1563 | 0 | 1044 | 235 | 284 |
 | [plan-question](plan-question.md) | `big` | 11 | 1706 | 0 | 1044 | 235 | 427 |
-| [case-last-call](case-last-call.md) | `big` | 2 | 1793 | 0 | 1044 | 235 | 514 |
+| [case-last-call](case-last-call.md) | `big` | 2 | 1798 | 0 | 1044 | 235 | 519 |
 | [research](research.md) | `big` | 6 | 335 | 0 | 0 | 142 | 193 |
 | [compact](compact.md) | `small` | 0 | 90 | 0 | 0 | 90 | 0 |
 | [title](title.md) | `small` | 0 | 33 | 0 | 0 | 33 | 0 |
@@ -95,7 +95,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [project-agent](project-agent.md) | 30450 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11464 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
 | [plan-question](plan-question.md) | 13255 | 485 | project, human and autonomy, the project now, board status, the wake's text |
-| [case-last-call](case-last-call.md) | 13767 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
+| [case-last-call](case-last-call.md) | 13879 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
 | [research](research.md) | 3515 | 67 | the agent's question |
 | [compact](compact.md) | 518 | 124 | the folded turns |
 | [title](title.md) | 178 | 35 | the thread's first message |

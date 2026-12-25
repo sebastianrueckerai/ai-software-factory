@@ -1253,8 +1253,9 @@ and summary, the outcome, the glossary entries), the outcome and the
 stages' titles to place it, and none of the criteria the change leaves
 alone. It stores the label
 (`inside`, `narrows`, `widens` or `contradicts`). `inside` asks nobody.
-Any other label, or a check that gave none, adds a question only a human
-answers, at full auto too: "Plan “X” narrows what was asked. Keep the
+Any other label, or a check that gave none, adds a question. A human
+answers it when the change alters the spec's outcome, at full auto too, and
+the project agent answers any other at full auto: "Plan “X” narrows what was asked. Keep the
 change?", with "Keep the change" and "Undo the change". There is no
 second check of the same question. The plan card's fold shows the plan's
 account (`PlanAccount`): a row per stage to the cent, and the total.
@@ -3666,7 +3667,18 @@ absent, 1 to 30 minutes), and its wake text opens with it. Past the cap,
 after a call cut at its output limit, or after a reply in text that
 leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
-with only `answer` and `hand_up` on offer and one of them required. Once a
+with only `answer` and `hand_up` on offer and one of them required. Each
+call of the turn asks the output limit that fits a third of the turn at 36
+tokens a second after 19 seconds for its start (`factoryd.CallTokens`, at
+least 2048 tokens), and a check-in's calls ask it of `limits.checkin_time`
+the same way. At full auto the project agent is the last rung: a hand-up
+passes to a human only on a case code makes a human's, and any other
+hand-up names its `reason` (`intent`, `money` or `credential`) and
+recommends no answer the agent may give itself. At full auto the agent also
+decides a goal conflict, waives a criterion and confirms the delivered
+cards on a plan's criteria case. Money caps, a missing credential or
+access, the merge classes that keep a human, a revision that takes merged
+work off main and a change of the spec's outcome stay a human's. Once a
 call of the turn is cut at its output limit, or by its timeout while its
 stream carried thinking or words, every later call of that step asks for
 low thinking depth (`reasoning_effort` low). A call that streamed nothing
@@ -5647,7 +5659,8 @@ sizing task, as it has one screening task.
   replans the plan once, and a hold-out's climbs the ladder to the project
   agent. An opened hold-out that the integration card's sessions cannot
   make pass is offered for a drop in the card's check-in ask, "Drop what
-  cannot pass". The monitor flags an opened test of the plan that changed
+  cannot pass" (`drop_promise`), which takes a `holdouts` list of the extra
+  promises it drops. The monitor flags an opened test of the plan that changed
   after the plan was confirmed. The flag is keyed on the test and its two
   contents, so the same change is raised once and not on each push. The
   hold-outs are claims with numbers that a proposer model
@@ -5693,9 +5706,10 @@ sizing task, as it has one screening task.
   code, and the brief says so. A judgement
   criterion is one model call per run, over the artifact a test wrote,
   with the criterion's pinned prompt, no tool and no diff, and its row
-  records the model and the prompt's hash. A human criterion is settled
+  records the model and the prompt's hash. Below full auto a human criterion is settled
   on its row of the merge card, and Approve is held until every criterion
-  stands. The integration card's gate writes every criterion's verdict
+  stands. At full auto the criteria gate judges a human criterion's artifact
+  as it judges a judgement one's, and no criterion waits for a human's word. The integration card's gate writes every criterion's verdict
   on the assembled head. The workflow's change id `blind-proofs` carries the change: the
   merge waits on the gate's rows, and the findings go to the builder. A
   plan card's session that ends without a push closes on `ProofsAtMain`,
