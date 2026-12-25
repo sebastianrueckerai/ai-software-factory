@@ -3686,8 +3686,11 @@ cards on a plan's criteria case. An action that cannot be undone (`replan`,
 action table. The agent's `answer` with such an action does nothing at a
 call that confirms no held answer and says what the act will do, naming the
 action as the agent sent it. It runs at a call with `confirm: true` after the
-turn held the same answer, by its card, its case and its action; a confirm
-with nothing held is refused. A drop that would take nothing runs at once.
+turn held the same answer, by its card, its case, its action and its arguments; a confirm
+with nothing held is refused, and other arguments are held again with their
+own preview. A drop that would take nothing runs at once. The preview of
+a drop names an extra promise that a criteria gate found met, which the plan
+keeps.
 Only the `answer` tool holds: a tool named for its
 act, as `close` or `replan`, and a human's press act at once. Money caps, a missing credential or
 access, the merge classes that keep a human, a revision that takes merged
@@ -5684,7 +5687,7 @@ sizing task, as it has one screening task.
   model. A kept promise changes no brief: the prover writes its hidden
   test. A human
   keeps or drops each, and can drop a kept one later with a reason. The
-  planner reads their claims, named `holdout-<idx>`, and their tests stay
+  planner reads their claims, named `holdout <idx>`, and their tests stay
   out of every planner and builder read until they ran once at the gate,
   and public once opened: no audit, no hidden rewrite. While the plan
   owes a proof its prover may still store, the criteria gate runs no test
