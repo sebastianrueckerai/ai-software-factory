@@ -3667,7 +3667,11 @@ absent, 1 to 30 minutes), and its wake text opens with it. Past the cap,
 after a call cut at its output limit, or after a reply in text that
 leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
-with only `answer` and `hand_up` on offer and one of them required. Each
+with only `answer` and `hand_up` on offer and one of them required. The
+request carries their schemas, so the call runs them though the thread never
+fetched them. A last call whose calls leave the case open, such as a refused
+`hand_up`, gets one more last call that reads their results, and only then
+the case goes to a human. Each
 call of the turn asks the output limit that fits a third of the turn at 36
 tokens a second after 19 seconds for its start (`factoryd.CallTokens`, at
 least 2048 tokens), and a check-in's calls ask it of `limits.checkin_time`
@@ -3676,7 +3680,12 @@ passes to a human only on a case code makes a human's, and any other
 hand-up names its `reason` (`intent`, `money` or `credential`) and
 recommends no answer the agent may give itself. At full auto the agent also
 decides a goal conflict, waives a criterion and confirms the delivered
-cards on a plan's criteria case. Money caps, a missing credential or
+cards on a plan's criteria case. An action that cannot be undone (`replan`,
+`restart_plan`, `close`, `drop_promise`, `hand_back`) is marked so in the
+action table. The agent's `answer` with such an action does nothing at its
+first call and says what the act will do, and it runs at the second call
+with `confirm: true`. Only the `answer` tool holds: a tool named for its
+act, as `close` or `replan`, and a human's press act at once. Money caps, a missing credential or
 access, the merge classes that keep a human, a revision that takes merged
 work off main and a change of the spec's outcome stay a human's. Once a
 call of the turn is cut at its output limit, or by its timeout while its
