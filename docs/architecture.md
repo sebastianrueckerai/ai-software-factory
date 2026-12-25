@@ -5667,8 +5667,8 @@ sizing task, as it has one screening task.
   good, a review model judges the stored tests against the plan's stages
   up to the running one and their cards in one call (`proof-judgment`):
   `can_pass`, `cannot_pass` with its blocker (`outside_the_plan`,
-  `contradicts_the_plan`, `broken_test`, a test that fails through an error of
-  its own on code that meets its claim, or `beyond_the_claim`, a test that
+  `contradicts_the_plan`, `broken_test`, a test that fails before it checks its
+  claim, through a wrong import, set-up or path, or `beyond_the_claim`, a test that
   checks more than its claim says), or `unclear`. A test that
   needs a stage ahead cannot pass. For a test that passed at main it also
   answers `asserts`: `claim`, or `nothing` when the test would pass
@@ -5698,11 +5698,14 @@ sizing task, as it has one screening task.
   (rung 2) and a human (rung 3, "Send the tests back"): `return_test`
   sends the tests of the extra promises it names in `holdouts` back to the
   prover, their writer, with a required note. The project agent never reads
-  a hold-out's test, so the writer is the one that can check it. The prover's
-  next brief carries the note. A test goes back once. The answer refuses a
+  a hold-out's test, so the writer is the one that can check it. The ask
+  offers the answer only while one of its extra promises has a stored test
+  that never went back. The prover's next brief carries the test's code, the
+  review model's finding and the note, and not the recommendation. A test
+  goes back once. The answer refuses a
   test that went back already, a dropped promise, a test open at the gate and
-  a promise with no stored test, each with the state and the fitting
-  answer. The drop's result names a promise a criteria gate found met by its
+  a promise with no stored test, and an answer with no note or on an ask
+  that is no judgment's, each with the state and the fitting answer. The drop's result names a promise a criteria gate found met by its
   number, "holdout N". The monitor flags an opened test of the plan that changed
   after the plan was confirmed. The flag is keyed on the test and its two
   contents, so the same change is raised once and not on each push. The
