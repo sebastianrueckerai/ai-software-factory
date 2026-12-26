@@ -3330,7 +3330,8 @@ the history and every depth come through a tool. What each part does:
   the lifted actions the board's buttons run, record one event each and
   confirm by default. "End the card" closes a card from its opened card,
   and a capped card's answer "Give more room" is a grant, which records
-  `session_granted` from either door. Since the fix round a card without an
+  `session_granted` from either door. Room also reaches a live agent card
+  without an issue, such as a plan's test-writing card. Since the fix round a card without an
   issue closes in the store alone, with one `card_closed` event and no
   Forgejo call. A card
   without an issue shows no answer form, and its refusals name "close ends
@@ -3663,16 +3664,17 @@ back rung 1, the check-in's judgment of the case.
 
 **The case turn's bound** (2026-12-23). A case's wake turn at rung 2 has
 a time cap that code measures, `limits.case_turn_time` (10 minutes when
-absent, 1 to 30 minutes), and its wake text opens with it. Past the cap,
-after a call cut at its output limit, or after a reply in text that
-leaves the case open, the turn makes one last call: the system prompt,
+absent, 1 to 30 minutes), and its wake text opens with it. A first call cut at its
+output limit before it wrote anything runs again at low thinking depth with
+the turn's whole tool list. Past the cap, after a second cut call, or after
+a reply in text that leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
 with only `answer` and `hand_up` on offer and one of them required. The
 request carries their schemas, so the call runs them though the thread never
-fetched them. A last call whose calls leave the case open gets one more last
-call that reads their results: once after an answer held for its `confirm`,
-once after any other call, such as a refused `hand_up`. A turn has at most
-three last calls, and only then the case goes to a human. Each
+fetched them. A last call whose calls leave the case open gets another last
+call that reads their results, such as the refusal of a `hand_up` or an
+answer held for its `confirm`. A turn has at most six last calls, the first
+and up to five more, and only then the case goes to a human. Each
 call of the turn asks the output limit that fits a third of the turn at 36
 tokens a second after 19 seconds for its start (`factoryd.CallTokens`, at
 least 2048 tokens), and a check-in's calls ask it of `limits.checkin_time`
@@ -4359,7 +4361,10 @@ task tokens.
 never pushes and never opens a pull request: at the session's end the
 worker commits the working tree and pushes it, and factoryd opens the pull
 request. A check-in stop pushes the work in progress, and the next
-session starts from it. Since 2026-12-03 a commit by the agent does the
+session starts from it. The worker also pushes a session's merge of main onto
+the branch's own commits when the merge leaves the tree as the session's start
+had it, so a pull request that conflicts with main gets the merge commit that
+lets it merge. Since 2026-12-03 a commit by the agent does the
 same within a minute (5cc33413): the worker's checkpoint names the agent's
 HEAD, and factoryd fetches the work from the pod and pushes it itself, so
 no credential enters the pod. Session 4 of card #2441 lost a commit of 18
@@ -5755,7 +5760,13 @@ sizing task, as it has one screening task.
   its artifact. The call has the criterion's pinned prompt, no tool and no diff, and its row
   records the model and the prompt's hash. Below full auto a human criterion is settled
   on its row of the merge card, and Approve is held until every criterion
-  stands. At full auto the criteria gate judges a human criterion's artifact
+  stands. At full auto the planner's `put_criterion` refuses the kind `human`
+  and stores nothing. The refusal asks for what a test in the sandbox can
+  show as the kind `test` or `judgement`, and at a replan names `not_done` of
+  `file_replan` as the place to say what only a browser, a device or an
+  outside service could show. A put that sets no kind leaves a human criterion
+  the draft holds as it is, and the guide of the criteria and replan steps
+  opens with the fact that the project runs at full auto. At full auto the criteria gate judges a human criterion's artifact
   as it judges a judgement one's, and no criterion waits for a human's word. The integration card's gate writes every criterion's verdict
   on the assembled head. The workflow's change id `blind-proofs` carries the change: the
   merge waits on the gate's rows, and the findings go to the builder. A
