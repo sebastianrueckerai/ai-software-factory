@@ -41,7 +41,7 @@ A test criterion carries a claim, inputs, expected numbers, its suite and its te
 
 An extra promise is a claim the planner's list missed. It is not a criterion: the prover writes its hidden test, and the runner settles it at the integration card's gate.
 
-The line between judgement and human is fuzzy and the human draws it. The planner drafts the cheap judgement by default, and the human can move a criterion between the two kinds at any time. At full auto the planner cannot file the kind human. `put_criterion` refuses it, says that no human checks a criterion there, and asks for what a test can show as a test or a judgement. A human criterion filed below full auto stays, and the gate judges it as before.
+The line between judgement and human is fuzzy and the human draws it. The planner drafts the cheap judgement by default, and the human can move a criterion between the two kinds at any time. At full auto the planner cannot file the kind human. `put_criterion` refuses it, says that no human checks a criterion there, and asks for what a test can show under another kind. A human criterion filed below full auto stays, and the gate judges it as before.
 
 ## How the planner works
 

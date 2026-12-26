@@ -3666,7 +3666,7 @@ back rung 1, the check-in's judgment of the case.
 a time cap that code measures, `limits.case_turn_time` (10 minutes when
 absent, 1 to 30 minutes), and its wake text opens with it. A first call cut at its
 output limit before it wrote anything runs again at low thinking depth with
-the turn's whole tool list. Past the cap, after a second cut call, or after
+the turn's whole tool list. Past the cap, after a cut call that already ran at low thinking depth, or after
 a reply in text that leaves the case open, the turn makes one last call: the system prompt,
 the wake's text and the start of each result the turn read, up to 24 KiB,
 with only `answer` and `hand_up` on offer and one of them required. The
@@ -5762,11 +5762,12 @@ sizing task, as it has one screening task.
   on its row of the merge card, and Approve is held until every criterion
   stands. At full auto the planner's `put_criterion` refuses the kind `human`
   and stores nothing. The refusal asks for what a test in the sandbox can
-  show as the kind `test` or `judgement`, and at a replan names `not_done` of
+  show under another kind, and at a replan names `not_done` of
   `file_replan` as the place to say what only a browser, a device or an
   outside service could show. A put that sets no kind leaves a human criterion
   the draft holds as it is, and the guide of the criteria and replan steps
-  opens with the fact that the project runs at full auto. At full auto the criteria gate judges a human criterion's artifact
+  says by the project's level who checks a claim no test in the sandbox can
+  check: a human criterion below full auto, no criterion of the plan at full auto. At full auto the criteria gate judges a human criterion's artifact
   as it judges a judgement one's, and no criterion waits for a human's word. The integration card's gate writes every criterion's verdict
   on the assembled head. The workflow's change id `blind-proofs` carries the change: the
   merge waits on the gate's rows, and the findings go to the builder. A

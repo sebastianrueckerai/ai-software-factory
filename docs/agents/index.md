@@ -4,7 +4,7 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `844c4fc3fc9be2597d858dd3922c4a5dfd0887b7`; every permalink points there.
+- code SHA `dda0593c490cb6d7544f360c26a33a380b58a81f`; every permalink points there.
 - policy `467914174461`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
@@ -21,7 +21,7 @@ The table counts each agent's first request: every word the model reads before i
 |---|---|---|---|---|---|---|---|
 | [coding](coding.md) | `small` | 25 | 2686 | 715 | 0 | 853 | 1118 |
 | [screening](screening.md) | `small` | 6 | 755 | 252 | 0 | 370 | 133 |
-| [planner](planner.md) | `big` | 21 | 1786 | 341 | 0 | 340 | 1105 |
+| [planner](planner.md) | `big` | 21 | 1799 | 341 | 0 | 353 | 1105 |
 | [prover](prover.md) | `big` | 9 | 1231 | 487 | 0 | 496 | 248 |
 | [message-responder](message-responder.md) | `small` | 25 | 3780 | 715 | 1044 | 903 | 1118 |
 | [checkin](checkin.md) | `big` | 10 | 855 | 0 | 0 | 455 | 400 |
@@ -66,7 +66,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 |---|---|---|---|
 | [coding](coding.md) | 23170 | 4613 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
 | [screening](screening.md) | 6172 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
-| [planner](planner.md) | 18047 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
+| [planner](planner.md) | 18110 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [prover](prover.md) | 10464 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [message-responder](message-responder.md) | 29235 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
 | [checkin](checkin.md) | 6886 | 511 | the statement, the answer deadline, the parent session's tail |
