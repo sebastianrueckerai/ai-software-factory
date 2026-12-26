@@ -15,7 +15,7 @@ flowchart TD
     stage_migration -->|"the findings open a card in Needs you"| next_migration
     stage_reproduction["a session tries to reproduce the issue before code moves"]
     stage_reproduction -->|"the findings go to the next session, which continues"| next_reproduction
-    stage_checks["the check tool runs the repository's own checks on the card's head"]
+    stage_checks["the checks stage runs the repository's own checks on the card's head"]
     stage_checks -->|"the findings go to the next session, which continues"| next_checks
     stage_review["the review model judges the diff against the brief"]
     stage_review -->|"the findings go to the next session, which continues"| next_review
@@ -66,7 +66,7 @@ flowchart TD
 | policy | the policy step reads the change against the project's rules | — |
 | migration | the migration step finds schema moves before review | — |
 | reproduction | a session tries to reproduce the issue before code moves | — |
-| checks | the check tool runs the repository's own checks on the card's head | — |
+| checks | the checks stage runs the repository's own checks on the card's head | — |
 | review | the review model judges the diff against the brief | [model-review](agents/model-review.md) |
 | audit | the audit step reads the reviewed head for a fixed security checklist | [security-audit](agents/security-audit.md) |
 | approval | the approval stage holds the merge for the human | — |

@@ -5,7 +5,7 @@
 - agent: coding
 - moment: after-checkin
 - card: `sf/ai-software-factory-code#1805`
-- pins: code `d772d9ac98a4bc22f05a65b35760633178301aa9`, policy `375a68fef2da`, harness `opencode 1.19.6`
+- pins: code `d9e0857a00f973f5dabc19ef57f99dfe6527bcbb`, policy `8ee96f49026c`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -53,7 +53,7 @@ Take the first option that fully works:
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the brief asks for.
 
-Your job is to build the card in your first message: change the repository's code and tests until the card's brief holds, and change nothing beyond it. When you end, the factory runs the repository's check, pushes your work and opens the pull request, and the gates judge it. If the brief reports a fault, reproduce it before you change code. Your last message must be: what you changed, and whether to merge and why. Nobody answers a question that you write in a message. Ask it with a tool.
+Your job is to build the card in your first message: change the repository's code and tests until the card's brief holds, and change nothing beyond it. When you end, the factory runs the repository's check and hands you a failure to fix. Then it pushes your work and opens the pull request, and the gates judge it: its checks run every test that your change can affect. If the brief reports a fault, reproduce it before you change code. Your last message must be: what you changed, and whether to merge and why. Nobody answers a question that you write in a message. Ask it with a tool.
 kubectl reads your project's namespaces ($GATE_NAMESPACES, pass -n) through a read-only gate, and git clone $GATE_GIT/<owner>/<name> reads its repositories.
 You are powered by fake/small.
 Here is some useful information about the environment you are running in:

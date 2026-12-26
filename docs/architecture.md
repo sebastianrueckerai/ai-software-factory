@@ -1673,9 +1673,9 @@ factory | seed` says who creates and reconciles the repository objects:
 registration, or the infra repository and the seed, with factoryd only
 reading and reporting. `agents: coder | none` says whether agents work
 there: `none` sends every issue to the human lane, and `POST /tasks`
-answers 422. The code repository is `seed` and `coder` on `human`, the
-infra repository `seed` and `none` on `human`, and the demo app `factory`
-and `coder` on `auto`. A seed project's file names which of factoryd's
+answers 422. The code repository is `seed` and `coder` on `auto`, the
+infra repository `seed` and `none` on `auto`, both at full auto, and the
+demo app `factory` and `coder` on `auto`. A seed project's file names which of factoryd's
 seeded tokens reach it, and the enumeration leaves out the
 `factory-projects` token, so the bound holds: that token never
 reaches `sf`. No repository name is left in code: the labels at boot, the
@@ -5340,14 +5340,16 @@ model last:
 3. Model review runs last, on diffs that survived: a stronger model reads the
    diff and writes a review verdict. The verdict is evidence for the merge
    decision, never authority to skip the gates above. Since Stage 10 a
-   security audit follows it, whose findings always go to a human.
+   security audit follows it, whose findings always go to the card.
 
 Merge is a PR merge. Human approval, where policy demands it, is a Temporal
 signal. The waiting costs nothing. What happens after the merge depends on
 the repository. The factory's code repository rolls through a roll task
 since Stage 9 (below): a pull request that bumps the image digests under
 `k8s/`, a card, the bot's merge, and Flux applies it at once. The infra
-repository's changes stay human commits. A project deploys through its own CI/CD as code (5.1): its `main` workflow
+repository has no roll: Flux applies its `main`. No coding agent works
+there, and the factory merges its own pull requests there, such as schema
+copies, image pins and the follow routine's moves of the lane `alone`. A project deploys through its own CI/CD as code (5.1): its `main` workflow
 rolls staging on the `deploy` branch, and its own promotion rule takes the
 change to prod. Two projects therefore run two deploy chains in one
 factory, which is the Stage 8 exit test.
@@ -5958,26 +5960,32 @@ The workflow then writes an `approval_requests` row of kind `merge`, at most one
 approve button submits an APPROVED review on the gated commit as the
 logged-in human, through the human's OAuth token, and then signals
 `approved`. The `Merge` activity merges as the bot
-`factory-merge`, pinned to the gated commit. `main` on both repositories is
-protected with `apply_to_admins` on, so no repository admin, human or service
-account, bypasses it:
+`factory-merge`, pinned to the gated commit. `main` of the code repository
+is protected with `apply_to_admins` on, so no repository admin, human or
+service account, bypasses it:
 
 | Setting | Value |
 |---|---|
-| Push whitelist | the human |
-| Merge whitelist | the human and `factory-merge` |
-| Approvals whitelist | the human |
+| Push whitelist | the approvers |
+| Merge whitelist | a human and `factory-merge` |
+| Approvals whitelist | the approvers and `factory-gate` |
 | Required approvals | 1 |
 | Stale approvals | dismissed |
 | Rejected reviews | block the merge |
 
-So Forgejo itself refuses the bot's merge until a whitelisted human has
-approved the current head. Proven on a throwaway repository: 405 before the
-approval, 200 after the human's, 405 after a non-whitelisted writer's, and
-403 for a push by the bot. The invariant, no agent code
-reaches privileged `main` CI without a human, holds on the server side. A
-leaked `factory-merge` token can merge only pull requests a whitelisted human
-has approved. The bot's token reaches the code repository only.
+So Forgejo itself refuses the bot's merge until a whitelisted login has
+approved the current head: an approver, or `factory-gate`, whose review
+factoryd writes on merge rule `auto` only, for the merge gate's decision or
+the project agent's. Proven on a throwaway repository: 405 before the
+approval, 200 after a human's, 405 after a non-whitelisted writer's, and
+403 for a push by the bot. The invariant, no agent code reaches privileged
+`main` CI without an approval of the gates' decision or a human's, holds on
+the server side. A leaked `factory-merge` token can merge only pull requests
+that carry such an approval, and `factory-gate` can never merge. The bot's
+token reaches the code repository only. `main` of the infra repository asks
+for no approval. Its push whitelist holds the approvers, and its merge
+whitelist the approvers and `factory-agent`, which merges the factory's own
+pull requests there.
 
 A 405 or 409 from Forgejo is a refusal: the workflow comments it, notes it on
 the card and keeps waiting. Stage 10 found the gap in that rule: a pull
@@ -6071,7 +6079,8 @@ serial run `main` seldom moved. The code repository stays on `queue: none`.
 2026-09-28 and proven by the exit test's merge of PR #6). A project on merge rule `auto` merges without a card when all of
 these hold:
 
-1. The policy gate's class is `normal`, whose outcome is `auto`.
+1. The policy gate's class is `normal`, whose outcome is `auto`, or `high`
+   with a passed security audit.
 2. The reproduction condition holds in one of two ways: a reproduction ran,
    failed at the base and passed at the head, or the `not_reproduced` that
    the agent filed with `file_repro` names a fault it fixed. "Clear
@@ -6090,9 +6099,15 @@ unmet condition, class `migration` or `high`, a skipped reproduction, a
 review without a verdict, an audit finding (since Stage 10), or a
 refused merge sends the task to the human card, which shows the review's
 verdict, the agent's recommendation and every unmet condition. A project on
-`auto` has 0 required approvals on `main`, and on `human` it has 1, as the
-factory's repositories do. The factory's own repositories stay on `human`,
-so every change to them still waits for a whitelisted human.
+`auto` has 0 required approvals on `main`, and on `human` it has 1. The
+factory's own two repositories are on `auto` at full auto. A merge the gate
+does not make becomes an ask, which the project agent decides unless the
+class keeps a human or the change comes from a GitHub sync. The classes
+that keep one cover the policy tree and agent instruction files, the
+prompts, the check script and tool settings, and migrations. Workflow files
+are forbidden to agents. A roll merges on green checks. The infra project's
+file names no merge token, so a pull request there that becomes a card is a
+human's to merge.
 
 **Not reproducible, nothing found** (built in Task 66, rolled
 2026-09-28 and proven live on issue #3 of the demo app). The agent calls the tool `request_info` with what it tried and
@@ -6679,7 +6694,7 @@ since Stage 6, but neither has run under load.
 | Message-in | A `Message` call in the adapter contract; opencode as a server in the pod, one port only factoryd reaches, a per-session bearer; the restart as the fallback for a harness without it. First user: the loop nudge, counted from the event stream; since Stage 12 the supervisor's guidance | Built |
 | Untrusted text | One sanitiser: into the brief for outsiders' text only, hidden comments stripped outside code blocks; out to Forgejo, hidden comments stripped, mentions and closing keywords neutralised, off-list links defanged; agent commits squashed under a sanitised subject | Built (Task 89) |
 | Answer chain for questions | `questions: [self, model:<tier>, human]` per stage (queue item B), on top of the message call | Not built, waits for Sebastian's scoping |
-| Rolls | The code repository rolls through a roll task: a digest pull request from factoryd, a card, the bot's merge, a row per image. Infra changes stay human commits. The merge waits for no session gap, since sessions survive factoryd's restart | Built |
+| Rolls | The code repository rolls through a roll task: a digest pull request from factoryd, a card, the bot's merge, a row per image. The infra repository has no roll: Flux applies its `main`. The merge waits for no session gap, since sessions survive factoryd's restart | Built |
 | Model routing | Two LiteLLM classes, `small` and `big`, each its z.ai model with its Alibaba twin behind it for the plan's quota limit (2026-11-01), `premium` OpenAI's Sol with `big` behind it (2026-11-03); a failed model hands the call to its fallback after two retries, and the answering deployment sits in the audit row | Built |
 | Capability classes | `coder`, `analyzer` with a report session mode for the screening stage and the sizing step, and `planner` with a plan session mode. The release is the roll task, no class | Built |
 | Task analytics | Four task metrics, a revert mark and four panels, no report task | Built |
@@ -6720,7 +6735,7 @@ since Stage 6, but neither has run under load.
 | Task board | The console draws it from the task table; every task is a Forgejo issue; a Forgejo project mirror once its API lands | Built |
 | Card faces | One brief per card behind one checked door, read by the agent and the card through one function. One face register with an entry per kind, one vocabulary of answer labels, kind lists a test holds against the code, and the guide's form per writer (5.9) | Built |
 | Project screen | One screen per project (5.7): status line, four columns as a view over the task states, the project agent's chat and the card drawer. The project agent is a tool-calling loop inside factoryd that acts through the console's own actions with its own rights and runs no code. Only a human's press carries a human's rights, and the OK per tool is `chat.confirm`. Members are a project's Forgejo writers, approvers per project file, GitHub import and export. Since Stage 16 the board's reads and actions are chat tools, the `system` tool is rendered from the code, refusals name the fitting action, and the planner asks its open questions before acceptance. Stage 17 built the drawer's Chat tab, the message queue, the status line across both columns, the event stream without a poll, the split, the approve warning and GitHub pull request mode | Built in Stage 15, exit test passed. Stage 16 built the chat as the window, members, approvers per project and GitHub import and export on 2026-10-11. Its exit test's chat-only run had one gap, main's CI result, which the `ci` read built after the run closed. A fix round the same evening built the fixes for seven of its findings. Stage 17 built its items on 2026-10-12, 4.11 last, live since roll #488. Its exit test's chat run had one gap, a pull request the factory opened outside a card (roadmap 187), and its lane criterion failed |
-| Merge authority | The `factory-merge` bot merges after a whitelisted human's approval, enforced by Forgejo's branch protection. Merge retries are capped at six. A project on `auto` merges class `normal` without a card after a proven reproduction or a strict improvement and an approving review; the factory's repositories stay on `human` | Built. `auto` built |
+| Merge authority | The `factory-merge` bot merges after a whitelisted approval, a human's or `factory-gate`'s, enforced by Forgejo's branch protection. Merge retries are capped at six. A project on `auto` merges class `normal`, or `high` with a passed audit, without a card after a proven reproduction or a strict improvement and an approving review; the factory's repositories are on `auto` too | Built. `auto` built |
 | Intake tracks | Whoever files a card sets its track, direct or plan, from the project's process (roadmap 225), and the schema refuses an agent card without one. Every bug from any account or alert starts a task. An improvement files no card until a writer's label commits it. A direct card that is not small goes to the planner. Outsiders' bug reports pass a screening stage. Outsiders' writer-only labels are stripped. The poster's text is untrusted information between random markers | Built |
 | Projects | Each project its own Forgejo organisation with a CI user, runner registration, deploy key and deploy branch. Flux tenancy through a namespaced account. A default-deny network policy with the file's outside hosts only and a quota per environment. Stricter wins: a project file only tightens the policy's defaults. Reconciled hourly. Settings from the project's file, `objects: factory \| seed` and `agents: coder \| none`, so the factory's two repositories are projects like any. Registered by the reconcile with the admin's login from OpenBao. A cache volume per project for agents and pull request CI. Hostnames are an infra commit. Since Stage 17 a Template update pull request per project keeps the template's files in step | Built |
 | Resource kinds | `task` (leased, agent-requested) and `standing` (no lease, registration or a human) in one envelope | Built |
@@ -6833,7 +6848,7 @@ works `factory` and `demo-app`.
 | Envelope | The resource and euro allowance per project for commissioned cloud resources: monthly euros, server types, count, lease length, volume size. A block of the project's file, the policy default when absent |
 | Lease | The expiry every commissioned resource and build VM carries. The collector deletes the resource at the last tick before it ends |
 | Principal | The name an SSH certificate is valid for. A commissioned server accepts only its own, `resource-<row id>` |
-| Project | A repository the factory builds software for, with its settings in a file of the infra repository, its own Forgejo organisation, namespaces and quota. The factory's own repositories are projects on `human`, their objects from the seed |
+| Project | A repository the factory builds software for, with its settings in a file of the infra repository, its own Forgejo organisation, namespaces and quota. The factory's own repositories are projects at full auto, their objects from the seed |
 | Inbox | A member's thread where the factory speaks: the Poker's rows and the Waker's turns. Since 2026-11-03 it refuses typed messages and keeps its buttons, is never the current thread, and the tool `inbox` reads it from any thread (5.7) |
 | Project agent | The chat's agent on the project screen: a tool-calling loop inside factoryd that acts through the console's own actions with its own rights, one event whatever the input, and runs no code. Only a human's press carries a human's rights, and the tools that need it are the `chat.confirm` setting (5.7) |
 | Project screen | The human's tool, one per project: status line, board, chat and card drawer, each with one job (5.7) |

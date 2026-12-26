@@ -5,7 +5,7 @@
 - agent: planner
 - moment: spec
 - card: `sf/ai-software-factory-code#2192`
-- pins: code `d772d9ac98a4bc22f05a65b35760633178301aa9`, policy `375a68fef2da`, harness `opencode 1.19.6`
+- pins: code `d9e0857a00f973f5dabc19ef57f99dfe6527bcbb`, policy `8ee96f49026c`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 
@@ -34,7 +34,7 @@ Here is some useful information about the environment you are running in:
 
 ```text
 Repository: sf/ai-software-factory-code at 7aa17143afc1d3e70267ac9780009b92e9214c01
-factoryd's facts for this session: 12.83 of the 15.00 EUR budget left for its calls (the model review and the audit hold 0.40 EUR of it); 9 minutes of agent time left; session 3 of the 3 the policy allows before a human is asked. This card's line bound: at most 0 changed lines, added plus deleted, tests included, lock files left out. It is the last one: push your work before it ends.
+factoryd's facts for this session: 12.83 of the 15.00 EUR budget left for its calls (the model review and the audit hold 0.40 EUR of it); 9 minutes of agent time left; session 3 of the 3 the policy allows before a human is asked. This card's line bound: at most 0 changed lines, added plus deleted, tests included, lock files left out. It is the last one: no session continues after it.
 The sandbox has git, curl, ripgrep (rg), ssh, gcc and make, python3, PostgreSQL 17 (server and client, for tests), Go 1.26, Node 24 with npm. It reaches the factory's gateway and Git server and athens.platform.svc.cluster.local, registry.npmjs.org (the Go module proxy and the npm registry); every other name fails to resolve. A tool those hosts do not serve cannot be installed at runtime.
 Issue: https://git.aisoftwarefactory.world/sf/ai-software-factory-code/issues/2192
 Issue author: controller, a writer of the repository. The task is the card's brief between the lines <<<ISSUE-agentdoc1 and ISSUE-agentdoc1>>>.
