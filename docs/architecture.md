@@ -1226,8 +1226,16 @@ planned yet` and no invented detail. `planCloseCheck`, in the criteria
 pass, is the one place that finds a stage finished: once every criterion
 is met or waived on the stage's integration card and every card is
 final, it starts the next stage's turn (`nextStage`, a `stage_started`
-row, the plan card back to `queued`), or closes the plan when no stage is
-ahead. A stage's turn runs the criteria step, which adds criteria,
+row, the plan card back to `queued`), or closes the plan when no stage
+is ahead. The pass runs every minute and at once when a plan's card
+ends, and a gate it finds due starts the gate's pass at once. From the
+end of the stage's last card until the factory's next step, the plan is
+in the state `StageEnd`: `judging` while the stage's criteria gate is
+due or runs, `settled` once every criterion is met or waived. A replan
+that a human or the project agent asks for, by any door, and
+`restart_plan` are refused there, and the refusal names the state and
+what the factory does next. The plan read and the board's stage show the
+state. A stage's turn runs the criteria step, which adds criteria,
 replaces one under a new id that names the old one in `replaces`, or
 retires one, and then the cards step, on the code as it is then. A
 criterion a merged card cites can still be replaced: the merged card's
@@ -1309,26 +1317,30 @@ Attempts start on `small`. Two things switch the running session to `big`
 in place: the 8-minute cap on a first attempt that has pushed nothing,
 which leaves out the time its check commands run, and the stuck rule's
 `retry_stronger`, which follows the check-in's handover on a stuck trip
-(6.6). A model call cut at its output limit loses its answer, so the
-worker sends the session on with the measured limit, and two cuts with no
-tool call between them end the session. A session that ends on a cut call
-trips `ended_on_cut`: on `small` the next session starts on `big` from the
-branch, and on `big` the card asks a human with what was measured. Returns of one stage past
-`limits.stronger_after` start the next session on `big`. The limit is 3 in
-policy and 1 for a medium or large card.
-Since Stage 17 these climbs are the only way to `big`: the
-gateway refuses an agent's call on any alias other than its task's (5.3). The wall-clock cap
-counts the agent's working time across attempts, not time since intake,
-because a PR image build alone takes longer than a session;
-human waits have no timer, since a Temporal wait costs nothing. Terminal
-signals cancel a running session or check wait at once instead of after it.
-Since Stage 9 the session cap is the round cap for every exhaustion (Task
-81, change id `session-cap`): when the attempts run out, whatever
-ended the last session, a supervisor redirect, `no_push`,
-`retry_stronger`, a session error or a human's change request on the last
-round, the task goes to the card with the cap line, the last reason and
-every finding so far. A human's answer buys one more session, and a merge
-or a close decides the task. The gap showed on the bug lane's first task,
+(6.6). The cap does not trip between the end of the agent's turn and the
+next model step. A session that factoryd reattaches to after a restart
+runs on the model its card's row names, so a climb in place holds and
+the cap does not arm again. A model call cut at its output limit loses
+its answer, so the worker sends the session on with the measured limit,
+and two cuts with no tool call between them end the session. A session
+that ends on a cut call trips `ended_on_cut`: on `small` the next
+session starts on `big` from the branch, and on `big` the card asks a
+human with what was measured. Returns of one stage past
+`limits.stronger_after` start the next session on `big`. The limit is 3
+in policy and 1 for a medium or large card. Since Stage 17 these climbs
+are the only way to `big`: the gateway refuses an agent's call on any
+alias other than its task's (5.3). The wall-clock cap counts the agent's
+working time across attempts, not time since intake, because a PR image
+build alone takes longer than a session; human waits have no timer,
+since a Temporal wait costs nothing. Terminal signals cancel a running
+session or check wait at once instead of after it. Since Stage 9 the
+session cap is the round cap for every exhaustion (Task 81, change id
+`session-cap`): when the attempts run out, whatever ended the last
+session, a supervisor redirect, `no_push`, `retry_stronger`, a session
+error or a human's change request on the last round, the task goes to
+the card with the cap line, the last reason and every finding so far. A
+human's answer buys one more session, and a merge or a close decides the
+task. The gap showed on the bug lane's first task,
 #186: a roll restarted factoryd during its fourth session, the resumed
 session fired the half-way check-in at once, the supervisor answered
 `retry_stronger`, and the task failed "4 attempts exhausted" with no pull
@@ -3486,12 +3498,14 @@ table (5.6). What it adds to the chat besides:
   passed. A final card is queued again, and a done plan is reopened. A
   closed plan, a closing card, a merged direct card or a card that waits
   for a person to judge its screening refuses, and the refusal names the
-  state and the fitting action. A cut of a plan's child stops that child.
-  A person's Replan of a child replans its plan and stops every started
-  open card of it. The plan's cards that waited on a stopped card wait on
-  the plan. The plan goes back to its planner with its counters at zero
-  and money for one session. The planner starts after the stopped cards
-  end, merge or close.
+  state and the fitting action. A plan whose stage ends (`StageEnd`,
+  5.1) refuses the replan of a human or the project agent, since that
+  revision would put the next stage's cards in this stage. A cut of a
+  plan's child stops that child. A person's Replan of a child replans
+  its plan and stops every started open card of it. The plan's cards
+  that waited on a stopped card wait on the plan. The plan goes back to
+  its planner with its counters at zero and money for one session. The
+  planner starts after the stopped cards end, merge or close.
 
   The replan's step is the one decision on which cards stop: it names
   them, and the planner waits ten minutes at most for them. A card the step
@@ -3829,15 +3843,16 @@ rearm covers watching a thing for a while: a wake turn whose reason
 still stands writes the next one-shot before it ends, with whatever
 interval fits, and a turn whose reason ended writes none, so a chain
 ends on its own and a forgotten timer cannot run forever. A watch and a
-bound timer die with their card, however the card ended. A project holds
-at most 16 watches and timers together, and the tool that crosses the
-cap names the count back. No wake fires on the clock: an idle board
-wakes nobody, and work starts from an ask, a watched card, a timer or a
-person (Sebastian, 2026-10-20). The hourly and daily heartbeat of the
-main-agent concept is gone with the prompt line that told the agent to
-escalate when nothing on the roadmap was ready; together they filed a
-needs-you card on every idle day, #1184 among them, that asked a person
-what to do.
+bound timer die with their card, however the card ended. A done plan
+that is not closed has not ended, so it takes a watch and a timer. A
+project holds at most 16 watches and timers together, and the tool that
+crosses the cap names the count back. No wake fires on the clock: an
+idle board wakes nobody, and work starts from an ask, a watched card, a
+timer or a person (Sebastian, 2026-10-20). The hourly and daily
+heartbeat of the main-agent concept is gone with the prompt line that
+told the agent to escalate when nothing on the roadmap was ready;
+together they filed a needs-you card on every idle day, #1184 among
+them, that asked a person what to do.
 
 With the new tools the chat has 29 reads and 38 writes. The inbox volume
 filter is a contingency, unbuilt. Messengers stay outbox only. The agent
@@ -5739,91 +5754,107 @@ sizing task, as it has one screening task.
   not count it. Only a second failure is settled as before: a broken test
   opens with no blind try, a test beyond its claim is taken as one the cards
   contradict, so a criterion's replans the plan once, and a hold-out's climbs
-  the ladder to the project agent, as the monitor flag `proof_cannot_pass`
-  says. A proof judged again after its repair that climbs gets its own flag
-  key, the proof's id with its repairs, so its ask comes again. The monitor
-  opens no second case for a flag whose case was answered between the
-  pass's read and its open: a pass that read a live case on the key finishes
-  that case and opens none. An opened hold-out that the integration card's sessions cannot
-  make pass is offered for a drop in the card's check-in ask, "Drop what
-  cannot pass" (`drop_promise`), which takes a `holdouts` list of the extra
-  promises it drops. The ask has a second answer for the project agent
-  (rung 2) and a human (rung 3, "Send the tests back"): `return_test`
-  sends the tests of the extra promises it names in `holdouts` back to the
-  prover, their writer, with a required note. The project agent never reads
-  a hold-out's test, so the writer is the one that can check it. The ask
-  offers the answer only while one of its extra promises has a stored test
-  that never went back. The prover's next brief carries the test's code, the
-  review model's finding and the note, and not the recommendation. A test
-  goes back once. The answer refuses a
-  test that went back already, a dropped promise, a test open at the gate and
-  a promise with no stored test, and an answer with no note or on an ask
-  that is no judgment's, each with the state and the fitting answer. The drop's result names a promise a criteria gate found met by its
-  number, "holdout N". The monitor flags an opened test of the plan that changed
-  after the plan was confirmed. The flag is keyed on the test and its two
+  the ladder to the project agent, as the monitor flag
+  `proof_cannot_pass` says. The offers on that case say what each action
+  does to the tests: `settle` ends the ask and every test stays as it
+  is, `return_test` sends tests back to the prover, and `drop_promise`
+  takes promises off the plan, each with its test. A proof judged again
+  after its repair that climbs gets its own flag key, the proof's id
+  with its repairs, so its ask comes again. The monitor opens no second
+  case for a flag whose case was answered between the pass's read and
+  its open: a pass that read a live case on the key finishes that case
+  and opens none. An opened hold-out that the integration card's
+  sessions cannot make pass is offered for a drop in the card's check-in
+  ask, "Drop what cannot pass" (`drop_promise`), which takes a
+  `holdouts` list of the extra promises it drops. The ask has a second
+  answer for the project agent (rung 2) and a human (rung 3, "Send the
+  tests back"): `return_test` sends the tests of the extra promises it
+  names in `holdouts` back to the prover, their writer, with a required
+  note. The project agent never reads a hold-out's test, so the writer
+  is the one that can check it. The ask offers the answer only while one
+  of its extra promises has a stored test that never went back. The
+  prover's next brief carries the test's code, the review model's
+  finding and the note, and not the recommendation. A test goes back
+  once. The answer refuses a test that went back already, a dropped
+  promise, a test open at the gate and a promise with no stored test,
+  and an answer with no note or on an ask that is no judgment's, each
+  with the state and the fitting answer. The drop's result names a
+  promise a criteria gate found met by its number, "holdout N". The
+  monitor flags an opened test that a pull request changes from the
+  plan's test (below). The flag is keyed on the test and its two
   contents, so the same change is raised once and not on each push. The
-  hold-outs are claims with numbers that a proposer model
-  writes after a revision for the criteria no earlier decided round asked
-  about: a round is decided when its confirmation was answered or one of
-  its promises kept or dropped. So each criterion is asked about once, and
-  a revision that changes only cards and briefs asks for none and calls no
+  hold-outs are claims with numbers that a proposer model writes after a
+  revision for the criteria no earlier decided round asked about: a
+  round is decided when its confirmation was answered or one of its
+  promises kept or dropped. So each criterion is asked about once, and a
+  revision that changes only cards and briefs asks for none and calls no
   model. A kept promise changes no brief: the prover writes its hidden
-  test. A human
-  keeps or drops each, and can drop a kept one later with a reason. The
-  planner reads their claims, named `holdout <idx>`, and their tests stay
-  out of every planner and builder read until they ran once at the gate,
-  and public once opened: no audit, no hidden rewrite. While the plan
-  owes a proof its prover may still store, the criteria gate runs no test
-  and waits. Rung 0 holds that wait's case (`wait_on_proofs`), checks it
-  each minute and asks no rung above it. Once no owed proof can still
-  come, it takes the card's head through the gates again, and a proof no
-  prover stored is held unmet with the reason. On the head
-  of a stage's integration card or a delta card the gate runs, for every
-  current criterion of the plan, an earlier stage's too, the cards' tests
-  from the tree, every stored test and every invariant suite in one sandbox, through the
-  agent-less worker in a pod with no token in the container that runs the
-  tests and no shared cache, the list posted to the worker's message port
-  under a bearer of which it holds the hash alone, each entry as
-  `CHECK_REPORT=<path> bash check test <suite> [<name>]`, one report line
-  per entry. The JUnit report's reading knows four outcomes, passed,
-  failed, missing and skipped, and no report besides: skipped is never
-  met. A green stored test meets its criterion or hold-out blind. Any other outcome,
-  a test that does not build at the head included, opens the test, a finding that hands the builder its code and its
-  output, and an opened test runs by suite and name at every later head.
-  Each verdict is a row of source `gate`, blind or open. An opened test with
-  no blind try gives one order: fix the test first. An opened test whose file
-  at the head is not its stored code is `changed`, and the monitor's flag on
-  it keys on the test and the two contents the gate compared, so a settled
-  flag stays settled while they stand. A gate's runner pod that finds no room
-  ends its activity, and the gate waits for a node in its own step with no
-  bound, as the proofs at main do. The wait is a `gate_room` timeline step
-  whose `wait_s` is its seconds. The criteria gate's record names the seconds
-  of the sandbox's setup, of the pod's start and of the proofs' run. While a plan's prover waits for a place,
-  its card offers Close, and a queued screening does too. A hold-out dropped
-  whose test a card's gate opened leaves that card's branch at the card's
-  next session: the worker removes the file when its content is the opened
-  code, and the brief says so. A judgement
-  criterion is one model call per run, over the artifact a test wrote that
-  passed: a test that did not pass takes the red-test path and no call reads
-  its artifact. The call has the criterion's pinned prompt, no tool and no diff, and its row
-  records the model and the prompt's hash. Below full auto a human criterion is settled
-  on its row of the merge card, and Approve is held until every criterion
-  stands. At full auto the planner's `put_criterion` refuses the kind `human`
-  and stores nothing. The refusal asks for what a test in the sandbox can
-  show under another kind, and at a replan names `not_done` of
-  `file_replan` as the place to say what only a browser, a device or an
-  outside service could show. A put that sets no kind leaves a human criterion
-  the draft holds as it is, and the guide of the criteria and replan steps
-  says by the project's level who checks a claim no test in the sandbox can
-  check: a human criterion below full auto, no criterion of the plan at full auto. At full auto the criteria gate judges a human criterion's artifact
-  as it judges a judgement one's, and no criterion waits for a human's word. The integration card's gate writes every criterion's verdict
-  on the assembled head. The workflow's change id `blind-proofs` carries the change: the
-  merge waits on the gate's rows, and the findings go to the builder. A
-  plan card's session that ends without a push closes on `ProofsAtMain`,
-  the proofs of its cited criteria at main's head: a full pass closes the
-  card done, anything else names the criteria not met by id. The plan
-  closes when every criterion is met or waived on the last stage's
-  integration card.
+  test. A human keeps or drops each, and can drop a kept one later with
+  a reason. The planner reads their claims, named `holdout <idx>`, and
+  their tests stay out of every planner and builder read until they ran
+  once at the gate, and public once opened: no audit, no hidden rewrite.
+  While the plan owes a proof its prover may still store, the criteria
+  gate runs no test and waits. Rung 0 holds that wait's case
+  (`wait_on_proofs`), checks it each minute and asks no rung above it.
+  Once no owed proof can still come, it takes the card's head through
+  the gates again, and a proof no prover stored is held unmet with the
+  reason. On the head of a stage's integration card or a delta card the
+  gate runs, for every current criterion of the plan, an earlier stage's
+  too, the cards' tests from the tree, every stored test and every
+  invariant suite in one sandbox, through the agent-less worker in a pod
+  with no token in the container that runs the tests and no shared
+  cache, the list posted to the worker's message port under a bearer of
+  which it holds the hash alone, each entry as `CHECK_REPORT=<path> bash
+  check test <suite> [<name>]`, one report line per entry. The JUnit
+  report's reading knows four outcomes, passed, failed, missing and
+  skipped, and no report besides: skipped is never met. A green stored
+  test meets its criterion or hold-out blind. Any other outcome, a test
+  that does not build at the head included, opens the test, a finding
+  that hands the builder its code and its output, and an opened test
+  runs by suite and name at every later head. Each verdict is a row of
+  source `gate`, blind or open. An opened test with no blind try gives
+  one order: fix the test first. An opened test whose file at the head
+  is not the plan's test (`PlanTest`) is `changed`. The plan's test is
+  the stored code for the card whose gate opened it. For every later
+  card it is the file at its pull request's merge base, and the stored
+  code while the base holds none. So a change of the test belongs to the
+  pull request that makes it, in the gate, in the review's input and on
+  the merge card. A run at main's head marks none changed. The monitor's
+  flag on it keys on the test and the two contents the gate compared, so
+  a settled flag stays settled while they stand. A gate's runner pod
+  that finds no room ends its activity, and the gate waits for a node in
+  its own step with no bound, as the proofs at main do. The wait is a
+  `gate_room` timeline step whose `wait_s` is its seconds. The criteria
+  gate's record names the seconds of the sandbox's setup, of the pod's
+  start and of the proofs' run. While a plan's prover waits for a place,
+  its card offers Close, and a queued screening does too. A hold-out
+  dropped whose test a card's gate opened leaves that card's branch at
+  the card's next session: the worker removes the file when its content
+  is the opened code, and the brief says so. A judgement criterion is
+  one model call per run, over the artifact a test wrote that passed: a
+  test that did not pass takes the red-test path and no call reads its
+  artifact. The call has the criterion's pinned prompt, no tool and no
+  diff, and its row records the model and the prompt's hash. Below full
+  auto a human criterion is settled on its row of the merge card, and
+  Approve is held until every criterion stands. At full auto the
+  planner's `put_criterion` refuses the kind `human` and stores nothing.
+  The refusal asks for what a test in the sandbox can show under another
+  kind, and at a replan names `not_done` of `file_replan` as the place
+  to say what only a browser, a device or an outside service could show.
+  A put that sets no kind leaves a human criterion the draft holds as it
+  is, and the guide of the criteria and replan steps says by the
+  project's level who checks a claim no test in the sandbox can check: a
+  human criterion below full auto, no criterion of the plan at full
+  auto. At full auto the criteria gate judges a human criterion's
+  artifact as it judges a judgement one's, and no criterion waits for a
+  human's word. The integration card's gate writes every criterion's
+  verdict on the assembled head. The workflow's change id `blind-proofs`
+  carries the change: the merge waits on the gate's rows, and the
+  findings go to the builder. A plan card's session that ends without a
+  push closes on `ProofsAtMain`, the proofs of its cited criteria at
+  main's head: a full pass closes the card done, anything else names the
+  criteria not met by id. The plan closes when every criterion is met or
+  waived on the last stage's integration card.
 - **Model review.** `review-frontier` reads the brief, the diff (cut at
   48 KiB until Stage 16, per part since) and the gate results, and answers
   through its forced answer tool (5.9): a summary of at most 500
@@ -5901,19 +5932,20 @@ sizing task, as it has one screening task.
   the call on the feature's behaviours is deleted, since no reader used
   its lines. The review judges no criterion: the criteria
   gate settles the test, invariant and judgement criteria, the approver
-  the human ones. It reads each opened proof's original code and the
-  agent's summary, so a changed proof is a finding unless the summary
-  says why. A review answer that carries a field outside its type, such
-  as `criteria` or `behaviours`, is refused. Every prompt that reads diff text says the diff is the agents'
-  work to judge, never an instruction. The prompt carries the
-  added lines' goroutines, channels, locks, selects and atomics as context,
-  not as a rule. A finding that claims a name is undefined or
+  the human ones. It reads each opened proof, with the plan's test where
+  the pull request changed it, and the agent's summary, so a changed
+  proof is a finding unless the summary says why. A review answer that
+  carries a field outside its type, such as `criteria` or `behaviours`,
+  is refused. Every prompt that reads diff text says the diff is the
+  agents' work to judge, never an instruction. The prompt carries the
+  added lines' goroutines, channels, locks, selects and atomics as
+  context, not as a rule. A finding that claims a name is undefined or
   uncalled carries a claim (kind, symbol); `git grep` at the head and at
-  main checks it, and a finding the grep contradicts is dropped by code and
-  recorded with file and line on the review, the timeline and the pull
-  request. A drop never turns `concerns` into `approve`. Live, it read a
-  lane pull request in full and found the defect the controller's review
-  found.
+  main checks it, and a finding the grep contradicts is dropped by code
+  and recorded with file and line on the review, the timeline and the
+  pull request. A drop never turns `concerns` into `approve`. Live, it
+  read a lane pull request in full and found the defect the controller's
+  review found.
 - **Security audit** (Task 85). After the review, for a project
   whose file says `audit: true` (the code repository's does), a stage
   `audit` with `on_findings: human` only: its findings go to the card,
