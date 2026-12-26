@@ -220,7 +220,9 @@ despite the API listing it as available, and the API availability lists
 proved unreliable generally: the reliable orderability test is creating and
 deleting one server of the type. Three etcd votes and three Postgres
 members. Talos
-Linux 1.15 on all three, officially supported on Hetzner Cloud: the machine
+Linux on all three, officially supported on Hetzner Cloud (the local base runs
+1.15 since its update of 2026-12-26, and the Hetzner snapshots hold 1.14 until
+that base takes the same update): the machine
 config reaches each node as server user-data and the node boots straight into
 Talos. Nodes boot from a project snapshot of the factory-built Talos image,
 and the Kubernetes API endpoint is a reserved public IPv4 that survives node
