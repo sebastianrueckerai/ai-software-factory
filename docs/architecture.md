@@ -4765,7 +4765,10 @@ As built (Stage 6), with the defaults that tuning starts from:
   default, 5.3) counted from the task's anchor, the deadline minus the
   agent time, so it continues across sessions without a stored flag; a
   session's first check-in comes no earlier than ten minutes after its
-  start. Its detail reads "scheduled check-in, no detector tripped", it
+  start. It waits while a model step or a tool call is in flight, and
+  while the agent's turn has ended: between a model step that ended with
+  the finish reason `stop` and the next model step, a guidance has no
+  agent to take it. Its detail reads "scheduled check-in, no detector tripped", it
   writes no alert, and its conversation spends from the card's check-in
   share like any other moment. Half way, its predecessor, fired
   once per task through a flag on
