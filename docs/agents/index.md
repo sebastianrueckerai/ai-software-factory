@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `a4d883767c34eb3bc83cb9c73871e478b357a9a2`; every permalink points there.
-- policy `75e3179cd716`, the tree the captures read.
+- code SHA `d772d9ac98a4bc22f05a65b35760633178301aa9`; every permalink points there.
+- policy `375a68fef2da`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -19,12 +19,12 @@ The table counts each agent's first request: every word the model reads before i
 
 | agent | model | tools | words | harness | forms | job | tool text |
 |---|---|---|---|---|---|---|---|
-| [coding](coding.md) | `small` | 25 | 2686 | 715 | 0 | 853 | 1118 |
+| [coding](coding.md) | `small` | 24 | 2658 | 690 | 0 | 850 | 1118 |
 | [screening](screening.md) | `small` | 6 | 755 | 252 | 0 | 370 | 133 |
 | [planner](planner.md) | `big` | 21 | 1812 | 341 | 0 | 366 | 1105 |
 | [prover](prover.md) | `big` | 9 | 1231 | 487 | 0 | 496 | 248 |
-| [message-responder](message-responder.md) | `small` | 25 | 3780 | 715 | 1044 | 903 | 1118 |
-| [checkin](checkin.md) | `big` | 10 | 855 | 0 | 0 | 455 | 400 |
+| [message-responder](message-responder.md) | `small` | 24 | 3752 | 690 | 1044 | 900 | 1118 |
+| [checkin](checkin.md) | `big` | 10 | 875 | 0 | 0 | 475 | 400 |
 | [case-checkin](case-checkin.md) | `big` | 10 | 1101 | 0 | 71 | 471 | 559 |
 | [architect](architect.md) | `premium` | 7 | 596 | 0 | 0 | 316 | 280 |
 | [architect-audit](architect-audit.md) | `premium` | 7 | 453 | 0 | 0 | 235 | 218 |
@@ -64,12 +64,12 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 
 | agent | fixed bytes | example bytes | example parts |
 |---|---|---|---|
-| [coding](coding.md) | 23170 | 4613 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
+| [coding](coding.md) | 22855 | 4613 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, the findings, the line on how the session before ended, AGENTS.md |
 | [screening](screening.md) | 6172 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [planner](planner.md) | 18110 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [prover](prover.md) | 10464 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
-| [message-responder](message-responder.md) | 29235 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
-| [checkin](checkin.md) | 6886 | 511 | the statement, the answer deadline, the parent session's tail |
+| [message-responder](message-responder.md) | 28920 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
+| [checkin](checkin.md) | 7003 | 511 | the statement, the answer deadline, the parent session's tail |
 | [case-checkin](case-checkin.md) | 9158 | 1651 | the statement, the card's life, the calls left and the answer's due time |
 | [architect](architect.md) | 6062 | 2213 | the case's material, the calls left and the answer's due time |
 | [architect-audit](architect-audit.md) | 4378 | 4825 | the plan's material, the calls left and the answer's due time |
@@ -203,7 +203,6 @@ Blocks several agents carry byte for byte, by content hash:
 | `56969d7d6adf` | 657 | [architect](architect.md) — tool code_stats; [architect-audit](architect-audit.md) — tool code_stats |
 | `5a982e669649` · `BriefText` | 520 | [coding](coding.md) — the author's standing; [screening](screening.md) — the author's standing; [planner](planner.md) — the author's standing; [prover](prover.md) — the author's standing; [message-responder](message-responder.md) — the author's standing |
 | `5b79bfa7f1d9` | 682 | [project-agent](project-agent.md) — tool read_doc; [research](research.md) — tool read_doc |
-| `68939addd5c1` · `opencode 1.19.6` | 306 | [coding](coding.md) — tool check; [message-responder](message-responder.md) — tool check |
 | `6b04d4ae8e17` · `factoryd.IssueInput` | 98 | [track](track.md) — the card's issue; [thin-issue](thin-issue.md) — the card's issue |
 | `6b1250abc997` · `(*turn).offered` | 390 | [project-agent](project-agent.md) — tool inbox; [tell-read](tell-read.md) — tool inbox |
 | `6d204a50507d` | 354 | [project-agent](project-agent.md) — tool web_scrape; [research](research.md) — tool web_scrape |
@@ -217,6 +216,7 @@ Blocks several agents carry byte for byte, by content hash:
 | `7e83e2232757` | 196 | [architect](architect.md) — tool plan; [architect-audit](architect-audit.md) — tool plan |
 | `7ed7061cf6be` · `gateway.Server.toolServer` | 625 | [coding](coding.md) — tool factory-tools_ci_log; [message-responder](message-responder.md) — tool factory-tools_ci_log |
 | `7f324fa86796` | 2692 | [coding](coding.md) — the author's answers; [screening](screening.md) — the author's answers; [planner](planner.md) — the author's answers; [prover](prover.md) — the author's answers; [message-responder](message-responder.md) — the author's answers |
+| `8148b2af7bc9` · `prompts.Build` | 4204 | [coding](coding.md) — the profile's texts; [message-responder](message-responder.md) — the profile's texts |
 | `81f32966a04b` · `gateway.Server.toolServer` | 331 | [coding](coding.md) — tool factory-tools_web_scrape; [planner](planner.md) — tool factory-tools_web_scrape; [message-responder](message-responder.md) — tool factory-tools_web_scrape |
 | `8404297a8ab8` · `(*turn).offered` | 498 | [project-agent](project-agent.md) — tool session_steps; [plan-question](plan-question.md) — tool session_steps |
 | `863c0c439e89` · `gateway.Server.toolServer` | 648 | [coding](coding.md) — tool factory-tools_analyze_image; [screening](screening.md) — tool factory-tools_analyze_image; [planner](planner.md) — tool factory-tools_analyze_image; [message-responder](message-responder.md) — tool factory-tools_analyze_image |
@@ -232,7 +232,6 @@ Blocks several agents carry byte for byte, by content hash:
 | `a08fbc9d3fbd` · `BriefText` | 20 | [coding](coding.md) — the brief's opening marker; [screening](screening.md) — the brief's opening marker; [planner](planner.md) — the brief's opening marker; [prover](prover.md) — the brief's opening marker; [message-responder](message-responder.md) — the brief's opening marker |
 | `a2eead8de887` | 246 | [checkin](checkin.md) — tool transcript_read; [case-checkin](case-checkin.md) — tool transcript_read |
 | `a83befa8f224` · `(*turn).snapshot` | 192 | [project-agent](project-agent.md) — board status; [tell-read](tell-read.md) — board status; [plan-question](plan-question.md) — board status |
-| `aa816068db3d` · `prompts.Build` | 4213 | [coding](coding.md) — the profile's texts; [message-responder](message-responder.md) — the profile's texts |
 | `b08a8bb42600` · `AGENTS.md` | 245 | [coding](coding.md) — AGENTS.md; [message-responder](message-responder.md) — AGENTS.md |
 | `b12c62296c06` · `(*turn).offered` | 441 | [project-agent](project-agent.md) — tool session_search; [plan-question](plan-question.md) — tool session_search |
 | `bd8411b368e7` · `gateway.Server.toolServer` | 573 | [coding](coding.md) — tool factory-tools_request_info; [message-responder](message-responder.md) — tool factory-tools_request_info |

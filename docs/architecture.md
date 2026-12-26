@@ -4225,9 +4225,9 @@ map from its clone after the checkout and before the harness starts, with
 no Forgejo or model call: for each directory each file's first doc line,
 at most 4 KiB in all, every line with its control characters dropped and
 cut at 120 characters, `.git` refused. A card without directories gets no
-map. The coding paragraph tells the agent to run `bash check changed`
-when the repository has a `check` file, and the factory's own code has
-one since Stage 17 (6.4).
+map. The coding paragraph says that the factory runs the repository's
+check when the agent ends (6.2), and the factory's own code has a
+`check` file since Stage 17 (6.4).
 
 A session of a project that names a document repository (`chat.doc_repo`)
 reads its text files at `/workspace/docs`, a shallow, sparse clone the
@@ -4250,8 +4250,9 @@ lives in `InboundBrief`, which enforces it for the whole brief.
 `Message` (Task 88) puts a `Prompt` into the running session as the
 next user turn. A human's first message to a session carries the message
 responder's standing text, Sebastian's whole guide and the chat form,
-since a human reads the reply. Later messages carry the text alone, and
-the check-in's guidance and the nudge go in bare. A harness without such a mode answers `ErrNotSupported`,
+since a human reads the reply. Later messages carry the text alone: the
+nudge goes in bare, and the check-in's guidance as "factoryd's check-in:
+<guidance>". A harness without such a mode answers `ErrNotSupported`,
 and factoryd then redirects to a fresh session with the text as its
 finding, the restart it used before; `ErrNotRunning` means no session
 runs. opencode supports it by running as a server: the worker starts
@@ -4282,6 +4283,33 @@ with status, file changes, commands with exit codes, checkpoints, and the
 final result. Each adapter maps its harness's native output onto this set.
 Lossy mapping is acceptable: the git diff and the artifact store are the ground
 truth, the event stream is for observability and the audit trail.
+
+**The session's check.** The agent chooses its tests during its work and
+runs them through the shell. When a coding agent ends its turn, the
+hand-in asks factoryd for unanswered review findings and the worker for a
+push refusal or a conflict with main. When neither refuses and the
+repository has a `check` file, the worker runs `bash check fix`, where
+the script's `# modes:` line names `fix`, and then `bash check changed`,
+in their own process group and within 840 seconds together. A failure
+goes back into the same session with the check's output and the line
+"The repository's check failed (exit N after Ns). Fix the cause and end
+again." A pass ends the session and the worker pushes. At the limit the
+worker pushes with no verdict, and the pull request's checks decide. A
+work tree that was judged once is not checked again. The hand-in runs
+beside the session's event stream: a message that reaches the session
+meanwhile ends the running check, and the next end of turn asks again.
+The worker emits the events of a tool call named `check` for its run, so
+the stall detector waits for it as for any open call, the cheap cap
+leaves its time out and the session time counts it as a check.
+
+In the factory's code repository `bash check changed` runs the static
+programs, `go vet ./...` and the tests of the packages the change
+touched: for each changed file, the package of the nearest folder at or
+above it that holds a `.go` file and lies in no `testdata` folder
+(`scripts/touched-packages.sh`). It never falls back to the whole suite.
+Each step prints its seconds, and a pass ends with a line that names what
+ran. The pull request's job tests every package the change reaches
+through imports (`scripts/affected-packages.sh`).
 
 A harness is adaptable at all if it meets four requirements:
 
@@ -4391,8 +4419,7 @@ the sandbox has Go, Node, gcc and make, reaches only the module proxy and
 the npm registry, keeps its caches under `/cache` for the project, and
 gives a command that may run over two minutes a timeout of up to ten; a
 repository with a `check` file is checked by `bash check`, which CI runs
-too, and when it passes the agent ends the session, with no further tests,
-re-runs or reading of library sources to confirm. The worker commits the
+too. The worker runs the check when the agent ends (6.2) and commits the
 tree, leaving out the agent's scratch reproduction tests (`zz_repro*`,
 backlog 63, fixed by the Stage 9 lane after one merge carried such a
 file). Since Stage 10 the worker writes one commit of its own onto the
@@ -4462,9 +4489,9 @@ Sandbox hardening:
   carried no C compiler, so `go test -race` ran only in the checks
   (backlog 60). Since Stage 12 (Task 114) it carries gcc,
   libc6-dev, make and python3, and main CI runs each one's version check
-  in the built image before it pushes, so `-race` runs in the sandbox and
-  an agent runs the repository's `bash check`, gosec included, before it
-  ends. The caveat, accepted: the
+  in the built image before it pushes, so `-race` runs in the sandbox,
+  and so does the repository's `bash check`, gosec included. The caveat,
+  accepted: the
   module proxy fetches any public module path on request, so an agent could
   leak data by requesting a path that encodes it. The budget, the session
   record and the absence of any secret in the sandbox bound what there is to
@@ -4680,7 +4707,10 @@ already stores:
 A trip asks the in-session check-in: a second conversation in the agent's
 own pod on the `checkin` alias (the class's `checkin_model`, else the
 review alias, 5.3), the live workspace readable through its tools and no
-`run`. It gets the trip, the guidance already delivered in the session,
+`run`. Its standing text says that a session cannot push: when the agent
+ends, the factory runs the repository's check, commits the work and
+pushes it. It gets the trip, the guidance already delivered in the
+session,
 the gates' results and the live transcript's tail, and answers continue,
 message (its guidance goes into the running session, which keeps its
 context and its work), handover (a note for the next work) or human. The
@@ -5500,9 +5530,10 @@ log only for a target under the task's own repository's runs, since the
 bot is a collaborator on every project and a crafted status link could
 otherwise read another project's log; a refused login or a failed read is
 logged and leaves the finding without a tail. With gcc and the
-repository's `check` in the sandbox (6.4) the agent runs the same checks
-before it pushes, and the log tail covers what remains, chiefly the image
-build. `run_checks`, a tool that would push mid-session and wait on CI, is
+repository's `check` in the sandbox (6.4) the worker runs `bash check
+changed` before it pushes (6.2), and the log tail covers what that run
+leaves to CI, such as the image build. `run_checks`, a tool that would
+push mid-session and wait on CI, is
 built only if a later exit test shows a failure CI found and `bash check`
 could not. Stage 12's exit test showed none: no card failed,
 and every pull request merged green.
