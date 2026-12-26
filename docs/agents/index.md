@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `dda0593c490cb6d7544f360c26a33a380b58a81f`; every permalink points there.
-- policy `467914174461`, the tree the captures read.
+- code SHA `996730a861a67d84e4f5e0175d6878a5822b23b1`; every permalink points there.
+- policy `75e3179cd716`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -21,7 +21,7 @@ The table counts each agent's first request: every word the model reads before i
 |---|---|---|---|---|---|---|---|
 | [coding](coding.md) | `small` | 25 | 2686 | 715 | 0 | 853 | 1118 |
 | [screening](screening.md) | `small` | 6 | 755 | 252 | 0 | 370 | 133 |
-| [planner](planner.md) | `big` | 21 | 1799 | 341 | 0 | 353 | 1105 |
+| [planner](planner.md) | `big` | 21 | 1812 | 341 | 0 | 366 | 1105 |
 | [prover](prover.md) | `big` | 9 | 1231 | 487 | 0 | 496 | 248 |
 | [message-responder](message-responder.md) | `small` | 25 | 3780 | 715 | 1044 | 903 | 1118 |
 | [checkin](checkin.md) | `big` | 10 | 855 | 0 | 0 | 455 | 400 |

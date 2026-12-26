@@ -5,7 +5,7 @@
 - agent: project-agent
 - moment: card-thread
 - card: `sf/ai-software-factory-code#1805` (the store holds no card-bound thread; the thread below is controller's, number 5)
-- pins: code `dda0593c490cb6d7544f360c26a33a380b58a81f`, policy `467914174461`, harness `opencode 1.19.6`
+- pins: code `996730a861a67d84e4f5e0175d6878a5822b23b1`, policy `75e3179cd716`, harness `opencode 1.19.6`
 
 The whole request as it crossed the wire, no part split out. Example input comes from the card above; the rest is fixed text every run carries under the pins.
 

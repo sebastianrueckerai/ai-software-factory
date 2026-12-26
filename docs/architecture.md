@@ -220,7 +220,7 @@ despite the API listing it as available, and the API availability lists
 proved unreliable generally: the reliable orderability test is creating and
 deleting one server of the type. Three etcd votes and three Postgres
 members. Talos
-Linux 1.14 on all three, officially supported on Hetzner Cloud: the machine
+Linux 1.15 on all three, officially supported on Hetzner Cloud: the machine
 config reaches each node as server user-data and the node boots straight into
 Talos. Nodes boot from a project snapshot of the factory-built Talos image,
 and the Kubernetes API endpoint is a reserved public IPv4 that survives node
@@ -1337,7 +1337,10 @@ activity `SessionAnswered` reads the gateway's ledger and writes the
 `session_started` record of one that did, so a starved or refused session takes
 no number. A session the platform ended takes none either (6.7). A session starts only when `SessionFunded` finds its opening calls
 and the floor of its rung (`budget.session_floor_cheap_eur` and
-`budget.session_floor_frontier_eur`) free, and the question names the amount; the
+`budget.session_floor_frontier_eur`) free, and the question names the amount. A
+model that has no price refuses the attempt. A price table that cannot be loaded
+from the gateway is an error of the read instead: the session's activity tries
+the read again, and no card stops on it. The
 console's Give more room posts its note as the answer, and every wait for a human adds the
 change requests that answered it to the next session's findings. A card filed on
 the strong rung gets at least the medium budget. Answers carry their date and
@@ -4097,9 +4100,10 @@ The steps that close a card:
   that a runner's start resumed may still end on green checks.
 - **A case that no rung judged is judged again.** A case reaches the human
   unjudged when the provider refused the rungs' calls, or the judgment
-  budget or a cap left them no room. Once a call on `big` answers again,
-  or the room is back, the same pass gives the case to the factory agent
-  once more. Its answer ends the case. Its hand-up asks the human again,
+  budget or a cap left them no room. Once a call on `big` answered since
+  the newest refusal, or the room is back, the same pass gives the case to
+  the factory agent again. This holds after each refusal, since a refused
+  step is no judgment. Its answer ends the case. Its hand-up asks the human again,
   with its recommendation.
 - **The factory's own cards** close in their own passes: an alert card
   when the alert clears, or when its claim is bound, its HelmRelease is
@@ -5661,6 +5665,12 @@ sizing task, as it has one screening task.
   not hold its path, a Go file that does not parse or declares no test of
   the declared name. A refused entry names its finding and changes no row,
   and a stored proof is never filed again. Once the plan owes the session nothing more, factoryd ends it.
+  The monitor's flag `proofs_missing` counts the proofs a prover left out
+  only once the prover ended and does not run again. Until then it raises
+  the flag once the prover has been due for more than an hour. A prover is
+  due once its stage's foundation card is done, or for a stage without one
+  once the stage's first card is filed. In a staged plan this reads the
+  newest stage's cards.
   The prover's workflow then runs the filed tests at main in a runner
   pod, once. The result there is a fact on the row: failed, passed or did
   not build, since main holds none of the stage's later cards. Every test
