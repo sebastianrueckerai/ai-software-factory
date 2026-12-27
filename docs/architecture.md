@@ -4722,10 +4722,9 @@ already stores:
 A trip asks the in-session check-in: a second conversation in the agent's
 own pod on the `checkin` alias (the class's `checkin_model`, else the
 review alias, 5.3), the live workspace readable through its tools and no
-`run`. Its standing text says that a session cannot push: when the agent
-ends, the factory runs the repository's check, commits the work and
-pushes it. It gets the trip, the guidance already delivered in the
-session,
+`run`. Its standing text says that a session cannot push: the factory
+commits and pushes the work when the agent ends. It gets the trip, the
+guidance already delivered in the session,
 the gates' results and the live transcript's tail, and answers continue,
 message (its guidance goes into the running session, which keeps its
 context and its work), handover (a note for the next work) or human. The
