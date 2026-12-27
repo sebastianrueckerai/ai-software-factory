@@ -4,7 +4,7 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `cec3f27829746e6b03fe07bafa04d42f1a614afd`; every permalink points there.
+- code SHA `17de11fa991eac2ea66da00bd75da8155c123555`; every permalink points there.
 - policy `ac1ade0b83ae`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
@@ -24,13 +24,13 @@ The table counts each agent's first request: every word the model reads before i
 | [planner](planner.md) | `big` | 21 | 1811 | 341 | 0 | 365 | 1105 |
 | [prover](prover.md) | `big` | 9 | 1268 | 487 | 0 | 533 | 248 |
 | [message-responder](message-responder.md) | `small` | 24 | 3767 | 690 | 1044 | 915 | 1118 |
-| [checkin](checkin.md) | `big` | 10 | 927 | 0 | 0 | 527 | 400 |
-| [case-checkin](case-checkin.md) | `big` | 10 | 1146 | 0 | 71 | 516 | 559 |
+| [checkin](checkin.md) | `big` | 10 | 929 | 0 | 0 | 533 | 396 |
+| [case-checkin](case-checkin.md) | `big` | 10 | 1147 | 0 | 71 | 517 | 559 |
 | [architect](architect.md) | `premium` | 7 | 596 | 0 | 0 | 316 | 280 |
 | [architect-audit](architect-audit.md) | `premium` | 7 | 453 | 0 | 0 | 235 | 218 |
 | [model-review](model-review.md) | `big` | 1 | 710 | 0 | 202 | 199 | 309 |
 | [security-audit](security-audit.md) | `big` | 1 | 259 | 0 | 0 | 33 | 226 |
-| [gate-supervisor](gate-supervisor.md) | `big` | 1 | 433 | 0 | 71 | 242 | 120 |
+| [gate-supervisor](gate-supervisor.md) | `big` | 1 | 439 | 0 | 71 | 248 | 120 |
 | [judgement](judgement.md) | `big` | 1 | 87 | 0 | 0 | 64 | 23 |
 | [delta-planner](delta-planner.md) | `big` | 1 | 261 | 0 | 0 | 146 | 115 |
 | [holdout-proposer](holdout-proposer.md) | `big` | 1 | 202 | 0 | 0 | 149 | 53 |
@@ -50,7 +50,7 @@ The table counts each agent's first request: every word the model reads before i
 | [project-agent](project-agent.md) | `premium` | 45 + 26 on request | 3192 | 0 | 1044 | 240 | 1908 |
 | [tell-read](tell-read.md) | `premium` | 11 | 1568 | 0 | 1044 | 240 | 284 |
 | [plan-question](plan-question.md) | `big` | 11 | 1711 | 0 | 1044 | 240 | 427 |
-| [case-last-call](case-last-call.md) | `big` | 2 | 1821 | 0 | 1044 | 240 | 537 |
+| [case-last-call](case-last-call.md) | `big` | 2 | 1832 | 0 | 1044 | 240 | 548 |
 | [research](research.md) | `big` | 6 | 336 | 0 | 0 | 143 | 193 |
 | [compact](compact.md) | `small` | 0 | 90 | 0 | 0 | 90 | 0 |
 | [title](title.md) | `small` | 0 | 33 | 0 | 0 | 33 | 0 |
@@ -69,13 +69,13 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [planner](planner.md) | 18103 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [prover](prover.md) | 10554 | 3718 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers |
 | [message-responder](message-responder.md) | 28993 | 4442 | what the bounds left out, the repository line, the session's facts, the author's standing, the card's brief, the issue link, the author's answers, AGENTS.md, the scripted tool call, the scripted tool result, the speaker, the writer's message |
-| [checkin](checkin.md) | 7296 | 511 | the statement, the answer deadline, the parent session's tail |
-| [case-checkin](case-checkin.md) | 9396 | 1651 | the statement, the card's life, the calls left and the answer's due time |
+| [checkin](checkin.md) | 7307 | 511 | the statement, the answer deadline, the parent session's tail |
+| [case-checkin](case-checkin.md) | 9399 | 1651 | the statement, the card's life, the calls left and the answer's due time |
 | [architect](architect.md) | 6062 | 2213 | the case's material, the calls left and the answer's due time |
 | [architect-audit](architect-audit.md) | 4378 | 4825 | the plan's material, the calls left and the answer's due time |
 | [model-review](model-review.md) | 5633 | 792 | the review's facts, the task brief, the diff, the concurrency summary, the gates' results |
 | [security-audit](security-audit.md) | 2230 | 308 | the audit's facts, the diff, the concurrency summary |
-| [gate-supervisor](gate-supervisor.md) | 2846 | 917 | the diagnosis bundle |
+| [gate-supervisor](gate-supervisor.md) | 2892 | 917 | the diagnosis bundle |
 | [judgement](judgement.md) | 722 | 215 | the criterion's prompt, the artifact |
 | [delta-planner](delta-planner.md) | 2430 | 623 | the delta call's facts, the spec |
 | [holdout-proposer](holdout-proposer.md) | 1654 | 384 | the hold-out call's facts, the spec |
@@ -95,7 +95,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [project-agent](project-agent.md) | 30466 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11480 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
 | [plan-question](plan-question.md) | 13271 | 485 | project, human and autonomy, the project now, board status, the wake's text |
-| [case-last-call](case-last-call.md) | 14066 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
+| [case-last-call](case-last-call.md) | 14128 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |
 | [research](research.md) | 3521 | 67 | the agent's question |
 | [compact](compact.md) | 518 | 124 | the folded turns |
 | [title](title.md) | 178 | 35 | the thread's first message |

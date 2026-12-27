@@ -5741,7 +5741,12 @@ sizing task, as it has one screening task.
   answers `asserts`: `claim`, or `nothing` when the test would pass
   whatever the code did. The gate waits for that answer, runs the test
   blind on `claim`, and opens the test with no blind try on `nothing`, or
-  when the judgment ended without an answer after three failed calls. A test
+  when the judgment ended without an answer after three failed calls. A
+  label `cannot_pass` holds for its own revision. After a new revision the
+  prover's run runs each such stored test again, as stored and in the same
+  runner pod as the new filings, and the judgment judges the new result. With
+  no filing in the revision, the pass opens the ended prover once for that run,
+  with no session. A test
   judged `cannot_pass` with `broken_test` or `beyond_the_claim` goes back to
   its writer, the prover, once: its row is owed again (state `okayed`, the
   column `repairs` counts), the event `proofs_sent_back` names it by its id,
@@ -5755,8 +5760,10 @@ sizing task, as it has one screening task.
   contradict, so a criterion's replans the plan once, and a hold-out's climbs
   the ladder to the project agent, as the monitor flag
   `proof_cannot_pass` says. The offers on that case say what each action
-  does to the tests: `settle` ends the ask and every test stays as it
-  is, `return_test` sends tests back to the prover, and `drop_promise`
+  does to the tests: `settle` ends the ask and changes no test, and its
+  `holdouts` must list every extra promise of the ask. A list that leaves one
+  out is refused with the answer that drops the test or sends it back.
+  `return_test` sends tests back to the prover, and `drop_promise`
   takes promises off the plan, each with its test. A proof judged again
   after its repair that climbs gets its own flag key, the proof's id
   with its repairs, so its ask comes again. The monitor opens no second
