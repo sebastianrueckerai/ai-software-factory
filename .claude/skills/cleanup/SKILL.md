@@ -36,8 +36,11 @@ Then act on each limit that is passed:
 | Go build cache `~/.cache/go-build` | 50 GB | `go clean -cache` |
 | Docker volumes no container uses | any | `docker volume prune -af` |
 | Docker images no container uses | unused for 7 days | `docker image prune -af --filter until=168h` |
-| Docker build cache | older than 7 days | `docker builder prune -af --filter until=168h` |
+| Docker build cache | any, while no `docker build` runs | `docker builder prune -af` |
 | Scratch folders `/tmp/<job>/` | the job ended | `rm -rf` the folder |
+| Scratch in `~/tmp`: binaries, build folders and copies of a release that is live | any | `rm -rf` each. Keep the scripts and the briefs. |
+| The local factory's saved copy `~/factory-local.saved` | older than one day, and the factory answers | `bases/local/base local forget` in the infra repository |
+| staticcheck cache `~/.cache/staticcheck` | 5 GB, while no check runs | `rm -rf ~/.cache/staticcheck` |
 | Tool caches: npm, pip, yarn, uv, pnpm, Playwright and Puppeteer browsers | any | `npm cache clean --force; pip cache purge; rm -rf ~/.npm/_npx ~/.cache/{yarn,uv,pnpm,ms-playwright,puppeteer}` |
 | Go module cache `~/go/pkg/mod` | no build runs | `go clean -modcache` |
 | Free disk | below 300 GB | all of the above now; then tell Sebastian |
@@ -48,6 +51,7 @@ Before `docker image prune`, check that no script of this project needs an image
 
 - Sebastian's files and any git repository's work.
 - The local factory: the container `factory-local` and `~/factory-local/` (its machine disks and Talos secrets). Past 150 GB, report it and delete nothing.
+  Its saved copy `~/factory-local.saved` is not data. `bases/local/base local save` writes it before an update round or a risky step, as the way back. One day later a restore would throw away the work since, so the table deletes it.
 - Running containers and their volumes (`pg-modules-*`, `factory-local`).
 - `~/.claude/projects`.
 - The caches of a running program, such as a browser or the editor.
