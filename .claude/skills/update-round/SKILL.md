@@ -26,11 +26,9 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
    `list` writes into the tree, so the checkout is needed. Set `TALOS` to the `to` value of the `factory.talos.dev/installer/...` line and `CILIUM` to that of `quay.io/cilium/cilium`. If neither is behind, the node layer has nothing to do: go to step 8.
 
-2. **Read the versions the new Talos names.**
+2. **Fetch the new talosctl.** Step 6 installs it.
 
-       mkdir -p ~/.cache/update-round && curl -fsSLo ~/.cache/update-round/talosctl https://github.com/siderolabs/talos/releases/download/$TALOS/talosctl-linux-amd64 && chmod +x ~/.cache/update-round/talosctl && ~/.cache/update-round/talosctl images default
-
-   Set `K8S` (the kube-apiserver tag), `ETCD`, `COREDNS` and `PAUSE` from the output. A newer patch of the same Kubernetes minor is also valid.
+       mkdir -p ~/.cache/update-round && curl -fsSLo ~/.cache/update-round/talosctl https://github.com/siderolabs/talos/releases/download/$TALOS/talosctl-linux-amd64 && chmod +x ~/.cache/update-round/talosctl
 
 3. **Read the envoy tag Cilium's chart pins.**
 
@@ -38,9 +36,9 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
 4. **Move the lines.** `SCHEMATIC` is the hex name in the installer line of `upstream-images.txt`.
 
-       go run ./cmd/upstream-bump -held apply factory.talos.dev/installer/$SCHEMATIC:$TALOS registry.k8s.io/kube-apiserver:$K8S registry.k8s.io/etcd:$ETCD registry.k8s.io/coredns/coredns:$COREDNS registry.k8s.io/pause:$PAUSE quay.io/cilium/cilium:$CILIUM quay.io/cilium/cilium-envoy:$ENVOY
+       go run ./cmd/upstream-bump -held apply factory.talos.dev/installer/$SCHEMATIC:$TALOS quay.io/cilium/cilium:$CILIUM quay.io/cilium/cilium-envoy:$ENVOY
 
-   Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again. The last output line, `round <TALOS> <K8S>`, holds the round's arguments. `git diff --stat` must show `upstream-images.txt` alone.
+   The lines of Kubernetes, etcd, coredns and pause carry `named-by`: they take the versions that this Talos release names and move with it. Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again. The last output line, `round <TALOS> <K8S>`, holds the round's arguments: set `K8S` from it. `git diff --stat` must show `upstream-images.txt` alone.
 
 5. **Try it on the trial.** In a fresh worktree of the infra repository at `origin/main`:
 
