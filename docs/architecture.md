@@ -6378,9 +6378,15 @@ move starts only with `restore: proven` in the project file. OpenBao,
 LiteLLM, Temporal and Forgejo have it: a trial cluster proved for each one a
 real move and the restore back to the old version on the data of the backup,
 for Temporal and LiteLLM also across a minor that changes the schema. The
-database's operator and the Barman plugin wait at such a step, and their
-smaller steps move as any other part. A new major of a part that stores data
-stays a human's decision: the lists never move to it. The move runs under a pause of the whole factory (table
+database's operator and its Barman plugin have it too, and they store nothing
+themselves: their way back is the revert of the merge alone, which a trial
+proved, and the guard restores nothing for them. Postgres moves within its
+major as any other part: the operator replaces the instances one at a time,
+and a card survives the switchover. A new major of Postgres stays a human's
+decision, since no program restores the database cluster. Forgejo's lines
+name `major`, because every release line of Forgejo is one. A move that takes
+the database down completely needs a human: the factory needs the database
+to land the revert. The move runs under a pause of the whole factory (table
 `factory_pause`): no new session, check or merge starts, but for the canary
 card and the move's own checks. The factory waits for the running ones, at
 most 4 hours, and 8 hours once three nights put the move off. It ends none
