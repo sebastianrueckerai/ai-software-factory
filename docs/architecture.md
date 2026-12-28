@@ -264,8 +264,8 @@ The re-seed drill, run once before Phase 1 ends:
 3. Flux reinstalls every workload from Git.
 4. Restore Postgres from the S3 backups, restore Forgejo from its repository
    dump in S3, restore OpenBao from its S3 snapshot using the unseal key
-   from the seed bundle (3.3), and point services at the object storage
-   buckets.
+   parts from the seed bundle (3.3), and point services at the object
+   storage buckets.
 5. Re-create the imperative state the restore does not carry: the gateway
    database role (SQL in the infra repository's README), the Forgejo
    personal access tokens, and the imperative namespace secrets. Nothing is
@@ -344,7 +344,8 @@ do logs `no change`, and every run writes one log line.
   snapshot after it carries both into the next restore. Proven live: a
   restored OpenBao accepts the new cluster's ServiceAccount tokens, so a
   restore needs no root token, and an audience cleared by hand on the
-  gateway's role was back 9 seconds later. The unseal stays a hand step.
+  gateway's role was back 9 seconds later. The unseal needs no hand step
+  (4.3).
 - `push-mirrors` deletes and recreates a mirror whose `last_error` is not
   empty. The mirrors use a fine-grained GitHub token limited to the two
   repositories, contents read and write, from the secret
@@ -514,12 +515,12 @@ third source is a small offline bundle holding what Git and S3 cannot hold:
 - the Namecheap account access, the registrar of `aisoftwarefactory.world`,
 - the Cloudflare account access and its DNS token for that zone,
 - the model provider API keys,
-- the OpenBao unseal key.
+- the parts of OpenBao's unseal key.
 
 The bundle lives in an offline password manager plus a printed copy. Bootstrap
 after a full wipe: Terraform creates the nodes from the seed's Hetzner token,
 Flux applies every workload, OpenBao restores from its S3 snapshot with the
-seed's unseal key, and any credential newer than the last snapshot re-enters
+seed's key parts, and any credential newer than the last snapshot re-enters
 OpenBao from the seed by hand. No secret the seed holds ever enters Git.
 
 ## 4. Chunk 2: platform services
@@ -787,11 +788,14 @@ Decision (confirmed 2026-09-24): OpenBao, because licence risk on the secrets ba
 place this project should not carry it. The API being identical means the swap
 to Vault is a configuration change if OpenBao ever disappoints.
 
-One operational cost, named: auto-unseal needs a KMS we do not run, so
-unsealing after a full restart is manual, with the seed bundle's single key
-(OpenBao 2.6.3 rejects a threshold-one multi-share split). Node
-reboots are rare on Talos, and a few minutes of human time is the accepted
-price. The unseal is the one OpenBao step left by hand: its configuration
+OpenBao seals itself at every start, and it opens again with no human and
+with no outside KMS. Its unseal key is split into one part per node, and
+two of the three parts open it. Each part lies on its node's disk, never in
+a Secret, a machine configuration or git. DaemonSet `unseal` sends its
+node's part whenever OpenBao is sealed. The seed bundle keeps all parts for
+a rebuild. One stolen disk opens nothing, and the raft snapshot in the
+bucket holds no part. Proven live on 2026-12-28: after a delete of
+`openbao-0` the nodes opened it in 5 seconds. OpenBao's configuration
 converges from the `openbao-config` CronJob, which a bootstrap with the
 root token enables (3). The CronJob's identity may write only the paths
 the bootstrap pinned, and only the root token enables a mount, so a new
@@ -1382,7 +1386,8 @@ result, and code reads each when it is filed. Each answer is a
 `finding_answer` step on the card. The session's hand-in is refused while
 an open finding of the last review has no answer since that review, and the refusal
 names each by its id and the call `answer_finding`. A refutation by the
-check-in or a rung counts as an answer. The next review reads the answers its
+check-in or a rung counts as an answer. The check-in also refutes a finding
+whose fix would break a criterion of the card, and names the criterion. The next review reads the answers its
 last round's findings got and rules on each of those findings by its id.
 A finding the review keeps against a refutation whose evidence code read
 goes to a human once, as the findings-repeated ask, which offers
@@ -2108,7 +2113,25 @@ The prover gets `file_proofs` and `manual`, the map step `file_map` and
 filing tool. A test fails a profile tool that no shipped class lists, and
 another fails a gateway tool description over 45 words.
 A model call whose caller has gone is the caller's act, not a fault
-upstream. Since Stage 12 (Task 122) the gateway answers 499 with the audit
+upstream.
+
+**A restart of a platform part does not end a running session.** This holds
+for the gateway, LiteLLM, factoryd, Temporal's frontend, Forgejo and the
+database's primary. The sandbox's identity proxy waits up to 4 minutes for a
+gateway that takes no connection. The gateway holds a model call, and a paid
+tool call before its provider runs, for up to 4 minutes while LiteLLM or the
+database is away, and runs the call once they answer. Both waits share the 4 minutes, since
+opencode ends a request that reads no byte for 5 minutes. A call that got no
+connection books nothing. The worker tries its end push again for 6 minutes
+when Forgejo does not answer. A session's pod runs on while factoryd
+restarts or while Temporal takes no heartbeat, and the next attempt takes it
+over. factoryd itself
+outlives a database that is away: it pauses its work and takes the work lock
+again once the database answers, within 10 minutes, and its liveness probe
+reads no database. Proven on the live factory with restarts under a running session
+and two outages of over 3 minutes.
+
+Since Stage 12 (Task 122) the gateway answers 499 with the audit
 decision `client_canceled` when the request's own context is cancelled,
 during the upstream call or while it mints or renews the session's key,
 and prices the call from LiteLLM's spend log, which the gateway finds by
@@ -3489,7 +3512,14 @@ table (5.6). What it adds to the chat besides:
   the project read fails at session start, the session offers no cut and
   runs on.
 
-  A replan stops the cards it sends back. A running card stops through its
+  A replan stops only the card it names. A person's Replan of a plan's child
+  stops that child, or the open successor its work was cut into, and the
+  plan's other started cards run on. A replan of the plan itself stops no
+  card, except an off-main replan, which stops every started open card,
+  since main loses the work they build on. While a replan is pending, a card
+  of the plan that never started stays queued, and its reason names the
+  plan. A press that stopped after its replan step is carried out by a pass
+  that runs each minute. A running card stops through its
   live session, which ends and cuts the card in place. A card that waits
   takes the replan in `awaitAnswer`, `waitPoster`, `awaitImage` and
   `awaitApproval`, in the merge queue's turn, right after `Reconcile`
@@ -3501,11 +3531,10 @@ table (5.6). What it adds to the chat besides:
   state and the fitting action. A plan whose stage ends (`StageEnd`,
   5.1) refuses the replan of a human or the project agent, since that
   revision would put the next stage's cards in this stage. A cut of a
-  plan's child stops that child. A person's Replan of a child replans
-  its plan and stops every started open card of it. The plan's cards
-  that waited on a stopped card wait on the plan. The plan goes back to
-  its planner with its counters at zero and money for one session. The
-  planner starts after the stopped cards end, merge or close.
+  plan's child stops that child. The plan's cards that waited on a stopped
+  card wait on the plan. The plan goes back to its planner with its
+  counters at zero and money for one session. The planner starts after the
+  stopped cards end, merge or close.
 
   The replan's step is the one decision on which cards stop: it names
   them, and the planner waits ten minutes at most for them. A card the step
@@ -3528,8 +3557,10 @@ table (5.6). What it adds to the chat besides:
   key is kept, and a started card keeps its entry as the revision it
   started against has it. A new card whose `from` names an old card
   changes it, and continues that card's branch. A card leaves the plan
-  only by `plan_drop` with its reason, never by omission, and a started
-  card it drops stops at the hand-in. `file_replan` hands the draft in
+  only by `plan_drop` with its reason, never by omission. The drop of a
+  card in work needs `stops_running: true`, and that card stops at the
+  hand-in. A card that merges after its drop stays in the plan.
+  `file_replan` hands the draft in
   with `not_done`, what of the ask the replan leaves undone and why. The
   hand-in checks the revision against the record when the planner files
   it, and again before its first card files, so a card that ended or
@@ -3546,6 +3577,10 @@ table (5.6). What it adds to the chat besides:
   failed check gets the planner's answer back with the value to write. The
   filing waits up to 10 minutes for the cards the revision drops, so their
   last pushes are in. Past that bound it files.
+
+  The confirmation says that the drafted cards have their briefs, and that
+  the factory files a draft as an issue only after the revision is
+  confirmed.
 
   A started card is stale when a newer revision drops its key. The
   stale rule stops it and closes it with the revision's number, and a
@@ -3726,13 +3761,17 @@ and the planner's sessions, `answer` and `hand_up`, with no web search
 and no cluster inspection. The questions of one plan revision are one
 judgment: the wake names the revision's other open questions, and one
 `answer` call answers every question the agent decides, each in its
-`answers` list. An answer the list holds stands when another entry is
+`answers` list. A human card's question takes `choice`, one of the card's
+choices, and `text`, the agent's note. One function decides which choices
+the agent may take, for the tool, the wake and the refusal. A human alone
+merges or closes the factory's own pull request, says that work the factory
+does not check is done, ends a plan's work card, returns a human's card to its planner,
+and takes merged work off main. An answer the list holds stands when another entry is
 refused for its own reason. An answer with a decision and no question
 decides the confirmation. The statement of each case of a revision that
 answers a replan names the request first: who asked, when, and the words. An
 `answer` that carries both an action and a hold-out gets one refusal that
-names both call forms. On a human card's case, `text` that equals a choice's
-label or value takes that choice.
+names both call forms.
 
 **The merge attempt** (Sebastian, 2026-11-03). A pull request that
 misses an auto-merge condition writes an approval row, and until
@@ -3869,8 +3908,10 @@ Designed and built on 2026-10-15 (roadmap 267, C16 in
 design are in [routines.md](routines.md), and the human's side is design
 round 04. Before it, two clocks lived as Go constants and nothing on the
 screen showed them: the weekly upstream card, 7 days after the last
-filing, and the hourly template pass. Both surprised, and both are the
-first two routines.
+filing, and the hourly template pass. Both surprised, and both became
+routines. The routine `update` took the place of the weekly card. It
+runs each night and files a card for each unit that moves, at most one
+open for each unit (7).
 
 **A routine is data in the configuration tree.** A project's file holds a
 `routines:` list, and `policy.yaml` holds the factory's own, today the
@@ -4129,7 +4170,7 @@ The steps that close a card:
   cards of failed rolls when a later roll merged; the freeze card when its
   class answers again, also after a gateway restart; the cap cards on a
   reset, a raise, the month's turn, or an answered call for LiteLLM's
-  backstop; the follow routine's failure card when its target is gone.
+  backstop.
 - **A card names what the factory saw.** A checks wait that stopped while
   every job waited for a runner says that no runner started the checks.
   The spawner files one card for each cause that keeps runner pods from
@@ -5054,7 +5095,16 @@ measures the run, from the moment the pod starts. While the pod waits for a
 node or for its start, `GateWatch`'s clock for that run stops, and the trip is
 armed again for what is left of the bound. A wait for a node is no run: no
 model is asked about it, and the card in review shows it in the words of a
-queued session's wait ("waits for a node:" and the resource no node has free).
+queued session's wait, which starts with "waits for a node:".
+
+**A wait for room names its cause.** A card that waits only for room on the
+nodes says so in its queue reason, for example "waits for a node: a session
+needs 4Gi of memory, and no node has it free. 3 checks and 2 sessions hold
+the nodes." When the end of every session and check would not make the room,
+the line says that other pods hold the nodes. The project agent's board
+digest names each node's memory and the work that holds it. A wait that ends
+by itself files no case: an `escalate` about cards that only wait for room
+is refused with the measured cause, and the refusal says to do nothing.
 
 `GateWatch` writes a `gate_bound` alert (8) for each attempt still running
 at its bound. Only the six long gates, RunSession, WaitChecks,
@@ -5366,7 +5416,7 @@ since Stage 9 (below): a pull request that bumps the image digests under
 `k8s/`, a card, the bot's merge, and Flux applies it at once. The infra
 repository has no roll: Flux applies its `main`. No coding agent works
 there, and the factory merges its own pull requests there, such as schema
-copies, image pins and the follow routine's moves of the lane `alone`. A project deploys through its own CI/CD as code (5.1): its `main` workflow
+copies, image pins and the moves of the cluster's parts (below). A project deploys through its own CI/CD as code (5.1): its `main` workflow
 rolls staging on the `deploy` branch, and its own promotion rule takes the
 change to prod. Two projects therefore run two deploy chains in one
 factory, which is the Stage 8 exit test.
@@ -5468,6 +5518,17 @@ the new head addressed. After a restart, `Reconcile` rebuilds the return
 counts, the findings and the earlier reviews from the timeline. Change id
 `stages`. Red checks on a roll are no agent return: the roll fails "checks
 failed".
+
+**A later review round reads the fix.** From the second round on, each
+call of the review also reads the diff from the head that the last round
+judged to the new head. A new finding holds the merge only when it quotes a
+line of that diff that makes the fault. A fault in code that an earlier
+round read is a follow-up. After the merge the factory files all such
+follow-ups of the card as one direct card (source `rework`), and the merge
+of that card files no second one. A project with no direct track gets no
+card. When the earlier head cannot be read, or the change since it is
+larger than `limits.review_diff_kib`, the review judges the whole diff as a
+first round does.
 
 **Red checks the agent cannot act on** (backlog 62, the Stage 10 lane). A build VM's i/o timeout or a runner that dies fails the checks as
 surely as a real defect, and factoryd cannot tell them apart: Forgejo
@@ -6258,6 +6319,73 @@ a time that is not in the past and a project with no card at the time. The
 [runbook](https://github.com/sebastianrueckerai/ai-software-factory-infra/blob/main/docs/project-rewind.md)
 holds the verbs, the refusals and a measured run.
 
+**The factory updates itself** (built on 2026-12-28). The routine `update`
+(5.8) moves every pinned outside version but the held lines. A unit is a set
+of pinned versions that move together. The routine runs each night, on the
+code repository and on the infra repository. It records in table
+`update_seen` when it first saw each new version, and it files one card for
+each unit. A new version of a unit of the code repository gets its card three
+days after the factory first saw it, since a maker often withdraws a bad or a
+stolen release within days. A newer version takes the place of a waiting
+card. A unit that the daily vulnerability scan names moves first. One update
+card of a project works at a time, and the routine's `budget_eur` bounds the
+update cards of 24 hours. A version that did not pass gets no second card:
+the unit waits for its next version. On Monday the run reports in the inbox
+the units that stay at their version.
+
+**A move that code made merges alone.** The first step of the card needs no
+model. Code writes the new version into the files and opens the pull request.
+Where the repository keeps upstream lists, the factory first copies what the
+move adds into its store. It merges on green checks
+with no model review and no approval by the project agent, when the change
+set of the pull request equals the recorded move and the merge needs no
+human. Red checks run once more. When each red check fails on main too, the
+move is not the cause, and the next run tries it again. Else a session gets
+the findings and changes the code, the tests or the build scripts. A push
+that changes a pin file is refused. A change that a session made gets the
+review and the approval of any card. Such a card asks no human: a move
+that cannot pass closes with its pull request, and main keeps the old
+version. The one exception is a project whose merge rule keeps the approval.
+The update pod reaches only the hosts that `factory/update.yaml` names, and
+a test holds the hosts of `upstream-files.txt` in that list.
+
+**A part of the cluster moves as a card of the infra project** (source
+`part`). A part is a piece of the cluster that moves as one, named in the
+`parts:` list of the infra project's file, which also gives the order. The
+factory opens the pull request, merges it and judges the move. No agent and
+no model review work on it. The move passes when the chain is green on the
+merge, so Flux applied it, when the dependencies answer, and when a canary
+card merges within an hour. The canary card is a small card of the project
+`canary` that adds one line to a file, so a session, the checks and a merge
+prove the factory. After 10 minutes of settling the dependencies must answer
+again, no alert that the project's namespaces raised may still fire, and the
+platform may have ended no session. A failed test reverts the merge, so the
+old version comes back. A part with `by_hand: true` is moved by a human.
+
+**A part that stores data moves only when its restore is proven.** `data`
+names the smallest version step that can change what the part stores. Such a
+move starts only with `restore: proven` in the project file. Today OpenBao
+alone has it. LiteLLM, Temporal, Forgejo, the database, its operator and the
+Barman plugin wait at such a step, and their smaller steps move as any other
+part. The move runs under a pause of the whole factory (table
+`factory_pause`): no new session, check or merge starts, but for the canary
+card and the move's own checks. The factory waits for the running ones, at
+most 4 hours, and 8 hours once three nights put the move off. It ends none
+of them. Then CronJob `part-guard` takes a backup, and only then the move
+merges. After a failure the job restores the backup and the revert lands. It
+restores by itself when no verdict reached it 3 hours after the merge. Only
+when a return fails does the card ask a human, with "Merge the revert" or
+"Keep the change".
+
+**The nodes.** The job `node-update` moves Talos and then Kubernetes, one node
+at a time, with a canary card after the first node and a rollback of a node
+that fails. A failed Kubernetes move has no automatic way back. The job is
+suspended until its proofs on the trials pass. Until then Talos, Kubernetes,
+Cilium and Flux keep `hold`, as do the tools of the machine that runs the
+factory. The lines of LiteLLM, Temporal and Forgejo keep their minor. The
+update names the newer versions of all these lines on a card for a human at
+most every 60 days, and the update round moves them.
+
 ### 7.1 The untrusted runner
 
 Forgejo's runner has no Kubernetes backend and no autoscaler, and a runner
@@ -6780,7 +6908,7 @@ since Stage 6, but neither has run under load.
 | Intake tracks | Whoever files a card sets its track, direct or plan, from the project's process (roadmap 225), and the schema refuses an agent card without one. Every bug from any account or alert starts a task. An improvement files no card until a writer's label commits it. A direct card that is not small goes to the planner. Outsiders' bug reports pass a screening stage. Outsiders' writer-only labels are stripped. The poster's text is untrusted information between random markers | Built |
 | Projects | Each project its own Forgejo organisation with a CI user, runner registration, deploy key and deploy branch. Flux tenancy through a namespaced account. A default-deny network policy with the file's outside hosts only and a quota per environment. Stricter wins: a project file only tightens the policy's defaults. Reconciled hourly. Settings from the project's file, `objects: factory \| seed` and `agents: coder \| none`, so the factory's two repositories are projects like any. Registered by the reconcile with the admin's login from OpenBao. A cache volume per project for agents and pull request CI. Hostnames are an infra commit. Since Stage 17 a Template update pull request per project keeps the template's files in step | Built |
 | Resource kinds | `task` (leased, agent-requested) and `standing` (no lease, registration or a human) in one envelope | Built |
-| Hand steps | OpenBao configuration, push mirrors and the console's OAuth app as converging CronJobs. The unseal and the OpenBao bootstrap, once and again after a change to its engines, policies or roles, stay by hand | Built |
+| Hand steps | OpenBao configuration, push mirrors and the console's OAuth app as converging CronJobs. OpenBao opens itself with one part of its key per node. The OpenBao bootstrap, once and again after a change to its engines, policies or roles, stays by hand | Built |
 | Spend approvers | The policy's `approvers` list gates resource approval, envelope edits, promotion and the merge approve button. A project file's `approvers:` replaces it for that project since Stage 16 | Decided, per project built |
 | Git remotes | Forgejo is primary and push-mirrors both repositories to GitHub with a fine-grained token limited to the two repositories. Sharing code with people moves to admin-created Forgejo accounts | Decided |
 | Demo app | A Go link shortener with Postgres, `demo-app/demo-app`, with its own CI/CD: staging, 15 minutes without an alert, prod | Built |

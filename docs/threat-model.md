@@ -21,10 +21,23 @@ The agent is the adversary. Its output is untrusted: wrong code, malicious code,
 
 - An agent working inside its permissions. It reads the repository it works on, spends to its caps and writes to humans. The gates judge the result. They prove the output, not the intent.
 - Prompt injection that survives screening. It changes what the agent does inside those permissions. The bound on the damage is the sandbox, the fork and the budget.
+- A bad release from an outside maker. The factory's own move of a pinned version merges on green checks with no model review. The bounds are the wait of three days for a new version of the code repository, the daily vulnerability scan, the human approval that the policy keeps on its paths, and the test of a part's move, which reverts a failed one (`internal/upkeep/bumppass.go`, `internal/factoryd/gates.go`, `internal/taskflow/part.go`).
 - Audit without tamper evidence. The audit trail is database rows and object storage, not a signed log.
 - gVisor, not a microVM. The kernel attack surface shrinks, hardware isolation is absent. The tradeoff keeps the factory on cheap commodity servers. [architecture.md](architecture.md) section 7.2 holds the stronger-isolation fork.
 - A chat token. It is a full delegate of its human in one project, merges and spend included. Two paths lead there. A leaked token, from a laptop, a shell history or a CI log. Injected text in the agent's context: Claude Code reads card text in the chat's replies, and text that passes the inbound sanitiser can still steer it. The bounds are one project per token, a lifetime of at most 90 days, revoke on the human's page with the last use shown, the writer check on every request, the token's name on every message and event it causes, the spend caps (task, day, month, project) and the gates, and no direct use at Forgejo. See [architecture.md](architecture.md) sections 5.6 and 5.7.
 - Accepted risks, tracked in [roadmap-risks-and-rejections.md](roadmap-risks-and-rejections.md) items 86 to 106: Forgejo tokens sit in plaintext in Postgres and its backups (88), the node agent runs as root (93), the SigNoz webhook password can file tasks (94), a sandbox can forge telemetry records (104), and Forgejo offers only an ssh-rsa host key (106).
+
+## The jobs that hold more
+
+Two jobs of the cluster hold rights that no other part of the factory holds. A small fixed program runs in each, and no model takes part.
+
+The namespace `node-update` holds the Talos role `os:admin`, so whoever holds it holds every node. The walls: the namespace is a Flux part of its own and admits workloads from that part alone, a check refuses a change of it from any other file, a human approves every change of the paths that decide this, and every pod outside the namespace is cut off from the nodes' admin port. The exception to the approval is the files with the wanted versions, which the job and the admission policy hold to real releases. What stays open: the credential is a Secret, and CNPG's operator, its barman plugin, cert-manager and Flux may read the Secrets of every namespace. CNPG's operator may also create pods in namespaces that admit the host's network, and such a pod reaches the port. Flux's controllers are cluster admins. Whoever takes over one of these holds the nodes (`infra:talos/README.md`).
+
+The namespace `part-guard` backs up and restores the parts that store data. It reads every Secret of `platform` and `forgejo`, runs commands in every pod of both and creates Jobs there, so whoever controls it controls the platform. A human approves every change of its directory but the image of the job (`infra:k8s/platform/part-guard/README.md`).
+
+## The unseal key on the nodes
+
+OpenBao opens itself after a start. Its unseal key is split into one part per node, and two of the three parts open it. Each part is a file on its node's disk, never in a Secret or in git. One stolen disk opens nothing. A human approves every change of the files that hold and send the parts. Copies of two nodes' disks open OpenBao, so a copy of a disk needs the same guard as the disk. Whoever holds the role `os:admin` can read every node's disk. On the local base one machine holds all three disks and the seed file, so the split protects nothing against that machine (`infra:README.md`, "OpenBao opens itself").
 
 ## The two known holes
 

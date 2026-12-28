@@ -1,10 +1,10 @@
 # Routines: the factory's recurring work
 
-This file holds the facts and the design behind the periodic tasks: work the factory does on its own at a rhythm, such as the weekly bump of the pinned outside inputs or an audit after twenty merges. Sebastian's question of 2026-10-15: a timer that files a card works, but it surprises. Where does a member see what runs on its own, and how does that marry with the one screen? The human's side is the design round [design/rounds/04-routines/](../design/rounds/04-routines/index.html) and Sebastian's pick, C16 in [design-decisions.md](../design/design-decisions.md). This file holds the factory's side. The [roadmap](roadmap.md) item 267 holds the status.
+This file holds the facts and the design behind the periodic tasks: work the factory does on its own at a rhythm, such as the nightly update of the pinned outside versions or an audit after twenty merges. Sebastian's question of 2026-10-15: a timer that files a card works, but it surprises. Where does a human see what runs on its own, and how does that marry with the one screen? The human's side is the design round [design/rounds/04-routines/](../design/rounds/04-routines/index.html) and Sebastian's pick, C16 in [design-decisions.md](../design/design-decisions.md). This file holds the factory's side. The [roadmap](roadmap.md) item 267 holds the status.
 
 ## What ran on its own before the routines
 
-Two clocks lived as Go constants, and nothing in the console showed them. Both are routines since 2026-10-15 (roadmap 267).
+Two clocks lived as Go constants, and nothing in the console showed them. Both became routines on 2026-10-15 (roadmap 267). The routine `update` now does the work of the weekly card.
 
 | Clock | Rhythm | What it files | Where |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Two clocks lived as Go constants, and nothing in the console showed them. Both a
 
 Both were decided in the roadmap (165, 187, 203, 242) and both surprised. The template pass filed eight cards at once on 2026-10-13, and every one failed at intake (old item 260). The weekly card's rhythm drifts, since it counts from the last filing and not from a clock time. Both clocks were timers in a goroutine's memory: a restart moved them, and no record said when the next run was.
 
-A project the console files from a template gets a third kind of start, the routine `update` with no schedule. The registrar starts it once, when the project is ready and its default image is pinned, so the lock files the seed copied stand current before the first vulnerability scan. A fix whose move the update dropped goes on the scan card.
+A project the console files from a template gets a third kind of start, the routine `update` with no schedule. The registrar starts it once, when the project is ready and its default image is pinned, so the lock files the seed copied stand current before the first vulnerability scan. The daily scan starts the update again for a fix that a newer version brings. A fix whose move the update dropped goes on the scan card.
 
 More runs on a clock without filing cards: the hourly reconcile, the daily revert pass, the pulse's 60 second fallback, the CNPG backup at 02:00 as a ScheduledBackup and the Forgejo dump at 02:30 as a CronJob in the cluster, and main's nightly CI run, which the roller once misread as a push run and answered with fix card #804.
 
@@ -31,20 +31,19 @@ More runs on a clock without filing cards: the hourly reconcile, the daily rever
 
 ## The design: a routine is data per project, its run is a card, its ghost stands on the board
 
-A routine is a named piece of recurring work with a schedule. It lives in the project's file in the configuration tree, since projects differ in setup and needs (Sebastian, 2026-10-15). The factory's own two clocks become the first routines: the weekly bump in the code project's file, and the template pass once in `policy.yaml` for every project with a template, shown on each such project's board. The filing stays a factory primitive. The schedule, the body and the rules are data.
+A routine is a named piece of recurring work with a schedule. It lives in the project's file in the configuration tree, since projects differ in setup and needs (Sebastian, 2026-10-15). The factory's own two clocks became the first routines: the update in the code project's file, and the template pass once in `policy.yaml` for every project with a template, shown on each such project's board. The filing stays a factory primitive. The schedule, the body and the rules are data.
 
 ```yaml
 routines:
-  - name: weekly-bump
-    title: Weekly bump of the pinned outside inputs
+  - name: update
+    title: Update the fixed versions of outside software every night
+    why: Outside software held at one version misses its makers' fixes, so each night the factory looks for newer ones and tries each move on a card of its own.
     schedule:
-      - cron: "0 6 * * 0"          # Sunday 06:00 in the factory's time zone
+      - cron: "0 1 * * *"          # 01:00 in the factory's time zone
     files: pull-request            # human, agent, pull-request or report
-    pass: bump                     # the program a pull-request routine runs
-    brief: routines/weekly-bump.md
-    while_open: hold               # hold, fold or file
-    missed: file-once              # file-once or skip
+    pass: update                   # the program a pull-request routine runs
     tell: inbox                    # inbox or quiet
+    budget_eur: 40                 # the update cards of 24 hours
   - name: audit
     title: "Audit: bug hunt and architecture review"
     schedule:
@@ -65,10 +64,10 @@ The kinds of work a routine files:
 
 - **human**: a card in Needs you, for work that a person does.
 - **agent**: a direct-track card that runs the routine's brief, such as the audit after twenty merges or a weekly dependency update. It queues under the WIP bound and the budget like any card, and the autonomy level decides who starts it.
-- **pull-request**: a pass that files a card only when something differs, as the template pass and the weekly bump do. Most runs end as "no change".
+- **pull-request**: a pass that files a card only when something differs, as the template pass and the update do.
 - **report**: a poke or a document, no card. The weekly cost line, the drift view.
 
-`while_open` says what a run does while the last card is open: hold skips the run and says so, fold adds to the open card as a roll does and is a pull-request routine's choice only, file opens another. `missed` says what a run does when its time passed while the factory was down: file once when it is back, or skip. `tell` says whether a filing pokes the inbox, and a report that tells nobody is refused. A human card pokes in any case, since a card that needs a person is a poke class.
+`while_open` says what a run does while the last card is open: hold skips the run and says so, fold adds to the open pull request and is the template pass's choice only, file opens another. An update routine sets no `while_open`, since it files a card for each unit. `missed` says what a run does when its time passed while the factory was down: file once when it is back, or skip. `tell` says whether a filing pokes the inbox, and a report that tells nobody is refused. A human card pokes in any case, since a card that needs a person is a poke class.
 
 The cluster's jobs (the dump as a CronJob, the backup as CNPG's ScheduledBackup) are jobs, not routines. They list on the infra project's Resources page, read-only, with their last outcome.
 
@@ -101,14 +100,22 @@ Each rule is construction, not a prompt.
 
 1. **Announced.** Every routine of the project stands as a ghost card at the foot of Queued, with its schedule in words, its next run and its last. A control hides the far ones or all. The routine's work reaches Needs you only as its filed card, through the card flow.
 2. **Predictable.** A run is at a clock time or a count, "Mon 06:00", "every 20 merges", never "7 days after the last filing".
-3. **One open instance.** `hold` is the default. The ghost says "held: #781 is still open".
+3. **One open instance.** `hold` is the default. The ghost says "held: #781 is still open". An update routine keeps one open card for each unit, and one update card of a project works at a time.
 4. **The card explains itself.** Source routine, the routine's name, the run's number, the last run's outcome and a link to the routine, on the face as a chip and in the drawer's provenance. The body comes from the brief file in the tree.
-5. **The poke names it.** The decider line reads "routine weekly-bump · every Sunday 06:00".
-6. **Fan-out is one run.** A routine over many projects is one run with many cards, listed as one row. A run files at most one card per project.
+5. **The poke names it.** The decider line reads "routine update · daily 01:00".
+6. **Fan-out is one run.** A routine over many projects is one run with many cards, listed as one row. A run files at most one card per project. The update routine is the exception: it files a card for each unit that moves.
 7. **Routine work whispers.** A run that files nothing or files an agent card is pulse material: every run of a project routine records one `routine_ran` event, and only a run that tells the inbox turns it into a poke, through the same queue as every other poke. A human card pokes as any Needs you card does.
-8. **A member can act.** Skip once and Run now are acts. Run now files the card at once, and the autonomy level decides who starts it. A change of schedule, a new routine and a deletion go through the chat's three tools, each one commit on the project's file after a confirm.
+8. **A human can act.** Skip once and Run now are acts. Run now files the card at once, and the autonomy level decides who starts it. A change of schedule, a new routine and a deletion go through the chat's three tools, each one commit on the project's file after a confirm.
 9. **History.** Per routine, its runs: when, which card, outcome, duration, cost. The rows reuse the drawer's Time section (C10).
 10. **Identity and money.** A run's card names the routine as its author's reason. An agent routine's cards count against the project's caps and the WIP bound. A routine never bypasses the queue.
+
+## The update routine
+
+The routine `update` keeps the pinned outside versions new. A unit is a set of pinned versions that move together. The code project's run lists the units behind their makers' newest versions. The infra project's run lists the parts of the cluster that are behind the upstream lists.
+
+Each unit that moves gets a card of its own. A new version of a unit of the code repository waits three days after the factory first saw it, since a maker often withdraws a bad release within days. A part of the cluster follows the lists of the code repository, so its new version waited there. A move that the factory's code made merges on green checks with no model review. A part of the cluster moves as a card that tests the cluster and takes a failed move back. [architecture.md](architecture.md), section 7, holds the whole process.
+
+Talos, Kubernetes, Cilium, Flux and the tools of the machine that runs the factory keep the word `hold`. The update never moves them. The lines of LiteLLM, Temporal and Forgejo keep their minor. The update files a card for a human at most every 60 days when one of these lines is behind.
 
 ## Candidate routines
 
@@ -116,7 +123,7 @@ Which routines the factory would run, so the design shows real ones. Not a commi
 
 | Routine | Schedule | Kind | Project |
 |---|---|---|---|
-| Weekly bump of the pinned outside inputs | Sun 06:00 | pull-request | code |
+| Update of the pinned outside versions (built) | every night | pull-request | code, infra |
 | Template pass | hourly and on a configuration version | pull-request | every project with a template |
 | Dependency update (go.mod, package.json patch and minor) | Thu 06:00 | agent | per project |
 | Audit: bug hunt and architecture review | every 20 merges | agent | per project |
