@@ -6358,16 +6358,29 @@ merge, so Flux applied it, when the dependencies answer, and when a canary
 card merges within an hour. The canary card is a small card of the project
 `canary` that adds one line to a file, so a session, the checks and a merge
 prove the factory. After 10 minutes of settling the dependencies must answer
-again, no alert that the project's namespaces raised may still fire, and the
-platform may have ended no session. A failed test reverts the merge, so the
-old version comes back. A part with `by_hand: true` is moved by a human.
+again, no alert that the project's namespaces raised since the merge may
+still fire, and the platform may have ended no session. A job that failed
+after the merge counts too. The alert intake decides whether a CronJob's
+failed run is real, by the CronJob's next run. The judgment waits for that
+decision, at most 14 minutes after the alert, and the move goes back when the
+intake files a card. A failed test reverts the merge, so the old version
+comes back. A part with `by_hand: true` is moved by a human.
+
+**A move counts as applied only when the new version runs.** Helm and Flux
+wait for a workload's pods only when the workload replaces them by itself.
+So the admission policy `workloads-roll` of the cluster refuses every
+StatefulSet and DaemonSet with `updateStrategy: OnDelete`, which keeps the
+old pods after a change.
 
 **A part that stores data moves only when its restore is proven.** `data`
 names the smallest version step that can change what the part stores. Such a
-move starts only with `restore: proven` in the project file. Today OpenBao
-alone has it. LiteLLM, Temporal, Forgejo, the database, its operator and the
-Barman plugin wait at such a step, and their smaller steps move as any other
-part. The move runs under a pause of the whole factory (table
+move starts only with `restore: proven` in the project file. OpenBao,
+LiteLLM, Temporal and Forgejo have it: a trial cluster proved for each one a
+real move and the restore back to the old version on the data of the backup,
+for Temporal and LiteLLM also across a minor that changes the schema. The
+database's operator and the Barman plugin wait at such a step, and their
+smaller steps move as any other part. A new major of a part that stores data
+stays a human's decision: the lists never move to it. The move runs under a pause of the whole factory (table
 `factory_pause`): no new session, check or merge starts, but for the canary
 card and the move's own checks. The factory waits for the running ones, at
 most 4 hours, and 8 hours once three nights put the move off. It ends none
@@ -6382,9 +6395,8 @@ at a time, with a canary card after the first node and a rollback of a node
 that fails. A failed Kubernetes move has no automatic way back. The job is
 suspended until its proofs on the trials pass. Until then Talos, Kubernetes,
 Cilium and Flux keep `hold`, as do the tools of the machine that runs the
-factory. The lines of LiteLLM, Temporal and Forgejo keep their minor. The
-update names the newer versions of all these lines on a card for a human at
-most every 60 days, and the update round moves them.
+factory. The update names the newer versions of these lines on a card for a
+human at most every 60 days, and the update round moves them.
 
 ### 7.1 The untrusted runner
 
