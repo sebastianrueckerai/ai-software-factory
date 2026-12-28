@@ -24,23 +24,19 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
        go run ./cmd/upstream-bump list 2>/dev/null | grep '"held":true'; git checkout -- .
 
-   `list` writes into the tree, so the checkout is needed. Set `TALOS` to the `to` value of the `factory.talos.dev/installer/...` line and `CILIUM` to that of `quay.io/cilium/cilium`. If neither is behind, the node layer has nothing to do: go to step 8.
+   `list` writes into the tree, so the checkout is needed. Set `TALOS` to the `to` value of the `factory.talos.dev/installer/...` line and `CILIUM` to that of `quay.io/cilium/cilium`. If neither is behind, the node layer has nothing to do: go to step 7.
 
-2. **Fetch the new talosctl.** Step 6 installs it.
+2. **Fetch the new talosctl.** Step 5 installs it.
 
        mkdir -p ~/.cache/update-round && curl -fsSLo ~/.cache/update-round/talosctl https://github.com/siderolabs/talos/releases/download/$TALOS/talosctl-linux-amd64 && chmod +x ~/.cache/update-round/talosctl
 
-3. **Read the envoy tag Cilium's chart pins.**
+3. **Move the lines.** `SCHEMATIC` is the hex name in the installer line of `upstream-images.txt`.
 
-       ENVOY=$(helm show values cilium --repo https://helm.cilium.io --version ${CILIUM#v} | grep -A1 'repository: "quay.io/cilium/cilium-envoy"' | sed -n 's/ *tag: "\(.*\)"/\1/p' | head -1)
+       go run ./cmd/upstream-bump -held apply factory.talos.dev/installer/$SCHEMATIC:$TALOS quay.io/cilium/cilium:$CILIUM
 
-4. **Move the lines.** `SCHEMATIC` is the hex name in the installer line of `upstream-images.txt`.
+   The lines of Kubernetes, etcd, coredns and pause carry `named-by`: they take the versions that this Talos release names and move with it. The envoy line takes the tag that the Cilium release names, in the same way. Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again. The last output line, `round <TALOS> <K8S>`, holds the round's arguments: set `K8S` from it. `git diff --stat` must show `upstream-images.txt` alone.
 
-       go run ./cmd/upstream-bump -held apply factory.talos.dev/installer/$SCHEMATIC:$TALOS quay.io/cilium/cilium:$CILIUM quay.io/cilium/cilium-envoy:$ENVOY
-
-   The lines of Kubernetes, etcd, coredns and pause carry `named-by`: they take the versions that this Talos release names and move with it. Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again. The last output line, `round <TALOS> <K8S>`, holds the round's arguments: set `K8S` from it. `git diff --stat` must show `upstream-images.txt` alone.
-
-5. **Try it on the trial.** In a fresh worktree of the infra repository at `origin/main`:
+4. **Try it on the trial.** In a fresh worktree of the infra repository at `origin/main`:
 
        bases/local/base trial up
        cp <code worktree>/upstream-images.txt <code worktree>/upstream-files.txt .
@@ -51,23 +47,23 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
    `up` must run before the copy and before the new `talosctl`, so the trial starts at the versions the live factory runs. The round refuses unless `talosctl` is at `$TALOS`: an older one does not know the new Talos's upgrade paths. `up` refuses when memory is short: free memory, do not force it. The round takes about 14 minutes. It saves the trial, upgrades it, checks it and runs one card from issue to merge. On a failed step it restores the trial and exits 1 with one line that names the step. On exit 1: run `down`, put the old tool back (`install ~/.cache/update-round/talosctl.before ~/.local/bin/talosctl`), report the line to Sebastian, and stop. Never go on to the live factory.
 
-6. **Update the live factory.** Check first: no disruption budget but OpenBao's and a database primary's allows 0 (`kubectl get pdb -A`: such a pod holds its node's drain until the round gives up), no agent session runs (`kubectl get pods -A | grep factory-agents- | grep -v factory-agents-gate-` prints nothing: each project's gate pod always runs), and the time is outside 02:00 to 03:00 UTC. Tell Sebastian that the factory is away for 40 to 60 minutes. Then, from the same infra worktree:
+5. **Update the live factory.** Check first: no disruption budget but OpenBao's and a database primary's allows 0 (`kubectl get pdb -A`: such a pod holds its node's drain until the round gives up), no agent session runs (`kubectl get pods -A | grep factory-agents- | grep -v factory-agents-gate-` prints nothing: each project's gate pod always runs), and the time is outside 02:00 to 03:00 UTC. Tell Sebastian that the factory is away for 40 to 60 minutes. Then, from the same infra worktree:
 
        bases/local/base local round $TALOS $K8S
 
-   On exit 0 it prints the versions before and after. On exit 1 it has restored the saved state: put the old `talosctl` back as in step 5, report the line and stop. If it says that the restore failed too, stop and ask Sebastian. Do not try a repair alone.
+   On exit 0 it prints the versions before and after. On exit 1 it has restored the saved state: put the old `talosctl` back as in step 4, report the line and stop. If it says that the restore failed too, stop and ask Sebastian. Do not try a repair alone.
 
-7. **Land the lists.** Commit `upstream-images.txt` in the code worktree and merge it by a pull request to the code repository's `main`. Do not commit the lists in the infra repository: after the deploy the factory opens that pull request itself. `kubectl` on this machine (`/usr/local/bin/kubectl`) should match the new Kubernetes minor.
+6. **Land the lists.** Commit `upstream-images.txt` in the code worktree and merge it by a pull request to the code repository's `main`. Do not commit the lists in the infra repository: after the deploy the factory opens that pull request itself. `kubectl` on this machine (`/usr/local/bin/kubectl`) should match the new Kubernetes minor.
 
-8. **The other held lines**, only when step 1 listed them. Each needs a hand pin in the infra repository as well, so do one at a time and run the infra repository's `scripts/config-check` after each:
+7. **The other held lines**, only when step 1 listed them. Each needs a hand pin in the infra repository as well, so do one at a time and run the infra repository's `scripts/config-check` after each:
    - `tofu`, `helm`: `-held apply tofu helm`, then install the binaries.
    - `terraform-provider-hcloud`: `-held apply` its name, then `versions.tf` and `tofu init -upgrade`.
    - `docker.io/library/debian:trixie-slim`: `-held apply` it, then the `FROM` digest in `bases/local/Dockerfile` and `bases/local/Dockerfile.tools`.
-   - Flux: the controller lines with the tags of the flux2 release, the `flux` line, then `clusters/sf/flux-system/gotk-components.yaml` from `flux install --export`. Flux applies every change of the cluster, so try it on the trial first, as in step 5.
+   - Flux: the controller lines with the tags of the flux2 release, the `flux` line, then `clusters/sf/flux-system/gotk-components.yaml` from `flux install --export`. Flux applies every change of the cluster, so try it on the trial first, as in step 4.
 
-9. **The models.** `scripts/model-tiers/measure.py` of the infra repository measures the candidates of `candidates.json` on three fixed samples through the model gateway. It costs model money, so tell Sebastian the number of calls first and wait for his yes. `measure.py table` ranks the candidates of each tier, and a candidate needs 7 of 9 passes to count. Propose a change to the model map only when a candidate ranks above the model in use. Sebastian decides on it. The map lives in LiteLLM's configuration of the infra repository, and only there.
+8. **The models.** `scripts/model-tiers/measure.py` of the infra repository measures the candidates of `candidates.json` on three fixed samples through the model gateway. It costs model money, so tell Sebastian the number of calls first and wait for his yes. `measure.py table` ranks the candidates of each tier, and a candidate needs 7 of 9 passes to count. Propose a change to the model map only when a candidate ranks above the model in use. Sebastian decides on it. The map lives in LiteLLM's configuration of the infra repository, and only there.
 
-10. **Report and clean up.** Report: the versions before and after, the time the factory was away, and each step that failed. Remove both worktrees and `~/.cache/update-round`. Run the `cleanup` skill.
+9. **Report and clean up.** Report: the versions before and after, the time the factory was away, and each step that failed. Remove both worktrees and `~/.cache/update-round`. Run the `cleanup` skill.
 
 ## What the trial does not prove
 
