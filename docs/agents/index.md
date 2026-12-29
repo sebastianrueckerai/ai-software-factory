@@ -4,8 +4,8 @@ One page per agent: the first model request verbatim, every part pinned to the b
 
 ## The self-check
 
-- code SHA `0733d6114a3c6de0b008dc1c876759e12dbfd04b`; every permalink points there.
-- policy `565736a5c2fc`, the tree the captures read.
+- code SHA `e9ea8bace75e0a0bf2e8d6a871ec8ffd2826f359`; every permalink points there.
+- policy `0a397d5745ce`, the tree the captures read.
 - harness `opencode 1.19.6`, the pinned opencode the loop captures drove.
 - unlabelled spans: 0 — the tool exits non-zero on any unlabelled byte, so an index that shipped means none.
 - 7 whole-request files from 3 cards.
@@ -90,7 +90,7 @@ Fixed text is the same bytes in every run under one code SHA, policy and harness
 | [plan-namer](plan-namer.md) | 420 | 237 | the plan's facts |
 | [digest](digest.md) | 22 | 35779 | the file's text |
 | [image-look](image-look.md) | 20 | 122 | the image |
-| [project-agent](project-agent.md) | 30479 | 401 | project, human and autonomy, the human's message, the project now, board status |
+| [project-agent](project-agent.md) | 30481 | 401 | project, human and autonomy, the human's message, the project now, board status |
 | [tell-read](tell-read.md) | 11493 | 458 | project, human and autonomy, the project now, board status, the wake's tell |
 | [plan-question](plan-question.md) | 13271 | 485 | project, human and autonomy, the project now, board status, the wake's text |
 | [case-last-call](case-last-call.md) | 14277 | 274 | project, human and autonomy, the turn's trace, each line cut at 400 bytes, 24 KiB in all, the wake's text |

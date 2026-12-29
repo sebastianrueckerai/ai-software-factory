@@ -115,7 +115,9 @@ The routine `update` keeps the pinned outside versions new. A unit is a set of p
 
 Each unit that moves gets a card of its own. A new version of a unit of the code repository waits three days after the factory first saw it, since a maker often withdraws a bad release within days. A part of the cluster follows the lists of the code repository, so its new version waited there. A move that the factory's code made merges on green checks with no model review. A part of the cluster moves as a card that tests the cluster and takes a failed move back. [architecture.md](architecture.md), section 7, holds the whole process.
 
-Talos, Kubernetes, Cilium, Flux and the tools of the machine that runs the factory keep the word `hold`. The update never moves them. The lines of LiteLLM, Temporal and Forgejo keep their minor. The update files a card for a human at most every 60 days when one of these lines is behind.
+A dropped version gets one second try: after the move of another unit of the project merged, or in one joint card with units of the code repository that dropped within 7 days of it. A part never shares a card. A version fails at most two times.
+
+Talos, Kubernetes, Cilium and Flux are parts of the cluster and move by their cards. The job `node-update` carries a move of Talos or Kubernetes to the nodes. The runner and the tools of the machine that runs the factory keep the word `hold`, and so do the images that a chart pins, which move with their chart. The update never moves the runner or the tools. It files a card for a human at most every 60 days when one of these lines is behind.
 
 ## Candidate routines
 
@@ -134,7 +136,6 @@ Which routines the factory would run, so the design shows real ones. Not a commi
 | Model catalogue and price list | Mon 06:30 | pull-request | code |
 | Stale cards: a poke for cards waiting over 7 days | daily 09:00 | report | per project |
 | Secret rotation | quarterly | human | infra |
-| Talos and Kubernetes upgrade | quarterly | human | infra |
 
 ## Decided on 2026-10-15
 

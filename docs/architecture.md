@@ -1175,7 +1175,7 @@ answer sends the planner back. A writer's comment sends the plan back to the pla
 and closing the issue ends the card. A child's brief carries the spec and
 the plan's summary, and its session runs the step `coding-card`, whose
 paragraph asks for tests of the acceptance items (5.9). Each child starts under the work bound and waits in the
-queue, holding no work slot, until the cards it depends on are done.
+queue, holding no work slot, until the cards it depends on are merged.
 Before roadmap 225 an approver's "Accept plan" filed the children in the
 backlog and "Start plan" moved them to ready. Live, the planner answered 9 cards in 58
 seconds, took one change request and answered 10, and the acceptance filed
@@ -3377,8 +3377,8 @@ the history and every depth come through a tool. What each part does:
   without an issue shows no answer form, and its refusals name "close ends
   it" as the fitting action. A human's close ends a running card `closed`,
   "issue closed without merge", not `failed` (7). `set_dependency` refuses
-  a process without a dependencies block, reads Forgejo's list before it
-  changes it, and has an undo. `new_card` takes a size.
+  a process without a dependencies block and a dependency on a merged card,
+  reads Forgejo's list before it changes it, and has an undo. `new_card` takes a size.
   At the proposal and at the run `new_card` judges the card the same way:
   text the sanitiser or the provider would change, an ask to fetch a pull
   request's commits without `carry_pr`, and the card's document links. It
@@ -4165,8 +4165,8 @@ The steps that close a card:
   with its recommendation.
 - **The factory's own cards** close in their own passes: an alert card
   when the alert clears, or when its claim is bound, its HelmRelease is
-  Ready or its CronJob ran again; the merge queue's pause card when main
-  is green, and the pause ends only after the card closed; the roll
+  Ready or its CronJob ran again; the cards of a red main when main is
+  green, and the card on a repair card that could not start once it starts; the roll
   cards of failed rolls when a later roll merged; the freeze card when its
   class answers again, also after a gateway restart; the cap cards on a
   reset, a raise, the month's turn, or an answered call for LiteLLM's
@@ -5781,7 +5781,7 @@ sizing task, as it has one screening task.
   The monitor's flag `proofs_missing` counts the proofs a prover left out
   only once the prover ended and does not run again. Until then it raises
   the flag once the prover has been due for more than an hour. A prover is
-  due once its stage's foundation card is done, or for a stage without one
+  due once its stage's foundation card is merged, or for a stage without one
   once the stage's first card is filed. In a staged plan this reads the
   newest stage's cards.
   The prover's workflow then runs the filed tests at main in a runner
@@ -6132,12 +6132,15 @@ protection holds no status check. The required contexts differ per
 project, so the guard is factoryd's, not Forgejo's.
 
 **Dependencies between cards** (Task 100). A process
-with a plan track carries `dependencies: {wait_until: done, on_failed:
-human}`, the one value of each in the first version. The workflow's first
+with a plan track carries `dependencies: {wait_until: merged, on_failed:
+human}`, the one value of each. The workflow's first
 step after `Reconcile` (change id `dep-wait`) reads the task's rows in
 `task_deps`. With none open it goes on. With any open the task waits in
-`waiting-deps` and the card reads "waiting on #3, #5", until `Finish` of a
-dependency or the heal pass signals `dep_ended`. A dependency that ended
+`waiting-deps` and the card reads "waiting on #3, #5", until the merge or
+the end of a dependency, or the heal pass, signals `dep_ended`. A merged
+card's work is in main, so no card waits for main's run to cover it, and a
+red main holds the start (below). A card that is merged already takes no
+new dependent. A dependency that ended
 failed or closed opens a human card, where an answer starts the card anyway
 and a close ends it. The wait costs nothing. On the exit test the rule held
 as designed and showed its gap: when the foundation failed, all nine
@@ -6176,6 +6179,43 @@ were synced and re-checked: two web cards editing the same routes file
 merged cleanly after a sync, and one sync's re-run caught an image that
 did not build, from base-image digests the model had invented. The design expected at least half to sync, but in a mostly
 serial run `main` seldom moved. The code repository stays on `queue: none`.
+
+**A red main.** One path repairs a red main in every project
+(`roll.MainFix`, which the chain poller asks at each poll). Main is red when
+a push run of its newest commit failed or was cancelled on main's head. The
+project's merge queue pauses, and the factory re-runs each failed job once,
+so a flake ends the pause with no card. A job that stays red files one repair
+card that merges ahead of the queue: an agent's card, or a human's card on a
+project without agents. Only a green push run that tested its commit ends the
+pause, so a run that skipped its tests for a newer head ends none. The pause
+also ends when the factory stops reading the project's runs. The merge reads
+the pause too, since main can turn red during a card's turn. A part's move
+that started on a green main still merges, or goes back. A repair card that
+stands queued for one reason for 30 minutes files a card for a human that
+names the reason. A repair card that ends without a merge, or that leaves
+main red, files a card that climbs the ladder to a human. So a pause either
+ends or has an open card.
+
+While the pause stands, no work starts on the broken main. A build card's
+first session waits, and its line names the repair card. A pull request whose
+every red check fails the same way as on main's red commit gets no verdict and
+starts no session. The proofs at main wait, and so does a plan's next stage.
+
+**The revert is a tool.** The repair card's agent decides between a fix and a
+revert, and code makes the revert. Its tool `revert_card` names the merged
+card, and no other card is offered it. The factory reverts that card's merge
+on main's head, ends the session and puts the revert on the repair card's
+branch as its push, so the gates judge it like any work. At a conflict the
+tool names the commit, and the agent reverts it by hand. The record is git's
+own line `This reverts commit <sha>`, which the factory keeps through the
+worker's squash. When the repair card merges, each reverted card ends `closed`
+with the reason `reverted by #N`, or stays `done` when it ended so before.
+The factory files its work again as a new card from main's head, except for
+an alert's fix and the factory's own passes, which do that work themselves.
+The cards that depend on it depend on the new card. One that already started
+goes on hold until the new card merged. A held card takes no work slot, no
+turn in the queue and no merge of main. When no card does the work again, a
+human ends the hold.
 
 **The `auto` outcome** (built in Task 66, rolled
 2026-09-28 and proven by the exit test's merge of PR #6). A project on merge rule `auto` merges without a card when all of
@@ -6329,8 +6369,14 @@ days after the factory first saw it, since a maker often withdraws a bad or a
 stolen release within days. A newer version takes the place of a waiting
 card. A unit that the daily vulnerability scan names moves first. One update
 card of a project works at a time, and the routine's `budget_eur` bounds the
-update cards of 24 hours. A version that did not pass gets no second card:
-the unit waits for its next version. On Monday the run reports in the inbox
+update cards of 24 hours. A version that did not pass is dropped, and it gets
+one second try. A dropped version gets its second card when the move of
+another unit of the project merged after the drop, and a part takes this way
+alone. A part of the nodes gets none while the job `node-update` marks its
+version as failed. Units of a code project that dropped within 7 days of each
+other get one joint card, which is the second try of each, since some versions
+pass only together. A version fails at most two times, then the unit waits for
+its next version. On Monday the run reports in the inbox
 the units that stay at their version.
 
 **A move that code made merges alone.** The first step of the card needs no
@@ -6429,7 +6475,7 @@ in a new version, since Kubernetes refuses the older definitions. The card
 asks, and part-guard's README tells the repair.
 
 The runner and the tools of the machine that runs the factory keep `hold`.
-The update names their newer versions on a card for a human at most every
+The images that a chart pins keep `hold` too and move with their chart. The update names their newer versions on a card for a human at most every
 60 days, and the update round moves the tools.
 
 ### 7.1 The untrusted runner
@@ -6732,7 +6778,9 @@ runs the command at the head alone. An alert's card whose session filed
 nothing goes back to the agent with a finding that names `file_repro`, as
 red checks do, and the round cap sends it to a human. An outside
 account's bug without a command gets no such credit.
-factoryd maps the alert's `namespace` label to a project through the
+A failed run of a CronJob waits for the CronJob's next run, at most 12
+minutes. A run that completes files no card, and the held failed runs of
+one CronJob share one card. factoryd maps the alert's `namespace` label to a project through the
 namespace's `factory/project` label. It files one issue per alert
 fingerprint in the project's repository, labelled `bug`, titled `alert:
 <name> in <namespace>`, with the labels, the value, the SigNoz link and the
@@ -6819,7 +6867,8 @@ at boot and every 24 hours, sets a revert mark, `tasks.reverted_at`, on a
 done task when a pull request merged into the same repository within 14
 days undoes every file the task changed, compared by each file's net
 change, or when an alert of the same fingerprint is filed again after the
-fix, and counts `factory.task.reverted{project}`. A plan's group revert
+fix, and counts `factory.task.reverted{project}`. The merge of a red main's
+repair card sets the mark on each card that it takes off main. A plan's group revert
 that lands sets the mark on each card it takes off main, and counts it the
 same way. Four panels on the pipeline dashboard show tasks per outcome per
 day with the reverts, cost per merged pull request per alias, review
@@ -6964,7 +7013,7 @@ since Stage 6, but neither has run under load.
 Three repositories carry the work. `ai-software-factory-infra` (infra
 below) holds what the cluster is: the
 OpenTofu for Hetzner servers and firewall, the Talos machine configs, the
-Flux bootstrap, the kustomizations that point at the other repositories, and
+Flux's components, the kustomizations that point at the other repositories, and
 since Stage 9 the factory's configuration tree `factory/` (5.3). It changes
 rarely and stays human-only, `agents: none` in its project file (5.1). `ai-software-factory-code` (factory
 below) holds the Go module with both
