@@ -16,7 +16,7 @@ The landing page, with a three-minute film and a short clip per feature, is in [
 4. **Sandbox:** the agent works in a throwaway gVisor pod with no credentials and no internet.
 5. **Pull request:** the factory pushes, not the agent.
 6. **Gates:** tests, policy, review, reproduction and audit.
-7. **Merge:** at manual you approve it. At full auto it merges once the gates pass.
+7. **Merge:** at manual you approve it. At full auto it merges once the gates pass. A plan's stage works on a branch of its own and merges into main once.
 8. **Live:** a card is done when its change runs in production.
 9. **Telemetry:** alerts, issues and reports file the next card.
 

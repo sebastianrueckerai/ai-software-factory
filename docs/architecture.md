@@ -1252,6 +1252,64 @@ of plan “X”, with N cards and M promises?". Until the plan closes its
 group stays open, and so production stays held. A human's close of the
 plan card ends it `closed`, and no later stage starts.
 
+**A stage's branch.** The cards of a plan's stage build on a branch of
+their own, `stage-<plan>-r<revision>`, and reach main in one merge.
+factoryd makes the branch from main when the stage's first card starts,
+never while main is red. A stage whose only card is the integration card
+gets no branch. In a project that factoryd registered, the branch is
+protected and only `factory-merge` pushes to it. In a seed project,
+factoryd administers no branch, so the gates of the stage's merge read
+whole a branch that holds a commit no card merged. `tasks.base` names
+the branch a card starts from and merges into, `main` for every card
+outside a stage. `tasks.integration` marks the integration card, and the
+table `stage_branches` holds one row per branch.
+
+A card of the stage starts at the branch's head and merges into the
+branch. The checks, the policy gate, the review and the audit run on it
+as on any card. Its merge asks no human, whatever the project's merge
+rule and its class, since the stage's merge asks once for all of them.
+One kind of file asks at the card, because the stage's later cards run
+with it before main has it: `AGENTS.md`, `CLAUDE.md` and `CONTEXT.md` in
+any directory, and `opencode.json`, `opencode.jsonc`, `.opencode/` and
+`check` at the root. A merged stage card keeps the status `merged`, and
+the board says that it waits for its stage's merge into main. A card of
+the same stage starts once the card it depends on is in the branch. A
+card outside the stage waits until the stage is on main. When a card of
+the stage needs work that reached main after the branch, the factory
+merges main into the branch first. At a conflict the card's agent merges
+main into its own branch.
+
+The integration card starts from the stage's branch and opens the one
+pull request into main. That is the stage's merge. Its class counts
+every path. Its review, its audit and its anti-cheat scan read only what
+no card's gate read: the card's own commits and how it resolved the
+conflicts with main. When a human approves the merge, the one request
+lists each card of the stage with its class, its migrations and its
+paths. A card's review that left a remark, or did not find a strict
+improvement, asks that human too, unless a human or the project agent
+decided that card's merge. The prompts, the policy tree, the agent
+instruction files and the runner's files keep a human at this one ask.
+After the merge each card of the stage takes the stage's merge commit,
+and the branch is removed.
+
+When the integration card ends without the merge and work waits on the
+branch, the plan neither closes nor starts its next stage, and asks its
+human to replan or close it. A replan that drops a card whose work only
+the branch holds reverts that card's merge on the branch. A merged stage
+comes off main whole, by the revert of its one merge commit.
+
+**A closed plan stops its cards.** From a plan's close on, none of its
+cards starts or merges, into main or into a stage's branch. A retry of a
+failed card of the plan is refused. The open cards stop in the next
+criteria pass, the integration card first, and so does a card that one
+of them delegated. The plan's issue names the cards that stop. What main
+holds stays on main. The work of a stage that never reached main goes to
+the fork's branch `salvage/<plan>`, and main stays as it was. The branch
+stays for 30 days after the plan closed and its last card ended. A plan
+that only failed is still open, and its Retry goes on with its cards.
+One limit stays: a merge call that Forgejo already has when a human
+closes the plan in Forgejo can still land.
+
 Nothing a human asked for is dropped or deferred by a model. A card
 leaves a plan only by `plan_drop` with its reason, never by omission. A
 replan names what it leaves undone (`not_done`), and the confirmation
@@ -1417,9 +1475,9 @@ each conversation (5.3, 6.6).
 No detector measures a card's size while it runs. The card's line bound,
 the direct track's `tracks.direct.line_bound` plus the lines of its
 opened proofs, is a planning figure, and the session's brief states it in
-its facts line. The merge gate decides the size once, on the final diff:
-over `risk.large_lines` the change is class large and goes to the merge
-approval. The statement of a coding session's check-in carries a pace
+its facts line. The merge gate measures
+the size once, on the final diff, and records the lines against the bound.
+No size asks a human. The statement of a coding session's check-in carries a pace
 line: euros and agent time spent and left, and the session number. A
 report or plan session's statement carries none.
 
@@ -1923,11 +1981,10 @@ Besides its `version`, `policy.yaml` holds eleven sections:
   Replicate rates per hardware SKU with a model to SKU map, fal's
   `max_megapixels`).
 - `risk`: the risk classes of changed paths for the policy gate (7), each
-  with its outcome. Since Stage 16 `large_lines` (1000) makes a pull
-  request over that many changed lines class large, which needs a human
-  and ranks above normal. 0 switches it off. The merge gate asks a person
-  to approve such a pull request or deny it, where requesting changes
-  sends it back to the agent (5.7).
+  with its outcome. A class may mark its paths as database migrations, and
+  may keep a human on its merge and name its approvers. No class depends on
+  the number of changed lines, and the policy refuses the key
+  `large_lines`.
 - `envelope_default`: the standard resource envelope (5.5).
 - `project_default`: a new project's quota and standing block (5.1, 5.5).
   Every project file names its own merge rule since Stage 9.
@@ -3439,8 +3496,7 @@ the history and every depth come through a tool. What each part does:
   operator named it in the project file, the gap the fix round closed.
 - **Budgets by size** (5.3): small 2, medium 5 and
   large 10 EUR, 15 at most. Small is 4 EUR since 2026-10-30 (decision 7
-  of roadmap 336). A pull request over 1000 changed lines is risk
-  class large and needs a human (5.3).
+  of roadmap 336). No size of a change asks a human (7).
 - **A provider refusal is no attempt** (6.6). A code session
   whose first call the provider refuses costs no attempt, no agent time
   and no supervisor call. Since the fix round the same holds for a plan or
@@ -3634,13 +3690,11 @@ table (5.6). What it adds to the chat besides:
   without landing, the plan hears that its cards stay on main, and the
   planner's record says so for each card. Either way the replan goes on and
   the pause lifts. The branch `salvage/<plan>` goes 30 days after the plan
-  closed.
+  closed and its last card ended.
 
-  The merge gate does not split a change. A pull request over
-  `large_lines` is class large, and the gate asks a human to approve it
-  or deny it, where requesting changes sends it back to the agent. A card
-  carries no size of its own: the direct track's line bound is the one
-  planning figure.
+  The merge gate does not split a change, and no size of a change asks a
+  human. A card carries no size of its own: the direct track's line
+  bound is the one planning figure.
 
 What stays open is in the roadmap (148, 158 to 160, 163, 176 and 178 to
 188).
@@ -4365,7 +4419,11 @@ above it that holds a `.go` file and lies in no `testdata` folder
 (`scripts/touched-packages.sh`). It never falls back to the whole suite.
 Each step prints its seconds, and a pass ends with a line that names what
 ran. The pull request's job tests every package the change reaches
-through imports (`scripts/affected-packages.sh`).
+through imports (`scripts/affected-packages.sh`). A changed page under
+`docs/manual/` selects only the packages that read the manual, a change that
+no package reads runs no test, and any other file that is no Go code selects
+the whole suite, except under `k8s/`. The pod runs as many packages at once
+as its job requests CPUs, two at the least.
 
 A harness is adaptable at all if it meets four requirements:
 
@@ -5657,16 +5715,20 @@ sizing task, as it has one screening task.
 - **Policy gate.** It reads the pull request's changed files, a rename under
   both names, and classifies each path under the policy's `risk` section
   (5.3). The first matching rule decides a path's class, and the pull request
-  takes its most severe class. The live classes: `forbidden` for the
+  takes its most severe class. The live classes, most severe first, are
+  `forbidden`, `prompts`, `runner`, `policy`, `removal`, `architecture`,
+  `high` and `normal`, with `migration` just above `normal`, so that it
+  hides no class that keeps a human. `forbidden` covers the
   workflow directories `.forgejo/**`, `.gitea/**` and `.github/**`,
-  `migration` for `internal/*/migrations/**` and `internal/policy/schema.sql`,
+  `removal` covers `**/migrations/**/*_removal.sql`,
+  `migration` covers `**/migrations/**` and `internal/policy/schema.sql`,
   `runner` for the root's `check` and `scripts/pg-test.sh`, the criteria
   runner's entry point, `high` for `k8s/**`, `**/Dockerfile*`, `go.mod` and
   `go.sum`, and `normal` by default. The `runner` class ranks above `high`
   and always needs a person: a passed audit merges a `high` change at full
   auto, never a `runner` one. Since 2026-11-27 class `prompts` covers
   `internal/prompts/**` and `internal/writingguide/**`, every text that
-  enters an agent's context (5.9). It ranks above `high`, keeps a person on
+  enters an agent's context (5.9). It stands above every class but `forbidden`, keeps a person on
   the merge at any autonomy, so rung 2 cannot approve it, and names its
   own approvers: only Sebastian approves its merge (5.6). A forbidden class fails an agent's task and closes the pull
   request. A pull request factoryd opened itself (a template update, a
@@ -5704,24 +5766,32 @@ sizing task, as it has one screening task.
   to 8 MiB in a minute. No gate reads a longer diff: the policy gate then
   requires a human's approval with a finding that names the changed lines
   and the bound, which the comment and the card carry.
-- **Migration gate.** When migration paths changed, it comments "schema
-  migration: human review required" with the list, and the approval card
-  carries it. A migration only adds. The release that rolled last, the
-  commit that `FACTORY_COMMIT` of `k8s/factoryd.yaml` names at `main`,
-  runs on the new schema beside the new pod during a roll, and alone after
-  a revert. So a migration may add a table, an index that is not unique,
-  or a column that is nullable or has a default. It may not drop, rename,
-  change a type, set NOT NULL on an existing column, or add a constraint
-  or a unique index to an existing table. The push rule
+- **Migration gate.** A migration that only adds needs no human on a
+  stage's branch, or into main under the merge rule `auto`. Otherwise the
+  gate comments "schema migration: human review required" with the list,
+  and the approval card carries it. A migration only adds. The release
+  that rolled last, the commit that `FACTORY_COMMIT` of `k8s/factoryd.yaml`
+  names at `main`, runs on the new schema beside the new pod during a roll,
+  and alone after a revert. So a migration may add a table, an index that
+  is not unique, or a column that is nullable or has a default. It may not
+  drop, rename, change a type, set NOT NULL on an existing column, or add a
+  constraint or a unique index to an existing table. The push rule
   `RefuseRemovingMigrations`, which the worker's push and factoryd's
   interim push run, refuses a push that adds such a statement. The test
   `TestEveryMigrationOnlyAdds` scans every migration in CI, and the CI job
   `rolled-on-head` runs the store tests of the release that rolled last on
-  the pull request's schema. A removal is a migration whose file name ends
-  in `_removal.sql`. The push rule and the test skip it, and the push rule
-  refuses it beside a change to a file that is no migration and no test.
-  The comment and the approval card show each removal on its own and say
-  that a revert does not bring back what a removal took away.
+  the pull request's schema. A removal is a migration that takes data or
+  schema away, in a file whose name ends in `_removal.sql`. The push rule
+  and the test skip it, and the push rule refuses it beside a change to a
+  file that is no migration and no test. A removal keeps a human at every
+  merge into main, at full auto too. The factory takes no backup before it,
+  and a revert does not bring back what it took away. In every project the
+  policy gate also scans each `.sql` migration of a pull request into main,
+  and a removing statement in a file of another name keeps a human too. The
+  scan judges no `UPDATE` and no `DELETE`. A database takes migrations in
+  the order of their names, so the checks refuse a pull request whose
+  migration is older than the newest one of the branch it merges into, with
+  the new file name to use.
 - **Reproduction gate.** A task may carry a reproduction command, from the
   first fenced `repro` block in the issue body, from `POST /tasks`, or on a
   card an alert filed, from the command the agent files with `file_repro`
@@ -6172,7 +6242,11 @@ back with the prefix "after main was merged in:", and either way the task
 leaves the queue. `LeaveQueue` runs on every exit and in `Finish`, and the
 heal pass signals every queue's head once a minute. Review and audit are
 not run again, since the agent's diff is unchanged. When main's new commits touch no file of the pull request, the
-checks that passed on the old head hold for the synced head. Red checks that went to the card run again on the
+checks that passed on the old head hold for the synced head.
+That cheap turn is main's alone, and a pull request that changes a migration
+takes none, since main may hold a newer one. Each stage branch has a queue of
+its own, which a red main does not hold, and after a sync there the checks
+run again. Red checks that went to the card run again on the
 synced head, and its own checks decide the request. On the exit test 15
 pull requests merged through the queue and no two turns overlapped. Six
 were synced and re-checked: two web cards editing the same routes file
@@ -6221,8 +6295,8 @@ human ends the hold.
 2026-09-28 and proven by the exit test's merge of PR #6). A project on merge rule `auto` merges without a card when all of
 these hold:
 
-1. The policy gate's class is `normal`, whose outcome is `auto`, or `high`
-   with a passed security audit.
+1. The policy gate's class is `normal`, whose outcome is `auto`, a
+   migration that only adds, or `high` with a passed security audit.
 2. The reproduction condition holds in one of two ways: a reproduction ran,
    failed at the base and passed at the head, or the `not_reproduced` that
    the agent filed with `file_repro` names a fault it fixed. "Clear
@@ -6237,7 +6311,7 @@ these hold:
 Then factoryd comments which proof held, the review's summary and the
 strict-improvement line, and `factory-merge` merges with the approver
 recorded as `merge rule auto`, using the project's own merge token. Any
-unmet condition, class `migration` or `high`, a skipped reproduction, a
+unmet condition, class `high` without a passed audit, a removal, a skipped reproduction, a
 review without a verdict, an audit finding (since Stage 10), or a
 refused merge sends the task to the human card, which shows the review's
 verdict, the agent's recommendation and every unmet condition. A project on
@@ -6246,8 +6320,9 @@ factory's own two repositories are on `auto` at full auto. A merge the gate
 does not make becomes an ask, which the project agent decides unless the
 class keeps a human or the change comes from a GitHub sync. The classes
 that keep one cover the policy tree and agent instruction files, the
-prompts, the check script and tool settings, and migrations. Workflow files
-are forbidden to agents. A roll merges on green checks. The infra project's
+prompts, the check script and tool settings, and removals. Workflow files
+are forbidden to agents. A card of a plan's stage merges into the stage's
+branch with no human (5.1). A roll merges on green checks. The infra project's
 file names no merge token, so a pull request there that becomes a card is a
 human's to merge.
 
@@ -6665,8 +6740,8 @@ twice the price. `CI_BUILD_VM_TYPE` in factoryd's config changes the type.
 It is a `registry:3` Deployment in the `forgejo` namespace on a
 local-path volume, Service `build-cache` on port 5000. A Cilium L7 policy is
 the access control: the trusted runner may use any method, the runner pods
-of build jobs in CI namespaces may send only GET and HEAD, and nothing else
-connects. Main CI exports the cache from the dind's default builder with
+of build jobs in CI namespaces and of the code repository's job `check` may
+send only GET and HEAD, and nothing else connects. Main CI exports the cache from the dind's default builder with
 `--cache-to type=registry,mode=max,ignore-error=true`, so a cache outage
 cannot fail `main`. The dind uses the containerd image store,
 which supports a registry cache export without a separate builder. A PR's
@@ -6687,6 +6762,28 @@ The `docker:dind` image declares `/var/lib/docker` a volume, and without a
 mount containerd backs it with an anonymous volume the kubelet neither
 bounds nor counts: it grew past 50 GiB, put a node under disk pressure, and
 the kubelet evicted an innocent untrusted build instead.
+
+**The Go build cache.** The code repository's pull request check starts
+from the packages that main compiled. After its own checks passed,
+main's job compiles every package and test, deletes each entry that the
+commit does not use, and writes the folder as one archive to the build
+cache store under the name `cache/go-build:main`. The pull request's job
+reads it within 60 seconds and compiles in a git worktree at main's
+path, so Go compiles only what the change reaches. Without the archive
+the check compiles everything and stays green. The pod of that job may
+send only GET and HEAD to the store, and no other project's check
+reaches it. The gain is about one minute per check.
+
+**The trusted runner's logins.** Main's jobs of the code repository log
+in with four narrow accounts, one for each use: `STORE_READ` reads the
+packages of `sf`, `STORE_PUSH` writes them, `UPSTREAM_COPY` writes the
+organisation `upstream`, and `INFRA_READ` reads the infra repository. A
+step gets only the pair of its own use, and no job holds a token of the
+site admin. The infra repository's `scripts/seed-secrets.sh` makes the
+accounts and the secrets. The runner's pod has no ServiceAccount token.
+A CiliumNetworkPolicy, `forgejo-runner`, limits where it connects: DNS
+for the listed names, Forgejo and the store, the build cache, the module
+proxy and the listed outside hosts.
 
 **PR build speed.** A PR's image builds took about 25 to 30 minutes in
 Stage 6, and 38 minutes on the rebuild drill's gate. Four causes added up:
@@ -7102,7 +7199,7 @@ works `factory` and `demo-app`.
 | Job token | The token Forgejo Actions hands each CI job; writable on a same-repository PR, read-only on a fork PR |
 | factory-ci | The Forgejo account that registers ephemeral untrusted runners and reads collaborator permissions |
 | Build VM | A throwaway Hetzner Cloud server in the CI project that runs `buildkitd` for one PR build job, reached over mutual TLS, holding no credential, deleted after the job |
-| Build cache | The in-cluster `registry:3` that `main` CI writes and that PR build jobs read with GET and HEAD only, streamed to the build VM through the runner pod |
+| Build cache | The in-cluster `registry:3` that `main` CI writes and that pull request jobs read with GET and HEAD only. It holds the image layer caches, which reach the build VM through the runner pod, and main's Go build cache |
 | factory-merge | The Forgejo bot that merges an agent pull request after a whitelisted human approved it. It cannot push |
 | Approvers | The policy's list of Forgejo users who may authorise spend in the console |
 | Hold | A reservation of a call's or a resource's worst-case cost, taken before it runs and replaced by the real cost |
@@ -7139,7 +7236,8 @@ works `factory` and `demo-app`.
 | Why line | One sentence under a card's title on why its work exists, or on a card that asks, why the question came up and what waiting costs |
 | Face register | The code's one table of every kind's face: its ask, why line, story and answers (5.9) |
 | Vocabulary | The one label, effect line and fields of each action a human may pick, used on every face, in the inbox and in the chat (5.9) |
-| Merge queue | A project's order of pull requests at the approval stage: one at a time, each synced with `main` and re-checked when `main` moved |
+| Merge queue | The order of pull requests into one branch, `main` or a stage's branch, at the approval stage: one at a time, each synced with that branch and re-checked when it moved |
+| Stage branch | The protected branch `stage-<plan>-r<revision>` that a plan stage's cards merge into, and that reaches main in one merge |
 | Template | A directory `templates/<name>/` of files that registration renders into a new project's first commit: since Stage 12 a working app, its `check`, its Dockerfile and its Deployment |
 | on_findings | A stage's setting for what its findings do: `agent` (back to the next session), `human` (the card) or `fail` |
 | Round cap | The session cap as the bound on returns: a task at its cap has its pushed work verified, then goes to the one cap card with every finding |

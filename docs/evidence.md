@@ -46,7 +46,7 @@ The gate chain stands before every merge. It has run on every stage exit, and tw
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | Nine gate stages, with a floor of four no process file may lower | `internal/policy/process.go` (validateStages), `infra:factory/processes/*.yaml` | `internal/policy/process_test.go` (its testdata holds the shipped files) | Every stage-exit merge passed the chain |
-| Policy fails forbidden paths, and migrations wait for a human | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go` (TestClassify), `internal/gates/policyfiles_test.go` | Every merge of every stage run passed the policy gate. 2026-10-31: the policy gate classed a metrics commit a migration and held the card for the human |
+| Policy fails forbidden paths, and a removal of data waits for a human | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go` (TestClassify), `internal/gates/policyfiles_test.go` | Every merge of every stage run passed the policy gate.  |
 | Checks run in untrusted gVisor pods with no push credential | `internal/chain/chain_ci.go`, `.forgejo/workflows/pr.yml` | `internal/chain/spawn_test.go`, the pr.yml job-env-audit asserts the job token cannot push | Every pull request of the factory's own code |
 | Deleted or weakened tests are a finding returned to the agent | `internal/factoryd/gates_cheat.go` | `internal/gates/gatecheats_test.go` | not yet |
 | A review with no verdict is a finding on the human's card | `internal/factoryd/gates.go`, `internal/factoryd/session_checkin.go` | `internal/session/checkins_test.go`, `internal/session/checkins_more_test.go` | not yet |
@@ -97,7 +97,7 @@ One dial sets what asks, and money beyond a budget always reaches a human.
 | Guarantee | Enforced by | Tested by | Proven by |
 |---|---|---|---|
 | Four autonomy levels, each removing named confirms | `internal/policy/policy.go` (ConfirmFor) | `internal/policy/autonomy_test.go`, `internal/console/autonomy_test.go` | Scene 25: the dial moved to full auto |
-| Forbidden paths and migrations stay human at every level | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go`, `internal/gates/policygate_test.go`, `internal/gates/policyfiles_test.go` | Every merge of every stage run (section 4) |
+| Forbidden paths and removals of data stay human at every level | `internal/policy/risk.go`, `internal/factoryd/gates.go` | `internal/policy/risk_test.go`, `internal/gates/policygate_test.go`, `internal/gates/policyfiles_test.go` | Every merge of every stage run (section 4) |
 | Every ask gets one model attempt, recorded, before a human sees it | `internal/console/analysis.go` (attach_analysis), `internal/console/chat_tools.go` (ask, escalate) | `internal/console/analysis_test.go` | not yet |
 | Money beyond a card's budget comes from a named pool or asks a human | `internal/words/cases/action.go` (ActExtend), `internal/console/chat_tools.go` (give_room) | `internal/console/fund_test.go`, `internal/console/chat_fund_test.go` | Scene 24: three asks answered from the phone view |
 
