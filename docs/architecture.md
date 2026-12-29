@@ -6396,13 +6396,27 @@ restores by itself when no verdict reached it 3 hours after the merge. Only
 when a return fails does the card ask a human, with "Merge the revert" or
 "Keep the change".
 
-**The nodes.** The job `node-update` moves Talos and then Kubernetes, one node
-at a time, with a canary card after the first node and a rollback of a node
-that fails. A failed Kubernetes move has no automatic way back. The job is
-suspended until its proofs on the trials pass. Until then Talos, Kubernetes,
-Cilium and Flux keep `hold`, as do the tools of the machine that runs the
-factory. The update names the newer versions of these lines on a card for a
-human at most every 60 days, and the update round moves them.
+**The nodes.** `talos` and `kubernetes` are parts with `node_job: true`. The
+factory merges the part's move by its card, and the job `node-update`, a
+fixed program in its own namespace, carries it to the nodes: one node at a
+time, with the factory paused, a canary card after the first node and a
+rollback of a node that fails. Kubernetes waits for Talos. A failed
+Kubernetes move has no automatic way back. Before a node's drain the job
+brings the new Talos's installer, etcd and pause onto the node through the
+factory's store and checks them against digests of the lists, so a restart
+needs no registry. On the node that holds the store it evicts every other pod
+first and the store's pods last. The lists take the Kubernetes, etcd, coredns
+and pause versions that the listed Talos release names (list word
+`named-by`): that set is the tested one.
+
+**Cilium** is a part as well. A HelmRelease owns its release, a bad change
+goes back by itself after 5 minutes, and the envoy line of the lists follows
+the Cilium release. Never delete that HelmRelease: this uninstalls the
+cluster's network.
+
+Flux and the tools of the machine that runs the factory keep `hold`. The
+update names their newer versions on a card for a human at most every 60
+days, and the update round moves them.
 
 ### 7.1 The untrusted runner
 
