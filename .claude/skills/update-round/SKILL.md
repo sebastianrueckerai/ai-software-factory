@@ -1,21 +1,16 @@
 ---
 name: update-round
-description: Update the parts of the factory that it never moves by itself (Talos, Kubernetes, Cilium, and the tools of this machine), first on a throwaway trial cluster, then on the live local factory with a saved copy as the way back. Use when the factory's card "held lines are behind" arrives, or when Sebastian asks for the update round.
+description: Update the lines that the factory never moves by itself (the tools of this machine: tofu, helm, the flux command, the Hetzner provider, the local base's Debian image, talosctl and kubectl) and measure the model map. Use when the factory's card "Start the update round" arrives, or when Sebastian asks for the update round.
 ---
 
 # Update round
 
-The factory's nightly routine `update` moves every dependency but the lines that keep `hold`: the nodes' own images (Talos, Kubernetes, Cilium, Flux) and the tools of the machine that runs this round. A part of the cluster that stores data moves by its own card once its restore is proven. A fault in a held line breaks the factory's own way to undo a change, so a local agent moves these lines, with a trial first. This skill stays the way for the held lines until the job `node-update` is switched on. The factory files one card at most every 60 days when a held line is behind. That card starts this skill.
-
-One program does the work: `bases/local/base` of the infra repository (`~/repos/ai-software-factory-infra`). Read `bases/local/README.md`, section "The round", before the first step.
+The factory's nightly routine `update` moves every dependency by a card: libraries and images, the parts of the cluster, the parts that store data, the nodes (Talos and Kubernetes, by the job `node-update`), Cilium and Flux. Only the lines that keep the word `hold` in the code repository's lists stay. Most of them are tools of the machine that runs the factory's scripts: they run outside the cluster, so no card can move them. The factory files one card at most every 60 days when a held line is behind. That card starts this skill.
 
 ## Rules
 
-- The round is the only heavy job on the machine. Stop builds and test runs first. Never run a trial beside one.
-- Never edit a version or a digest by hand. `upstream-bump -held apply` writes them.
-- The live step runs only when the trial's round ended with exit 0.
-- Run the live step while no card runs and outside 02:00 to 03:00 UTC: the database's daily backup and Forgejo's dump run then.
-- The trial must be down at the end, whatever happened: `bases/local/base trial down`.
+- Never edit a version or a digest in a list by hand. `upstream-bump -held apply` writes them.
+- Move one tool at a time, and run the infra repository's `scripts/config-check` after each.
 - Sebastian's home address, keys and names never enter a repository, a commit or a report.
 
 ## Steps
@@ -24,47 +19,21 @@ One program does the work: `bases/local/base` of the infra repository (`~/repos/
 
        go run ./cmd/upstream-bump list 2>/dev/null | grep '"held":true'; git checkout -- .
 
-   `list` writes into the tree, so the checkout is needed. Set `TALOS` to the `to` value of the `factory.talos.dev/installer/...` line and `CILIUM` to that of `quay.io/cilium/cilium`. If neither is behind, the node layer has nothing to do: go to step 7.
+   `list` writes into the tree, so the checkout is needed. Each line names a held line, its version and the newest one. A line that a chart pins (SigNoz, its ClickHouse and collector images) moves with the card of its chart: leave it. The runner's three lines (`forgejo/runner`, `catthehacker/ubuntu`, `library/docker`) have no step here: report them to Sebastian.
 
-2. **Fetch the new talosctl.** Step 5 installs it.
-
-       mkdir -p ~/.cache/update-round && curl -fsSLo ~/.cache/update-round/talosctl https://github.com/siderolabs/talos/releases/download/$TALOS/talosctl-linux-amd64 && chmod +x ~/.cache/update-round/talosctl
-
-3. **Move the lines.** `SCHEMATIC` is the hex name in the installer line of `upstream-images.txt`.
-
-       go run ./cmd/upstream-bump -held apply factory.talos.dev/installer/$SCHEMATIC:$TALOS quay.io/cilium/cilium:$CILIUM
-
-   The lines of Kubernetes, etcd, coredns and pause carry `named-by`: they take the versions that this Talos release names and move with it. The envoy line takes the tag that the Cilium release names, in the same way. Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again. The last output line, `round <TALOS> <K8S>`, holds the round's arguments: set `K8S` from it. `git diff --stat` must show `upstream-images.txt` alone.
-
-4. **Try it on the trial.** In a fresh worktree of the infra repository at `origin/main`:
-
-       bases/local/base trial up
-       cp <code worktree>/upstream-images.txt <code worktree>/upstream-files.txt .
-       cp ~/.local/bin/talosctl ~/.cache/update-round/talosctl.before
-       install ~/.cache/update-round/talosctl ~/.local/bin/talosctl
-       bases/local/base trial round $TALOS $K8S
-       bases/local/base trial down
-
-   `up` must run before the copy and before the new `talosctl`, so the trial starts at the versions the live factory runs. The round refuses unless `talosctl` is at `$TALOS`: an older one does not know the new Talos's upgrade paths. `up` refuses when memory is short: free memory, do not force it. The round takes about 14 minutes. It saves the trial, upgrades it, checks it and runs one card from issue to merge. On a failed step it restores the trial and exits 1 with one line that names the step. On exit 1: run `down`, put the old tool back (`install ~/.cache/update-round/talosctl.before ~/.local/bin/talosctl`), report the line to Sebastian, and stop. Never go on to the live factory.
-
-5. **Update the live factory.** Check first: no disruption budget but OpenBao's and a database primary's allows 0 (`kubectl get pdb -A`: such a pod holds its node's drain until the round gives up), no agent session runs (`kubectl get pods -A | grep factory-agents- | grep -v factory-agents-gate-` prints nothing: each project's gate pod always runs), and the time is outside 02:00 to 03:00 UTC. Tell Sebastian that the factory is away for 40 to 60 minutes. Then, from the same infra worktree:
-
-       bases/local/base local round $TALOS $K8S
-
-   On exit 0 it prints the versions before and after. On exit 1 it has restored the saved state: put the old `talosctl` back as in step 4, report the line and stop. If it says that the restore failed too, stop and ask Sebastian. Do not try a repair alone.
-
-6. **Land the lists.** Commit `upstream-images.txt` in the code worktree and merge it by a pull request to the code repository's `main`. Do not commit the lists in the infra repository: after the deploy the factory opens that pull request itself. `kubectl` on this machine (`/usr/local/bin/kubectl`) should match the new Kubernetes minor.
-
-7. **The other held lines**, only when step 1 listed them. Each needs a hand pin in the infra repository as well, so do one at a time and run the infra repository's `scripts/config-check` after each:
-   - `tofu`, `helm`: `-held apply tofu helm`, then install the binaries.
+2. **Move the tools**, only those that step 1 listed. Each has a hand pin in a fresh worktree of the infra repository (`~/repos/ai-software-factory-infra`) at `origin/main` as well:
+   - `tofu`, `helm`, `flux`: `go run ./cmd/upstream-bump -held apply tofu helm flux`, then install the binaries on this machine. `flux` is the command of this machine. The cluster's Flux is the line `flux2`, which the factory moves.
    - `terraform-provider-hcloud`: `-held apply` its name, then `versions.tf` and `tofu init -upgrade`.
    - `docker.io/library/debian:trixie-slim`: `-held apply` it, then the `FROM` digest in `bases/local/Dockerfile` and `bases/local/Dockerfile.tools`.
-   - Flux: the controller lines with the tags of the flux2 release, the `flux` line, then `clusters/sf/flux-system/gotk-components.yaml` from `flux install --export`. Flux applies every change of the cluster, so try it on the trial first, as in step 4.
 
-8. **The models.** `scripts/model-tiers/measure.py` of the infra repository measures the candidates of `candidates.json` on three fixed samples through the model gateway. It costs model money, so tell Sebastian the number of calls first and wait for his yes. `measure.py table` ranks the candidates of each tier, and a candidate needs 7 of 9 passes to count. Propose a change to the model map only when a candidate ranks above the model in use. Sebastian decides on it. The map lives in LiteLLM's configuration of the infra repository, and only there.
+   Exit 1 wrote nothing: read the "Not resolved" line, correct the name, run it again.
 
-9. **Report and clean up.** Report: the versions before and after, the time the factory was away, and each step that failed. Remove both worktrees and `~/.cache/update-round`. Run the `cleanup` skill.
+3. **Match talosctl and kubectl to the cluster.** The factory moves the nodes, and these two tools of this machine follow by hand. `talosctl version --client` must name the version of the line `ghcr.io/siderolabs/talosctl` in `upstream-images.txt`, and `kubectl version --client` the minor of the line `registry.k8s.io/kube-apiserver`. Install the release's binary when one is behind:
 
-## What the trial does not prove
+       curl -fsSLo /tmp/talosctl https://github.com/siderolabs/talos/releases/download/$TALOS/talosctl-linux-amd64 && install /tmp/talosctl ~/.local/bin/talosctl && rm /tmp/talosctl
 
-The trial is one node with empty data. Unproven on the live factory until its first round: the database's switch of its primary away from a node that restarts, and a clean stop within 300 seconds under load. The saved copy is the way back for both. A restore brings back the disks and moves the database's archive in the bucket back to the save. It does not take back mirrored commits and comments on GitHub. After a restore, check that both database replicas stream: `select application_name, state from pg_stat_replication` on the primary.
+4. **Land the changes.** Commit the lists in the code worktree and merge them by a pull request to the code repository's `main`. Commit the hand pins in the infra worktree and merge them by a pull request to its `main`. Do not commit the lists in the infra repository: the factory copies them there itself.
+
+5. **The models.** `scripts/model-tiers/measure.py` of the infra repository measures the candidates of `candidates.json` on three fixed samples through the model gateway. It costs model money, so tell Sebastian the number of calls first and wait for his yes. `measure.py table` ranks the candidates of each tier, and a candidate needs 7 of 9 passes to count. Propose a change to the model map only when a candidate ranks above the model in use. Sebastian decides on it. The map lives in LiteLLM's configuration of the infra repository, and only there.
+
+6. **Report and clean up.** Report: each tool's version before and after, and each step that failed. Remove both worktrees. Run the `cleanup` skill.

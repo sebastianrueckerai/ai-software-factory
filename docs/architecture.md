@@ -6414,9 +6414,23 @@ goes back by itself after 5 minutes, and the envoy line of the lists follows
 the Cilium release. Never delete that HelmRelease: this uninstalls the
 cluster's network.
 
-Flux and the tools of the machine that runs the factory keep `hold`. The
-update names their newer versions on a card for a human at most every 60
-days, and the update round moves them.
+**Flux** is a part as well, with `data: patch`: it stores nothing, but a
+broken Flux applies no revert, so every move goes through `part-guard`. Its
+components are the unedited `install.yaml` of the flux2 release, and the
+four controller lines of the lists take the versions that this release
+names. The part `flux-rolled` is ready once the four controllers are rolled
+out, and `platform` waits for it, so the status of a move comes from the new
+controllers. The release `flux-probe` holds Flux's version, so every move
+makes helm-controller act and proves it too. After a failed move the job
+takes the four controllers back to the rollout before the move, and the
+revert lands. An admission policy bounds what the job may change of Flux.
+One case needs a human: a failed move to a release that stores Flux's kinds
+in a new version, since Kubernetes refuses the older definitions. The card
+asks, and part-guard's README tells the repair.
+
+The runner and the tools of the machine that runs the factory keep `hold`.
+The update names their newer versions on a card for a human at most every
+60 days, and the update round moves the tools.
 
 ### 7.1 The untrusted runner
 
