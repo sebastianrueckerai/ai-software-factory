@@ -1,6 +1,6 @@
 # The evidence: every claim with its file, its test and its run
 
-One row per guarantee the landing page makes. Written 21 October 2026.
+One row per guarantee the landing page makes, and three for the CI that builds the factory itself. Written 21 October 2026.
 
 The columns: Enforced by names the code that holds the guarantee. Tested by names the test that exercises it. Proven by names a real run and where its record lives. Until a run exists, the column says not yet.
 
@@ -114,6 +114,9 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 | The gateway identity is a projected token that expires in one hour and is verified against the cluster | `internal/factoryd/runner.go`, `internal/gateway/auth.go` | `internal/gateway/auth_test.go` | Every model call of every run |
 | The gateway dials out, resolves once and refuses non-public addresses | `internal/gateway/egress.go` | `internal/gateway/egress_test.go` | Every external tool call |
 | Model keys are per task, carry no budget and die with the run | `internal/gateway/litellm.go` | `internal/gateway/litellm_test.go` | Every run mints and blocks its key |
+| Main's check, which runs merged code, has a gVisor pod with no login of the factory's own, only the job token that Forgejo makes for it | `internal/chain/chain_ci.go`, `.forgejo/workflows/ci.yml` | `internal/chain/maincheck_test.go` (TestMainsCheckGetsTheInfraFilesAndNoLogin) | Main's runs of `check` in its own pod, 26 to 33 minutes each |
+| Main's images are signed by a key that never leaves OpenBao, and the roller accepts them only from the one job `images` | `internal/chain/chain_logins.go`, `infra:k8s/platform/openbao/config.sh`, `internal/registry/registry.go` | `internal/chain/mainimages_test.go`, `internal/registry/registry_test.go`, `internal/roll/rolltask_judge_test.go` | Main's runs of `images`, 7 to 8 minutes each, and the roll commit `roll ab3bf47` |
+| A job that only names a label of main's CI gets no login and no build machine | `internal/chain/chain_ci.go` (ofMain) | `internal/chain/mainimages_test.go` (TestAnotherJobThatNamesTheImagesLabelGetsNoLogin), `internal/chain/maincheck_test.go` (TestAnotherJobThatNamesMainsLabelGetsAPullRequestsPod) | A trial cluster: a pull request, a branch, another workflow file, another job name and a dispatch each got an ordinary pod |
 
 ## 11. Three layers: the factory, your process, your prompts
 

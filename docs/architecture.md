@@ -206,8 +206,9 @@ Why it loses for us:
 | What the workflow is | YAML plus containers | Real code (Go for us), testable like code |
 
 The pattern we do take from Approach C: Kubernetes-native is the right shape for
-stateless platform plumbing. Flux deploys everything, the Forgejo runner runs
-CI jobs as containers in its dind sidecar, the sandbox is a pod. The moment
+stateless platform plumbing. Flux deploys everything, a CI job runs in a pod of
+its own or in the dind sidecar of the Forgejo runner (7.1), the sandbox is a
+pod. The moment
 a process needs to remember,
 wait or resume across hours or days, it belongs in Temporal.
 
@@ -807,6 +808,12 @@ snapshot carries across a rebuild, a policy that reads only that path,
 and a role `factoryd` bound to factoryd's service account, so factoryd
 registers projects without a human typing the password (5.1). OpenBao now
 holds the SSH CA, the gateway's role and that one credential.
+
+OpenBao also signs the images of main's CI (7.1). The key `factory-images` of
+its transit engine is not exportable: OpenBao gives out signatures and the
+public half, never the key. OpenBao writes a line for every request and every
+answer to the log of its pod, also for a request that it refuses. Tokens,
+inputs and signatures stand there as HMACs, so a line holds no secret.
 
 ### 4.4 Model and tool providers
 
@@ -1677,8 +1684,12 @@ app registered live after roll 44aa5cc:
   (a Go API and a Vite single-page app in one image) seeds the three-job
   checks, the main CI with staging and promote, `roll.sh`, an empty
   `deploy/base`, the staging kustomization and `AGENTS.md` with the layout
-  the CI relies on. Every job skips on an empty repository, so the seed
-  commit's run is green. Live on `linkshort`: the button to "Board ready"
+  the CI relies on. A job of that CI with a login reads no file that a card
+  can write: the factory's answers go into a folder outside the checkout, and
+  an empty answer is no answer. So a symlinked `alerts.json` cannot blind the
+  alert gate of production. The image job's digest reaches the deploy jobs
+  through the environment, never as text of their script. Every job skips on
+  an empty repository, so the seed commit's run is green. Live on `linkshort`: the button to "Board ready"
   took 87 seconds. The exit test showed what the template lacks (backlog
   89): project namespaces enforce Pod Security `restricted` and pull from a
   private registry, and nothing told the planner or the agents, so staging
@@ -5446,7 +5457,10 @@ alert webhook routes by the namespace's project and factoryd's namespace
 would put a Talos problem on the code project's agents. Deaths that a cold
 start explains do not count, and neither does a CI job's pod that the
 scheduler preempted for a pod of higher priority: the priority classes rank
-a CI pod below every platform pod, so the scheduler may take its place.
+a CI pod below every platform pod, so the scheduler may take its place. A
+pod of main's own CI jobs runs at the priority class `factory-ci-main` (500).
+On a full node a platform pod removes an ordinary CI pod (0) before it, and a
+session's pod (1000) after it.
 
 ## 7. Chunk 5: verification and delivery
 
@@ -5456,9 +5470,10 @@ model last:
 1. Forgejo Actions runs PR checks on the untrusted runner (7.1): one
    ephemeral gVisor pod per job, no privilege, no credential beyond a
    read-only job token: tests, vet and format, static security scanning, an
-   audit of the job's own environment, and the image builds. The
-   privileged dind runner is node root, so it only builds protected `main`
-   and publishes images.
+   audit of the job's own environment, and the image builds. After a
+   merge, main's check and its images run in pods of their own. The
+   privileged dind runner is node root, so it takes protected `main` only
+   (7.1).
 2. The Temporal workflow runs gate activities for what CI cannot decide: the
    failure reproduction now passes, the schema migration is reviewed, the
    policy evaluation returns allow.
@@ -5504,7 +5519,9 @@ three rows per roll, each with its apply and live times, for all six roll
 pull requests of 2026-09-29.
 
 **The roll as a factory task** (Task 75). A roller in factoryd
-reads the code repository's push runs every minute. For each green run of
+reads the code repository's push runs every minute. It accepts main's images
+only when the one job `images` built them and OpenBao's key
+`factory-images` signed them (7.1). For each green run of
 `main` newer than every run it judged, it resolves each roll target's
 image, factoryd, the gateway, the worker and the CI runner, and compares the
 linux/amd64 manifest inside the new image index with the one `k8s/` pins.
@@ -6258,9 +6275,10 @@ serial run `main` seldom moved. The code repository stays on `queue: none`.
 (`roll.MainFix`, which the chain poller asks at each poll). Main is red when
 a push run of its newest commit failed or was cancelled on main's head. The
 project's merge queue pauses, and the factory re-runs each failed job once,
-so a flake ends the pause with no card. A job that stays red files one repair
+so a flake or a lost pod of main ends the pause with no card. A job that stays red files one repair
 card that merges ahead of the queue: an agent's card, or a human's card on a
-project without agents. Only a green push run that tested its commit ends the
+project without agents. The repair card also stands first in the line for
+room, before every waiting card and every CI job but main's check. Only a green push run that tested its commit ends the
 pause, so a run that skipped its tests for a newer head ends none. The pause
 also ends when the factory stops reading the project's runs. The merge reads
 the pause too, since main can turn red during a card's turn. A part's move
@@ -6457,7 +6475,10 @@ the units that stay at their version.
 **A move that code made merges alone.** The first step of the card needs no
 model. Code writes the new version into the files and opens the pull request.
 Where the repository keeps upstream lists, the factory first copies what the
-move adds into its store. It merges on green checks
+move adds into its store. The copy runs the scripts of the factory's own
+repository alone, never a project's script, since it holds a token that
+writes the store. A chart that the store holds must match the sha256 of its
+line. The card merges on green checks
 with no model review and no approval by the project agent, when the change
 set of the pull request equals the recorded move and the merge needs no
 human. Red checks run once more. When each red check fails on main too, the
@@ -6574,7 +6595,9 @@ same redirect broke the vet, test and security checks of every pull
 request again. A build job's pod also reaches its build VM,
 `auth.docker.io` and the build cache (below). The runner takes its one job
 and exits; the spawner deletes the namespace and deregisters the runner.
-At most eight CI namespaces run at once, the rest queue. Since Task 65 the
+At most eight CI namespaces run at once, the rest queue. When a card closes its
+pull request, the factory cancels the Actions runs of its head, since
+Forgejo's close cancels none. Since Task 65 the
 spawner serves every registered project's repository as well, each with its
 own token, and for a project it runs the `main` jobs too, with the
 project's Actions secrets, so a project's CI never touches sf's privileged
@@ -6678,8 +6701,8 @@ egress proxy is the named upgrade.
 registry tokens through the client session, so a build job's runner pod also
 reaches `auth.docker.io`. The layers come from `registry-1.docker.io` to the
 VM, and the runner does not reach it. Nothing a PR build produces is pushed:
-the output goes to `/dev/null`, and publishing stays with the trusted runner
-on `main`.
+the output goes to `/dev/null`, and publishing stays with main's job
+`images`.
 
 At most two build VMs run at once (`CI_BUILD_VMS_MAX`, the CI project's
 quota). Further build jobs wait in Forgejo's queue, and ordinary jobs are
@@ -6739,12 +6762,15 @@ twice the price. `CI_BUILD_VM_TYPE` in factoryd's config changes the type.
 **The build cache.** PR builds read a cache that holds no credential.
 It is a `registry:3` Deployment in the `forgejo` namespace on a
 local-path volume, Service `build-cache` on port 5000. A Cilium L7 policy is
-the access control: the trusted runner may use any method, the runner pods
-of build jobs in CI namespaces and of the code repository's job `check` may
-send only GET and HEAD, and nothing else connects. Main CI exports the cache from the dind's default builder with
-`--cache-to type=registry,mode=max,ignore-error=true`, so a cache outage
-cannot fail `main`. The dind uses the containerd image store,
-which supports a registry cache export without a separate builder. A PR's
+the access control. Every CI pod and the standing runner may send GET and
+HEAD. Three writers exist. The pod of main's check writes the Go build cache.
+The pod of main's job `images` may write every cache, and it writes the
+layer caches. The standing runner
+writes only the layer caches of project images. The two pods get their right
+only for a push to main: factoryd sets the namespace label
+`factory.ai/ci-main=true` after it read the run from Forgejo. A pull
+request's pod gets 403 on a write, and nothing else connects. A cache that
+fails to export only warns, so a cache outage cannot fail `main`. A PR's
 runner pod fetches each image's cache with `crane pull` by digest into a
 local OCI layout, under a 120-second timeout, and streams it to the VM with
 `--import-cache type=local`. The VM never reaches the cache. A missing cache
@@ -6757,7 +6783,7 @@ and a restart took the store from 2.35 to 1.16 GB with all three cache tags
 kept. local-path does not enforce the volume's 20 GiB, so the daily
 collection is the bound.
 
-The trusted runner's dind storage is a size-limited `emptyDir` (40 GiB).
+The standing runner's dind storage is a size-limited `emptyDir` (40 GiB).
 The `docker:dind` image declares `/var/lib/docker` a volume, and without a
 mount containerd backs it with an anonymous volume the kubelet neither
 bounds nor counts: it grew past 50 GiB, put a node under disk pressure, and
@@ -6765,7 +6791,7 @@ the kubelet evicted an innocent untrusted build instead.
 
 **The Go build cache.** The code repository's pull request check starts
 from the packages that main compiled. After its own checks passed,
-main's job compiles every package and test, deletes each entry that the
+main's check compiles every package and test, deletes each entry that the
 commit does not use, and writes the folder as one archive to the build
 cache store under the name `cache/go-build:main`. The pull request's job
 reads it within 60 seconds and compiles in a git worktree at main's
@@ -6774,16 +6800,43 @@ the check compiles everything and stays green. The pod of that job may
 send only GET and HEAD to the store, and no other project's check
 reaches it. The gain is about one minute per check.
 
-**The trusted runner's logins.** Main's jobs of the code repository log
-in with four narrow accounts, one for each use: `STORE_READ` reads the
-packages of `sf`, `STORE_PUSH` writes them, `UPSTREAM_COPY` writes the
-organisation `upstream`, and `INFRA_READ` reads the infra repository. A
-step gets only the pair of its own use, and no job holds a token of the
-site admin. The infra repository's `scripts/seed-secrets.sh` makes the
-accounts and the secrets. The runner's pod has no ServiceAccount token.
-A CiliumNetworkPolicy, `forgejo-runner`, limits where it connects: DNS
-for the listed names, Forgejo and the store, the build cache, the module
-proxy and the listed outside hosts.
+**Main's jobs in pods of their own.** After a merge to `main` of the code
+repository, two jobs run in pods that factoryd's spawner makes for that one
+job. The spawner first reads the run from Forgejo. A pull request, a branch,
+another workflow file, another job name or a dispatch that names the same
+label gets an ordinary pod with no secret, no build machine and no token.
+
+The job `check` runs the whole test suite in a gVisor pod with no
+ServiceAccount token and no login of the factory's own. It holds only the job
+token that Forgejo makes for each job and ends with it. factoryd brings the
+infra repository's `factory/` folder into the pod as files. The pod requests
+5 GiB. The check takes 26 to 33 minutes under gVisor, against 9 to 12 minutes
+on the standing runner before. One merge to `main` takes about 37 minutes
+from the push to the end of the image job.
+
+The job `images` runs in a pod with one build machine, a VM. It builds the
+six images, pushes them and signs them. factoryd makes two logins for this one
+run. A token of the store writes the packages of `sf`, and factoryd revokes it
+after the run. A token of OpenBao asks for signatures with the transit key
+`factory-images` (4.3). It signs at most 13 times, lives at most 75 minutes,
+and factoryd ends it with the job. The roller accepts main's images only when
+this job built them and that key signed them, so the code repository holds no
+public key file. The job takes 7 to 8 minutes. factoryd runs a lost pod of
+main once again.
+
+**The standing runner.** The jobs `current`, `upstream` and `project-image` of
+the code repository and the job `config-check` of the infra repository still
+run on the standing runner. The code repository's jobs there log in with
+narrow accounts, one for each use: `STORE_READ` reads the packages of `sf`,
+`STORE_PUSH` writes them, and `UPSTREAM_COPY` writes the organisation
+`upstream`. A step gets only the pair of its own use, and no job holds a token
+of the site admin. Project images are signed there with a key pair of their
+own, the Actions secrets `IMAGES_COSIGN_*`. The old key of main's images still
+lies in the Actions secrets `COSIGN_*`, unused, until its removal. The infra
+repository's `scripts/seed-secrets.sh` makes the accounts and the secrets. The
+runner's pod has no ServiceAccount token. A CiliumNetworkPolicy,
+`forgejo-runner`, limits where it connects: DNS for the listed names, Forgejo
+and the store, the build cache, the module proxy and the listed outside hosts.
 
 **PR build speed.** A PR's image builds took about 25 to 30 minutes in
 Stage 6, and 38 minutes on the rebuild drill's gate. Four causes added up:
@@ -6796,8 +6849,9 @@ step is gone, builds run on build VMs, and they read the cache. A docs-only
 pull request now goes from intake to six green checks in about 5 minutes. A
 pull request that changes Go runs its checks in about 4 to 5 minutes, and
 its image build takes about 2.5 minutes on a VM. The cache saves the
-dependency steps, but compiling the changed Go dominates on a cx23, and main
-CI's image jobs take 15 to 20 seconds longer for the cache upload. The
+dependency steps, but compiling the changed Go dominates on a cx23, and the
+cache upload added 15 to 20 seconds to each of main's image builds when it
+started. The
 prison itself stays: shared-kernel containers are weak prisons for code an
 agent wrote, so the fix for the cost is fewer and cached builds on a
 throwaway kernel, not a weaker sandbox.
@@ -6856,7 +6910,8 @@ counts only for the pull request the workflow itself opened, matched by
 number and fork head. Because Forgejo never retries a failed delivery, the
 heal pass re-reads the same state every minute and applies the same trust
 checks, so a merge or an answer made while factoryd was down still reaches
-the workflow. Built in Stage 7: the agent's escalation tool call (6.6), which
+the workflow. The heal pass also withdraws the live cases of a repository that
+left the registry. Built in Stage 7: the agent's escalation tool call (6.6), which
 moves the task into the console's human lane. Stage 8 adds the issue lanes
 from any account (5.1), the poster's answer to an information request (7),
 a project's pushes to `main` (5.1), and SigNoz alerts. Stage 9 adds alerts
@@ -7081,7 +7136,7 @@ since Stage 6, but neither has run under load.
 | Management access | Talos nftables firewall allowlisting your home IP, headscale VPN later | Decided |
 | Repository layout | `ai-software-factory-infra` and `ai-software-factory-code` now, `demo-app` in Phase 3 | Decided |
 | Public DNS | Cloudflare hosts the DNS (registrar Namecheap), DNS-01 certificates, so a base needs no inbound port | Decided |
-| Untrusted CI runner | factoryd's CI spawner: one ephemeral gVisor pod per job, repository-scoped ephemeral registration, read-only job token, no secrets; the privileged dind runner serves protected `main` only. Since Stage 17 a smoke job runs on a runner bound to its one job, the only pod staging admits on 8080 | Decided |
+| Untrusted CI runner | factoryd's CI spawner: one ephemeral gVisor pod per job, repository-scoped ephemeral registration, read-only job token, no secrets; main's check and main's images run in pods of their own, made for a push to `main` alone, and the privileged dind runner serves protected `main` only. Since Stage 17 a smoke job runs on a runner bound to its one job, the only pod staging admits on 8080 | Decided |
 | PR image builds | A throwaway Hetzner Cloud build VM per job in a CI project of its own, `buildkitd` over mutual TLS, no credential on the VM, cx23 by measurement. The gVisor build pod is gone | Decided |
 | PR build speed | Changed images only, parallel builds, no warm step, build VMs, and an in-cluster read-only cache that only `main` writes, streamed to the VM through the runner pod | Built |
 | Go module egress | `storage.googleapis.com` sits in the CI, build and sandbox allowlists by name: the proxy redirects some module zips (`segmentio/encoding@v0.5.4`) to signed URLs there, so removing it breaks every pull request's Go checks. Read-only on 443, no mirror | Decided (the 2026-10-23 removal reversed the same day) |
