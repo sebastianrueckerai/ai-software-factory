@@ -1340,7 +1340,20 @@ Any other label, or a check that gave none, adds a question. A human
 answers it when the change alters the spec's outcome, at full auto too, and
 the project agent answers any other at full auto: "Plan “X” narrows what was asked. Keep the
 change?", with "Keep the change" and "Undo the change". There is no
-second check of the same question. The plan card's fold shows the plan's
+second check of the same question.
+
+The same label step judges each offered answer to a planner's question
+before the question asks: would a plan that follows it stay inside what was
+asked? The label stands with the question, and the card, the project agent
+and the plan's comment show it beside the answer. An answer whose check
+failed or gave no label counts as a human's. At full auto the project agent
+may give only an answer that stays inside. When it answers in its own words,
+the step judges those words at the call. So an answer that narrows, widens
+or contradicts the ask is a human's, and a question with no offered answer
+inside goes to a human at once. A plan whose intent holds no words has
+nothing to compare, and its answers get no check. While a planner's question
+is open, the only thing the project agent may do with the plan is answer
+it. The plan card's fold shows the plan's
 account (`PlanAccount`): a row per stage to the cent, and the total.
 
 **Labels.** factoryd creates the label set at boot on every project's
@@ -3615,8 +3628,9 @@ table (5.6). What it adds to the chat besides:
   no stop.
 
   The planner reads a record of each old card, fenced as information: the
-  card's state, the reviews' and stages' findings, the check-in's notes and
-  its last session's working state. A finding line names no final reason,
+  card's state, the findings still open on it, its criteria verdicts, the
+  check-in's newest notes and its last session's working state. A finding
+  that a later review or gate run settled is not there. A finding line names no final reason,
   since an agent may have written it. The card's file holds the reason. The
   record also gives the branch of every old card that holds work and did
   not merge.
@@ -3819,7 +3833,8 @@ keeps.
 Only the `answer` tool holds: a tool named for its
 act, as `close` or `replan`, and a human's press act at once. Money caps, a missing credential or
 access, the merge classes that keep a human, a revision that takes merged
-work off main and a change of the spec's outcome stay a human's. Once a
+work off main, a change of the spec's outcome and an answer to a planner's
+question that does not stay inside what was asked (5.1) stay a human's. Once a
 call of the turn is cut at its output limit, or by its timeout while its
 stream carried thinking or words, every later call of that step asks for
 low thinking depth (`reasoning_effort` low). A call that streamed nothing
@@ -5850,7 +5865,14 @@ sizing task, as it has one screening task.
   other plan card the gate runs, at the approval, from the tree on the
   card's head, the test of each criterion the card carries once no other
   carrier still has to merge, and a missing or red test is a finding for
-  the card's session. It writes no verdict row. When a test comes due in
+  the card's session. It writes no verdict row. A test that the runner ran
+  to its end and did not find is `not_found`, and its finding says to write
+  it under exactly that name, or to say with `escalate` that the runner can
+  never find it. When a second version of the card's work still lacks it,
+  the monitor's flag `opened_proof_red_twice` names the test, its suite and
+  the run's last line, so the judge can send the plan back to the planner.
+  The same flag covers an opened test that failed on two versions. A test
+  that did not run counts for neither. When a test comes due in
   the merge turn, because another carrier merged in the meantime, it runs
   before the merge. Once the foundation card of the stage a plan cuts has merged,
   or at once for a stage without one, the criteria sweep opens a prover
@@ -5952,7 +5974,9 @@ sizing task, as it has one screening task.
   once at the gate, and public once opened: no audit, no hidden rewrite.
   While the plan owes a proof its prover may still store, the criteria
   gate runs no test and waits. Rung 0 holds that wait's case
-  (`wait_on_proofs`), checks it each minute and asks no rung above it.
+  (`wait_on_proofs`), checks it each minute and asks no rung above it. The
+  card stays in review, and its line and its case say how many of the
+  prover's tests it waits for.
   Once no owed proof can still come, it takes the card's head through
   the gates again, and a proof no prover stored is held unmet with the
   reason. On the head of a stage's integration card or a delta card the
@@ -5964,7 +5988,10 @@ sizing task, as it has one screening task.
   which it holds the hash alone, each entry as `CHECK_REPORT=<path> bash
   check test <suite> [<name>]`, one report line per entry. The JUnit
   report's reading knows four outcomes, passed, failed, missing and
-  skipped, and no report besides: skipped is never met. A green stored
+  skipped, and no report besides: skipped is never met. The tree of a
+  proofs run is a git checkout of the head, as the clone its author wrote the
+  test in, so a test can call git. Each entry gets a fresh copy of the
+  repository. A green stored
   test meets its criterion or hold-out blind. Any other outcome, a test
   that does not build at the head included, opens the test, a finding
   that hands the builder its code and its output, and an opened test
@@ -6469,7 +6496,13 @@ code repository and on the infra repository. It records in table
 each unit. A new version of a unit of the code repository gets its card three
 days after the factory first saw it, since a maker often withdraws a bad or a
 stolen release within days. A newer version takes the place of a waiting
-card. A unit that the daily vulnerability scan names moves first. One update
+card. A unit that the daily vulnerability scan names moves first. The scan lists
+a finding that no card carries yet on a scan card. A human can accept a
+vulnerability that cannot harm a project, under `accepted_vulnerabilities`
+in the project's file in the infra repository, with a reason and an end date
+at most one year ahead. Until that day the scan lists it apart from the open
+findings, on the card and in the run's note, and it keeps no card open. The
+scan reads no such list from the scanned repository. One update
 card of a project works at a time, and the routine's `budget_eur` bounds the
 update cards of 24 hours. A version that did not pass is dropped, and it gets
 one second try. A dropped version gets its second card when the move of
