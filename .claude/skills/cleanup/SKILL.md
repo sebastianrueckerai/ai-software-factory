@@ -50,7 +50,7 @@ Before `docker image prune`, check that no script of this project needs an image
 ## Never delete
 
 - Sebastian's files and any git repository's work.
-- The local factory: the container `factory-local` and `~/factory-local/` (its machine disks and Talos secrets). Past 150 GB, report it and delete nothing.
+- The local factory: the container `factory-local` and `~/factory-local/` (its machine disks and Talos secrets). Past 350 GB, report it and delete nothing. Its three machine disks and the image store need about 300 GB.
   Its saved copy `~/factory-local.saved` is not data. `bases/local/base local save` writes it before an update round or a risky step, as the way back. One day later a restore would throw away the work since, so the table deletes it.
 - Running containers and their volumes (`pg-modules-*`, `factory-local`).
 - `~/.claude/projects`.
