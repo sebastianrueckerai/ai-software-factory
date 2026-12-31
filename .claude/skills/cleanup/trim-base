@@ -1,0 +1,21 @@
+#!/bin/bash
+# trim-base: gives the space that the local base's nodes freed back to this machine.
+# A node's disk file under ~/factory-local/disks shrinks only after a trim of the node's /var.
+set -u
+S=~/repos/ai-software-factory-infra/bases/local/shell
+image=$(awk '$1 ~ /^docker\.io\/library\/alpine:/ {print $1; exit}' ~/repos/ai-software-factory-code/upstream-images.txt)
+[ -n "$image" ] || { echo "no alpine line in upstream-images.txt"; exit 1; }
+du -sh ~/factory-local | awk '{print "before: " $1}'
+for n in $(timeout 60 "$S" kubectl get nodes -o name </dev/null | cut -d/ -f2); do
+  p=$(timeout 100 "$S" kubectl debug "node/$n" -n kube-system --profile=sysadmin --image="$image" -- fstrim -v /host/var </dev/null 2>&1 | grep -o 'node-debugger-[a-z0-9-]*' | head -1)
+  [ -n "$p" ] || { echo "$n: no debug pod"; continue; }
+  for _ in $(seq 1 60); do
+    ph=$(timeout 60 "$S" kubectl -n kube-system get pod "$p" -o jsonpath='{.status.phase}' </dev/null 2>/dev/null)
+    [ "$ph" = Succeeded ] || [ "$ph" = Failed ] && break
+    sleep 10
+  done
+  echo "$n: $ph $(timeout 60 "$S" kubectl -n kube-system logs "$p" </dev/null 2>&1 | tail -1)"
+  timeout 60 "$S" kubectl -n kube-system delete pod "$p" </dev/null >/dev/null 2>&1
+done
+sleep 20
+du -sh ~/factory-local | awk '{print "after: " $1}'
