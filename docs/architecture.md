@@ -1623,14 +1623,19 @@ app registered live after roll 44aa5cc:
   factoryd alone commits each roll and each revert there. A project's job asks
   for it at `POST /projects/{name}/deploy`. factoryd takes the commit and the
   job from its own record of the run, never from the request. `staging` rolls
-  staging, `promote` rolls prod and only to the digest that staging runs, and
-  `revert` takes back only the roll of its own run. The same ask again makes
-  no second commit.
+  staging, `promote` rolls prod and only to the digest that staging holds, and
+  `revert` takes back only the roll of its own run. After a watch without a
+  fault `promote` records that judgement, and factoryd takes that roll of prod
+  back no more. A revert answers the digest that it returned to. The same ask
+  again makes no second commit.
   Flux tracks `deploy`. The first design put that pattern on `main`,
   and it refused the demo app's first push, since every first push carries
   `.forgejo/`, the admin's included. Forgejo refuses to create a
   branch its pattern covers, so the pattern follows the branch. As built, a roll copies `deploy/` of
-  the built commit into `deploy`, which holds nothing else.
+  the built commit into `deploy`, which holds nothing else. Each roll also
+  writes the commit of `main` into the file `commit` beside the environment's
+  kustomization. So a run whose image already runs has a roll commit of its
+  own, which it can time, judge and take back.
 - **Flux tenancy**. A project never owns Flux objects.
   Registration creates the GitRepository `<name>` in `flux-system`, which
   the admission policy pins to `https://git.aisoftwarefactory.world/<name>/<name>`
@@ -1715,8 +1720,8 @@ app registered live after roll 44aa5cc:
   commit through the contents API as `factory-projects`, before `main` is
   protected, since agents may not write `.forgejo/`. The template `ts-go`
   (a Go API and a Vite single-page app in one image) seeds the three-job
-  checks, the main CI with staging and promote, `roll.sh`, an empty
-  `deploy/base`, the staging kustomization and `AGENTS.md` with the layout
+  checks, the main CI with staging and promote and its scripts, an empty
+  `deploy/base`, the kustomizations of staging and prod and `AGENTS.md` with the layout
   the CI relies on. A job of that CI with a login reads no file that a card
   can write: the factory's answers go into a folder outside the checkout, and
   an empty answer is no answer. So a symlinked `alerts.json` cannot blind the
@@ -1752,7 +1757,7 @@ app registered live after roll 44aa5cc:
   meets Pod Security `restricted` and names the pull secret, a data claim
   and a Service. Every deletion rule compares with the merge base. The
   staging job, after the roll commit, polls the read endpoint below with
-  the run's digest every 10 seconds for up to 10 minutes and goes red with
+  the run's digest every 10 seconds for up to 5 minutes and goes red with
   factoryd's summaries while the rollout is not done, and a run that main
   has moved past leaves the wait to the newer run. `AGENTS.md` no longer
   asks for digests the sandbox cannot look up. So registration's first CI
@@ -1771,7 +1776,8 @@ app registered live after roll 44aa5cc:
   comment. The branch lives on a fork that `factory-projects` owns, since
   a same-repository pull request's job token can write and the template's
   `job-env-audit` refuses that. The pass writes only `.forgejo/` and
-  `deploy/`, adds `deploy/smoke.sh` only when main lacks it, merges main
+  `deploy/`, adds `deploy/smoke.sh` only when main lacks it, brings the files of an
+  environment that the project registers later, such as `deploy/prod`, merges main
   into a pull request that no longer merges, and leaves a person's close
   without a merge standing until the render changes. A template update
   whose card failed, or whose card the project agent closed with no person's
@@ -1820,6 +1826,32 @@ looping, each answer `rollout_not_ready`, and the digest is part of the
 cache key. The template's staging job waits on it. A
 second read, `release`, says whether production is held, and `deploy` asks for
 the roll (above).
+
+**The template's deploy chain.** A push to `main` runs `checks`, `image` and
+`staging`, which rolls staging and waits until staging runs the digest. Then
+`smoke` tests staging. It first reads the branch `deploy`, and it fails unless
+staging holds the image of its own run. A project with prod goes on with
+`promote`. It asks whether production is held, waits 15 minutes and judges
+staging. Without a fault it rolls prod, watches it for 10 minutes and records
+the judgement. A fault is an alert that began after the run first rolled the
+environment, or an image that is not ready for 5 minutes. Staging and prod
+share that one bound. An alert from before the roll keeps the image from prod
+and takes nothing back. Forgejo passes no output of a failed job, so
+`promote` ends green when a watch finds a fault and names it in an output.
+
+The job `revert` then takes the roll back, waits until the environment runs the
+earlier image and ends the run red. It does the same when the image is late in
+staging or the smoke test fails. It takes back an unjudged roll of prod also
+when `promote` ended before it judged prod, also in a later attempt. A later
+attempt that finds such a roll judges prod at once, without the hold and the
+15 minutes.
+
+Each commit has a concurrency group of its own, so a newer push cancels no
+run. Runs side by side roll in the order of `main`: factoryd rolls staging only
+for `main`'s head and prod only to staging's image. A run that a newer one
+overtook ends green, and it takes back a prod image that it left unjudged. When
+a plan's hold ends, the factory runs `promote` of `main`'s newest run again,
+only when that run is green.
 
 **Members, approvers per project and GitHub**
 (built in Stage 16, 5.7). A member is a write collaborator on the project's
@@ -5593,6 +5625,15 @@ grants package read on no repository and whose token carries
 token can write packages, stays for pulling images into task namespaces.
 Live: the token reads a manifest, and an upload answers 401.
 
+**The watch after a roll.** When every changed image runs, factoryd watches the
+factory for 10 minutes: the gateway, the dependency probes and the new alerts
+of the factory's namespace (8). A roll that fails the watch is reverted by a
+pull request, which merges like the roll. Forgejo has a pushed head a moment
+late, so factoryd approves that same head again for up to 6 minutes. The revert
+heartbeats each minute, so a restarted factoryd takes it up after a minute. A
+revert that cannot land asks a human: "Merge the revert" or "Keep the roll".
+Keep closes the revert's pull request and deletes its branch.
+
 Built through Stage 7: all three steps, the approval and the bot merge. After
 green checks the workflow runs the gates as Temporal activities. Each one
 records a timeline step, with its start (5.6), and comments on the pull
@@ -5695,7 +5736,12 @@ unfinished run when a newer push arrives. The poller reads main's head after
 the run list, files no card and runs nothing again for such a run, and its
 cards take the verdict of the first later run. A stalled
 head, one pending past its bound, files the stall card with the answers Look
-again and Dismiss, and runs nothing again.
+again and Dismiss, and runs nothing again. The bound counts from the last start
+or end of one of the run's jobs. It is 30 minutes, and 60 for a project with
+prod, whose job `promote` may take 45. Forgejo's list of jobs holds no times,
+so factoryd reads them from the commit's statuses, oldest first. Times that
+cannot be read file no card. A red job of a project's deploy gets no re-run of
+its own here. The repair of a red main alone decides it (7).
 
 A job that fails again after its last re-run stays red, and its note says
 so. A kill of a child process inside a living pod leaves no pod death,
@@ -6339,6 +6385,14 @@ main red, files a card that climbs the ladder to a human. So a pause either
 ends or has an open card. Only a run of the branch `main` counts as main's.
 A tag named `main` pauses nothing and ends no pause.
 
+A red `smoke`, `promote` or `revert` of a project says that the run took a roll
+back, or could not finish it. So the one re-run starts at `staging`, which rolls
+the same image, and the other jobs follow. The attempts of `staging` alone say
+whether that re-run is spent. A runner that dies in silence leaves its run
+blocked, and the factory takes it as red after 1 minute. Such a run gets its
+re-run also while a card or a plan's revert holds the pause. So does a red run
+whose image stands in prod with no judgement and no revert.
+
 A project's main can also be red for a fault in a companion repository
 (`companions` in its file). When the main of a companion moves, the factory
 starts the red run again by itself, once per companion head. The first such
@@ -6599,7 +6653,8 @@ of them. Then CronJob `part-guard` takes a backup, and only then the move
 merges. After a failure the job restores the backup and the revert lands. It
 restores by itself when no verdict reached it 3 hours after the merge. Only
 when a return fails does the card ask a human, with "Merge the revert" or
-"Keep the change".
+"Keep the change". Keep also closes the revert's pull request and deletes its
+branch.
 
 **The nodes.** `talos` and `kubernetes` are parts with `node_job: true`. The
 factory merges the part's move by its card, and the job `node-update`, a
