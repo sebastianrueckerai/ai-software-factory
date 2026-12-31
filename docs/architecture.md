@@ -302,9 +302,9 @@ beside `talos/schematic.yaml`, and the snapshot carries a `schematic` label
 that the OpenTofu image selector requires, so a snapshot without the
 extension can never be picked. Forgejo's `SECRET_KEY` is recorded in the
 seed bundle and applied as an imperative secret, because the restored
-database holds Actions secrets encrypted under it, and a fresh key breaks
-every CI run (the key once lived only in the cluster and died with
-it). After any key change the Actions secrets are stored again. Every push made while Forgejo is down goes to GitHub only, so right
+database holds values encrypted under it, Actions secrets among them (the
+key once lived only in the cluster and died with it, and every CI run
+broke). After any key change such values are stored again. Every push made while Forgejo is down goes to GitHub only, so right
 after the Forgejo restore every repository is fast-forward pushed to Forgejo
 before Flux's first sync; otherwise Flux converges to the dump's stale tree.
 Forgejo push-mirrors both repositories to GitHub on every commit and every
@@ -404,9 +404,10 @@ machine before Flux starts, the refs `refs/pull/<n>/head` of the merged pull
 requests restored from their merge commits' second parents (the revert pass
 reads their diffs), and the push mirrors created again, since the doctor's
 fix deleted the mirror rows whose remote the new repositories lacked. A
-project's protected `deploy` branch cannot be pushed back, because only its
-deploy key may push there; the project's own CI starts it again on its next
-`main` run, with a new history. OpenBao, with no snapshot newer than the
+project's protected `deploy` branch cannot be pushed back, because only
+`factory-projects` may push there. factoryd makes it again from `main`,
+without the folder `deploy/`, and the next roll fills it, with a new
+history. OpenBao, with no snapshot newer than the
 seed's tokens, was initialised fresh and re-seeded. The gate passed 47
 minutes after the start, with the task's spend equal to LiteLLM's to the
 last digit and GitHub's `main` equal to Forgejo's for both repositories. It
@@ -1601,29 +1602,30 @@ app registered live after roll 44aa5cc:
 - **Its credentials.** Registration mints `pull` and `registry` for
   `ci-<name>`, `git-<name>` (Flux's read token, limited to the repository)
   for `factory-projects`, and `project-<name>` for `factory-merge`, whose
-  merge and trust checks on the project use that token. A write deploy key
-  pushes the project's rolls, and its private half lives only in the
-  Actions secret `DEPLOY_KEY`. The Actions secrets are `DEPLOY_KEY`,
-  `FACTORY_READ_TOKEN`, `FACTORY_SSH_HOST_KEY`, `REGISTRY_USER` and
-  `REGISTRY_PASSWORD`. `FACTORY_SSH_HOST_KEY` is Forgejo's SSH host key as
-  factoryd's own in-cluster handshake finds it, rewritten when it changes
-  because Forgejo keeps its host keys on a volume the rebuild
-  does not restore, so a key pinned in Git would break every project at
-  each rebuild. Forgejo refuses Actions secret names that start with
-  `FORGEJO_`, which the first live registration found. The pull, git and
+  merge and trust checks on the project use that token. A project's
+  repository holds no Actions secret of the factory, no deploy key and no
+  registry token. The CI spawner makes the logins of a main job for that one
+  run (7.1).
+  The pull, git and
   merge tokens are plain text in Postgres and its backups, each reaching
   one project, which is accepted.
 - **The deploy branch holds the rolled state**. `main` keeps
   the push whitelist (`factory-merge` and the approvers, never the deploy
-  key) and 0 or 1 required approvals by merge rule. Branch `deploy` is
-  created from `main` at its first commit and protected with the pattern
-  `.forgejo/**;.gitea/**;.github/**`, with only the deploy key allowed to
-  push. Flux tracks `deploy`. The first design put that pattern on `main`,
+  key) and 0 or 1 required approvals by merge rule. factoryd
+  makes the branch `deploy` once `main` has a commit, from `main` without the
+  folder `deploy/`, so Flux applies nothing before an environment's first
+  roll. Its protection comes first: only `factory-projects` may push, and the
+  pattern `.forgejo/**;.gitea/**;.github/**` follows once the branch is there.
+  factoryd alone commits each roll and each revert there. A project's job asks
+  for it at `POST /projects/{name}/deploy`. factoryd takes the commit and the
+  job from its own record of the run, never from the request. `staging` rolls
+  staging, `promote` rolls prod and only to the digest that staging runs, and
+  `revert` takes back only the roll of its own run. The same ask again makes
+  no second commit.
+  Flux tracks `deploy`. The first design put that pattern on `main`,
   and it refused the demo app's first push, since every first push carries
-  `.forgejo/`, the admin's included. On `deploy` it blocks exactly a
-  workflow change pushed with the deploy key. Forgejo refuses to create a
-  branch its pattern covers, so the repository starts empty and `deploy`
-  is protected only after it exists. As built, a roll copies `deploy/` of
+  `.forgejo/`, the admin's included. Forgejo refuses to create a
+  branch its pattern covers, so the pattern follows the branch. As built, a roll copies `deploy/` of
   the built commit into `deploy`, which holds nothing else.
 - **Flux tenancy**. A project never owns Flux objects.
   Registration creates the GitRepository `<name>` in `flux-system`, which
@@ -1672,8 +1674,14 @@ app registered live after roll 44aa5cc:
   edit in Forgejo is set back within the hour (backlog 25); it removes a
   factory project's collaborators it does not keep, so an approver taken
   off the policy leaves the repository (backlog 24); and a protected
-  `deploy` branch that does not exist no longer stops the reconcile before
-  the deploy key and the host key (backlog 69). Git is not the store for these objects: the Postgres restore
+  `deploy` branch that does not exist no longer stops the reconcile (backlog
+  69). The merge of a `Template update` pull request (below) reconciles its
+  project at once and deletes the update's branch. A workflow on `main` that
+  still names a login that factoryd once set cannot deploy, and the reconcile
+  fails with that reason. The seed removes such old logins that a restored
+  Forgejo database gives back. A project whose file left the configuration
+  keeps its repository, its tokens and its logins until the removal job has
+  run (`k8s/remove-project.yaml` in the code repository). Git is not the store for these objects: the Postgres restore
   re-seeds them. A second run logs only `no change`, `ready` or `ensured`.
   The hostnames are the one exception, an infra commit (3.4).
   Since Stage 9 the settings come from the project's file and the row keeps
@@ -1793,15 +1801,17 @@ human-lane task. Proven live: the infra repository's `POST /tasks` answered
 422, and its issue #4 ran as a human-lane task whose close moved the label
 to `state/done`. There is no run-model file.
 A project's promotion is its own code, and one factory read endpoint serves
-it: `GET /projects/{name}/alerts?namespace=<ns>` with the project's
-`FACTORY_READ_TOKEN` answers the firing SigNoz alerts of that namespace plus
+it: `GET /projects/{name}/alerts?namespace=<ns>` with the token of a live run of
+the project's `main` answers the firing SigNoz alerts of that namespace plus
 a `rollout_not_ready` entry for an unfinished rollout, cached 30 seconds,
 and fails closed. factoryd reads SigNoz as a viewer-role user. Since Stage
 12 (Task 118) a `digest` query asks about one build: the namespace without
 a Deployment, a Deployment whose images do not end in `@<digest>`, and one
 that runs the digest but is not rolled out, its pod starting or crash
 looping, each answer `rollout_not_ready`, and the digest is part of the
-cache key. The template's staging job waits on it.
+cache key. The template's staging job waits on it. A
+second read, `release`, says whether production is held, and `deploy` asks for
+the roll (above).
 
 **Members, approvers per project and GitHub**
 (built in Stage 16, 5.7). A member is a write collaborator on the project's
@@ -3502,22 +3512,19 @@ the history and every depth come through a tool. What each part does:
   a deploy card, and the planner's next revision put the card back.
 - **The smoke test.** The ts-go template's CI runs `deploy/smoke.sh` after
   staging: healthz, the app page's root element, and an authenticated
-  write that the deploy-owning card fills in. Promotion needs it. The
-  project's CI runners reach its staging namespace on 80, 443 and 8080 and
-  resolve its Service names by full name, staging admits only that
-  project's runners on 8080, and registration writes the Actions secrets
-  `STAGING_URL` and `STAGING_SECRETS`. `STAGING_SECRETS` holds the project
-  file's `secrets:` entries and, since the fix round, every key of every
-  Opaque Secret Flux applied for the project in the staging namespace, the
-  file's entries first and a duplicate key once. A pass each minute
-  rewrites it when its hash changes, so the deploy card declares its Secret
-  by creating it in the project's staging manifests. A missing Secret is a
-  red check, and the template tells the deploy card to print the script's
-  failure reasons to stdout, since the runner's job log hides stderr. A
-  project seeded before the template change kept its old CI, and a fork's
-  pull-request run could reach staging on 8080, without secrets. Since
-  Stage 17 template updates reach existing projects (5.1), and staging
-  admits only the project's smoke runner on 8080 (7.1). The template's stub
+  write that the deploy-owning card fills in. Promotion needs it. In a push to `main`, the pod of
+  the job `smoke` reaches the project's staging namespace on 80, 443 and 8080
+  and resolves its Service names by full name, and staging admits only that
+  pod on 8080 (7.1). The pod gets the values of staging's secrets as a file:
+  the project file's `secrets:` entries and every key of every Opaque Secret
+  Flux applied for the project in the staging namespace, the file's entries
+  first and a duplicate key once. factoryd reads them when it makes the pod,
+  and a second file masks each value in the job's log. So the deploy card
+  declares its Secret by creating it in the project's staging manifests. A
+  missing Secret is a red check, and the template tells the deploy card to
+  print the script's failure reasons to stdout, since the runner's job log
+  hides stderr. Since Stage 17 template updates reach existing projects (5.1).
+  The template's stub
   says that a server which checks no token gets a write with no token, so no
   human stores a Secret that nothing reads.
   In the exit test the deploy card's Secret reached CI only after an
@@ -4756,8 +4763,8 @@ Sandbox hardening:
   Since Stage 17 every pod command names its binary by absolute path
   (`/bin/sh`, `forgejo-runner`, `agent-worker`). With `/cache/go/bin`
   first on `PATH`, a pull-request job could plant a binary that the next
-  smoke pod, main's staging job with `DEPLOY_KEY` or the next agent pod
-  ran, a hole older than the round that Stage 17's review found. Smoke
+  smoke pod, main's staging job with the key of the deploy branch that it
+  held then or the next agent pod ran, a hole older than the round that Stage 17's review found. Smoke
   runners mount no cache (7.1), and the reproduction gate runs without it
   (7).
 - factoryd creates task namespaces through a narrow ClusterRole, and a
@@ -4783,8 +4790,8 @@ Sandbox hardening:
   Hetzner token: only the API server (by its injected address, not a DNS
   name), Postgres, Temporal, LiteLLM, Forgejo, S3 and `api.hetzner.cloud`
   answer. Stage 8 added the SigNoz collector on 4318, SigNoz's API on 8080
-  for the alerts endpoint, Forgejo's SSH on 2222 for the host key scan
-  (5.1) and, with Task 71, the gateway on 8081. Task 60 first measured a
+  for the alerts endpoint, Forgejo's SSH on 2222 for the gate's host
+key scan and, with Task 71, the gateway on 8081. Task 60 first measured a
   build VM's ready time by dialling `buildkitd` from factoryd, which would
   have opened this pod, the one with the master keys, to any public IPv4
   on 1234. The review refused it, and an init container reports the ready
@@ -5508,8 +5515,8 @@ since Stage 9 (below): a pull request that bumps the image digests under
 repository has no roll: Flux applies its `main`. No coding agent works
 there, and the factory merges its own pull requests there, such as schema
 copies, image pins and the moves of the cluster's parts (below). A project deploys through its own CI/CD as code (5.1): its `main` workflow
-rolls staging on the `deploy` branch, and its own promotion rule takes the
-change to prod. Two projects therefore run two deploy chains in one
+asks factoryd to roll staging on the `deploy` branch, and its own promotion
+rule takes the change to prod. Two projects therefore run two deploy chains in one
 factory, which is the Stage 8 exit test.
 
 **Roll-to-live.** factoryd measures every roll of its own repository once,
@@ -6316,7 +6323,8 @@ that started on a green main still merges, or goes back. A repair card that
 stands queued for one reason for 30 minutes files a card for a human that
 names the reason. A repair card that ends without a merge, or that leaves
 main red, files a card that climbs the ladder to a human. So a pause either
-ends or has an open card.
+ends or has an open card. Only a run of the branch `main` counts as main's.
+A tag named `main` pauses nothing and ends no pause.
 
 A project's main can also be red for a fault in a companion repository
 (`companions` in its file). When the main of a companion moves, the factory
@@ -6623,8 +6631,8 @@ Deployment reuses its pod across jobs, so factoryd runs the fresh-pod-per-job
 loop itself. No standing runner exists. Every CI job of every repository runs
 in a pod that factoryd starts for that one job: it registers a runner for the
 job, the pod serves it and ends. The labels are `pr-untrusted`,
-`pr-untrusted-build`, `main-check`, `main-images`, `main-project-image`,
-`main-config-check` and `<project>-smoke`. All these pods run under gVisor. A
+`pr-untrusted-build`, `main-check`, `main-images`, `main-project-image` and
+`main-config-check`. All these pods run under gVisor. A
 job whose label nothing serves waits, and after 10 minutes factoryd raises the
 alert `CI runner pods do not start`. The CI spawner polls the code repository's waiting
 jobs every ten seconds. For each job labelled `pr-untrusted` it registers a
@@ -6647,31 +6655,35 @@ At most eight CI namespaces run at once, the rest queue. When a card closes its
 pull request, the factory cancels the Actions runs of its head, since
 Forgejo's close cancels none. Since Task 65 the
 spawner serves every registered project's repository as well, each with its
-own token, and for a project it runs the `main` jobs too, with the
-project's Actions secrets (5.1). A project's CI namespaces may also reach Forgejo's SSH, for the
-deploy-key push, and factoryd's port 8080, for the alerts endpoint. Since
+own token, and for a project it runs the `main` jobs too, with the logins of
+one run (below). No project's CI pod reaches Forgejo's SSH. Since
 Task 73 the spawner serves every project with `agents: coder`, the
 factory's code repository included, through the same project path.
 
-**The smoke runner** (roadmap 162, Stage 17).
-Staging admits only the project's smoke pods on 8080, labelled
-`factory.ai/ci-role: smoke`, and `pr-untrusted` pods have no egress to
-staging. The template's smoke job runs on `<project>-smoke`, and its step
-waits up to 2 minutes for staging. Forgejo 15.0.9's jobs API names no run,
-event or ref for a waiting job. So the spawner binds a smoke runner to its
-one job by handle and starts it without staging. Once the runner has the
-job, the spawner reads the run's index, event and ref from the runner's
-task, and opens staging only for a push to `refs/heads/main`, read from the
-run's `event_payload`, since the run object shows a tag named main as
-`main` too. It tears down any other run's runner with one log line, so a
-pull request's smoke job gets a pod for at most one tick inside the
-`pr-untrusted` egress. Smoke runners mount no cache. The template's update
-pull requests (5.1) moved the smoke job onto the label before the
-spawner's change rolled, so a main smoke job queued on its label until the
-spawner served it, instead of failing. Live, uptime2's
-main smoke job passed on `uptime2-smoke` in 11 s, and a pull-request job's
-request to staging on 8080 timed out after 15 s and its name did not
-resolve.
+**The logins of a project's main jobs.** A project with a staging environment
+has five jobs in `ci.yml` that need more than the job token: `image`,
+`staging`, `smoke`, `promote` and `revert`. Each gets its logins as files of
+that one run, when Forgejo records that a push to `main` started the run. The
+files end with the pod.
+
+| job | what its pod gets | what it reaches besides the usual |
+|---|---|---|
+| `image` | a token of the store for `ci-<name>`, which writes the packages of that project's organisation alone | the build VM and the store |
+| `staging`, `promote`, `revert` | a token towards factoryd that lies in this pod's Secret alone | factoryd on 8080 |
+| `smoke` | the values of staging's secrets, and their masks | the project's staging namespace |
+
+Only the three jobs that roll reach factoryd. They and the `image` job reach
+no action host and no npm, and the template's five jobs run no action, whose
+code comes from outside. While a login cannot be made, the job waits and no
+pod is made without it. The same job name in a pull request, on another
+branch or in another workflow file gets an ordinary pod.
+
+**The smoke pod** (roadmap 162, Stage 17). Staging admits only the project's
+smoke pods on 8080, labelled `factory.ai/ci-role: smoke`, and `pr-untrusted`
+pods have no egress to staging. The template's smoke step waits up to 2
+minutes for staging. A smoke pod mounts no cache. A value of staging's secrets
+is masked as it stands, a per cent sign included, since the runner decodes no
+escape.
 
 The Stage 9 bug lane found three defects here, backlog 61, 62 and 65,
 which the Stage 10 lane fixed (7). A spawn that failed after creating its namespace, on Hetzner's
@@ -6890,10 +6902,9 @@ The lists of outside images and files have no CI job after a merge. factoryd's
 own copy pod copies them into the store after a merge changes one of them, and
 once at factoryd's start. It posts the commit status `factory/upstream`.
 
-The code repository and the infra repository hold no standing Actions secret,
-and no workflow of theirs names one. A job that needs a login gets it from
-factoryd for its one run. A project's `main` jobs still use the Actions secrets
-of the project's repository (5.1).
+No repository of the factory or of a project holds a standing Actions secret
+that the factory set, and no workflow of theirs or of the template names one.
+A job that needs a login gets it from factoryd for its one run.
 
 **PR build speed.** A PR's image builds took about 25 to 30 minutes in
 Stage 6, and 38 minutes on the rebuild drill's gate. Four causes added up:
@@ -7016,7 +7027,10 @@ Then it comments and closes the issue as the factory's own close. An alert that 
 person acted on, keeps waiting for its verdict. So does the card of a
 rule labelled `event: "true"` (`Job failed`, 2026-10-28): a failure is an
 event, and its clear only says the rule's window moved on. The agent's `alerts`
-tool names such a row "cleared at …, verdict pending". Proven live in the Stage 9 exit test: three deletions of
+tool names such a row "cleared at …, verdict pending". When an alert returns
+within 7 days after the answer Noted closed a case of the same cause, the new
+case carries that note. The project agent cannot take Noted again. It acts, or
+it hands the case up with the cause and the change that removes it. Proven live in the Stage 9 exit test: three deletions of
 the factoryd pod filed #193 and started an agent task, a platform Job past
 its deadline filed infra issue #5 in the human lane, and the gateway's 5xx
 rate filed #210 while blocked keys made it answer 502. The demo app's own rules are a 5xx rate above 5 % over
@@ -7192,7 +7206,7 @@ since Stage 6, but neither has run under load.
 | Management access | Talos nftables firewall allowlisting your home IP, headscale VPN later | Decided |
 | Repository layout | `ai-software-factory-infra` and `ai-software-factory-code` now, `demo-app` in Phase 3 | Decided |
 | Public DNS | Cloudflare hosts the DNS (registrar Namecheap), DNS-01 certificates, so a base needs no inbound port | Decided |
-| CI runner | factoryd's CI spawner: one ephemeral gVisor pod per job for every CI job, repository-scoped ephemeral registration, no standing runner. A pull request's job holds a read-only job token and no secrets. A job of `main` that needs a login gets it for its one run. Since Stage 17 a smoke job runs on a runner bound to its one job, the only pod staging admits on 8080 | Decided |
+| CI runner | factoryd's CI spawner: one ephemeral gVisor pod per job for every CI job, repository-scoped ephemeral registration, no standing runner. A pull request's job holds a read-only job token and no secrets. A job of `main` that needs a login gets it for its one run, a project's too. Staging admits on 8080 the pod of the project's smoke job alone | Decided |
 | PR image builds | A throwaway Hetzner Cloud build VM per job in a CI project of its own, `buildkitd` over mutual TLS, no credential on the VM, cx23 by measurement. The gVisor build pod is gone | Decided |
 | PR build speed | Changed images only, parallel builds, no warm step, build VMs, and an in-cluster read-only cache that only `main` writes, streamed to the VM through the runner pod | Built |
 | Go module egress | `storage.googleapis.com` sits in the CI, build and sandbox allowlists by name: the proxy redirects some module zips (`segmentio/encoding@v0.5.4`) to signed URLs there, so removing it breaks every pull request's Go checks. Read-only on 443, no mirror | Decided (the 2026-10-23 removal reversed the same day) |
@@ -7209,7 +7223,7 @@ since Stage 6, but neither has run under load.
 | Project screen | One screen per project (5.7): status line, four columns as a view over the task states, the project agent's chat and the card drawer. The project agent is a tool-calling loop inside factoryd that acts through the console's own actions with its own rights and runs no code. Only a human's press carries a human's rights, and the OK per tool is `chat.confirm`. Members are a project's Forgejo writers, approvers per project file, GitHub import and export. Since Stage 16 the board's reads and actions are chat tools, the `system` tool is rendered from the code, refusals name the fitting action, and the planner asks its open questions before acceptance. Stage 17 built the drawer's Chat tab, the message queue, the status line across both columns, the event stream without a poll, the split, the approve warning and GitHub pull request mode | Built in Stage 15, exit test passed. Stage 16 built the chat as the window, members, approvers per project and GitHub import and export on 2026-10-11. Its exit test's chat-only run had one gap, main's CI result, which the `ci` read built after the run closed. A fix round the same evening built the fixes for seven of its findings. Stage 17 built its items on 2026-10-12, 4.11 last, live since roll #488. Its exit test's chat run had one gap, a pull request the factory opened outside a card (roadmap 187), and its lane criterion failed |
 | Merge authority | The `factory-merge` bot merges after a whitelisted approval, a human's or `factory-gate`'s, enforced by Forgejo's branch protection. Merge retries are capped at six. A project on `auto` merges class `normal`, or `high` with a passed audit, without a card after a proven reproduction or a strict improvement and an approving review; the factory's repositories are on `auto` too | Built. `auto` built |
 | Intake tracks | Whoever files a card sets its track, direct or plan, from the project's process (roadmap 225), and the schema refuses an agent card without one. Every bug from any account or alert starts a task. An improvement files no card until a writer's label commits it. A direct card that is not small goes to the planner. Outsiders' bug reports pass a screening stage. Outsiders' writer-only labels are stripped. The poster's text is untrusted information between random markers | Built |
-| Projects | Each project its own Forgejo organisation with a CI user, runner registration, deploy key and deploy branch. Flux tenancy through a namespaced account. A default-deny network policy with the file's outside hosts only and a quota per environment. Stricter wins: a project file only tightens the policy's defaults. Reconciled hourly. Settings from the project's file, `objects: factory \| seed` and `agents: coder \| none`, so the factory's two repositories are projects like any. Registered by the reconcile with the admin's login from OpenBao. A cache volume per project for agents and pull request CI. Hostnames are an infra commit. Since Stage 17 a Template update pull request per project keeps the template's files in step | Built |
+| Projects | Each project its own Forgejo organisation with a CI user, runner registration and a deploy branch that factoryd alone writes. Flux tenancy through a namespaced account. A default-deny network policy with the file's outside hosts only and a quota per environment. Stricter wins: a project file only tightens the policy's defaults. Reconciled hourly. Settings from the project's file, `objects: factory \| seed` and `agents: coder \| none`, so the factory's two repositories are projects like any. Registered by the reconcile with the admin's login from OpenBao. A cache volume per project for agents and pull request CI. Hostnames are an infra commit. Since Stage 17 a Template update pull request per project keeps the template's files in step | Built |
 | Resource kinds | `task` (leased, agent-requested) and `standing` (no lease, registration or a human) in one envelope | Built |
 | Hand steps | OpenBao configuration, push mirrors and the console's OAuth app as converging CronJobs. OpenBao opens itself with one part of its key per node. The OpenBao bootstrap, once and again after a change to its engines, policies or roles, stays by hand | Built |
 | Spend approvers | The policy's `approvers` list gates resource approval, envelope edits, promotion and the merge approve button. A project file's `approvers:` replaces it for that project since Stage 16 | Decided, per project built |
@@ -7326,7 +7340,7 @@ works `factory` and `demo-app`.
 | Project screen | The human's tool, one per project: status line, board, chat and card drawer, each with one job (5.7) |
 | Merge rule | A project's setting, `auto` or `human`: whether a qualifying change merges without a card |
 | Member | A write collaborator on a project's Forgejo repository. A member gets the project screen of the projects they write and never the factory-level pages (5.7) |
-| Deploy branch | A project's branch `deploy`, which holds the rolled state that Flux applies. Only the deploy key pushes to it |
+| Deploy branch | A project's branch `deploy`, which holds the rolled state that Flux applies. factoryd alone commits to it, as `factory-projects` |
 | Standing resource | A project's environment server: no lease, requested by registration or a human, a fixed monthly line |
 | Status line | The project screen's top line: the project's state, cards working, cards that need you, spend against the monthly cap and the GitHub mirror's state, each a link to its page (5.7) |
 | Bound | The seconds a gate activity may run before it raises a `gate_bound` alert |
