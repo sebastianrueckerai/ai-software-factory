@@ -743,7 +743,11 @@ Added in Stage 9 (Task 76):
   that namespace holds its own ConfigMap. The gateway passes a model or
   tool provider's 5xx through and marks its server span
   `upstream.failed`, so a provider's failures have their own warning rule,
-  labelled `provider`, which files a card and fails no roll.
+  labelled `provider`, which files a card and fails no roll. factoryd's own
+  alerts on a cause that no release brings carry the label `no_change` and
+  fail no roll either: no room for CI pods, a runner that factoryd did not
+  register, a build input that the store cannot copy, and a project that was
+  not removed.
 - **Two defects made rules match nothing**, both found in review against
   live SigNoz: SigNoz resolves an unqualified `k8s.namespace.name` to the
   resource, while Kubernetes events carry the namespace as an attribute,
@@ -1679,14 +1683,18 @@ app registered live after roll 44aa5cc:
   project at once and deletes the update's branch. A workflow on `main` that
   still names a login that factoryd once set cannot deploy, and the reconcile
   fails with that reason. The seed removes such old logins that a restored
-  Forgejo database gives back. A project whose file left the configuration
-  keeps its repository, its tokens and its logins until the removal job has
-  run (`k8s/remove-project.yaml` in the code repository). Git is not the store for these objects: the Postgres restore
+  Forgejo database gives back. Git is not the store for these objects: the Postgres restore
   re-seeds them. A second run logs only `no change`, `ready` or `ensured`.
   The hostnames are the one exception, an infra commit (3.4).
   Since Stage 9 the settings come from the project's file and the row keeps
   the name and the minted tokens, so `register-project` takes the name
   only (Task 73).
+  A project whose file left the configuration keeps its row, so its
+  repository, tokens and logins stay until the removal job has run
+  (`k8s/remove-project.yaml` in the code repository). Once the file is gone
+  for an hour, factoryd raises an alert that names that job, with one human
+  card for each project. A human starts the job, since it deletes
+  repositories.
 - **A new project from the console and a seeded repository** (Tasks 99, 104). The console's "New project" form writes the project file,
   judges it with the loader's own check over infra's head, and opens a pull
   request on infra as the human. Infra's `main` needs 0
@@ -4434,7 +4442,8 @@ truth, the event stream is for observability and the audit trail.
 **The session's check.** The agent chooses its tests during its work and
 runs them through the shell. When a coding agent ends its turn, the
 hand-in asks factoryd for unanswered review findings and the worker for a
-push refusal or a conflict with main. When neither refuses and the
+push refusal, a conflict with main or a test that the change skips, removes
+or excludes (7). When neither refuses and the
 repository has a `check` file, the worker runs `bash check fix`, where
 the script's `# modes:` line names `fix`, and then `bash check changed`,
 in their own process group and within 840 seconds together. A failure
@@ -5804,7 +5813,11 @@ sizing task, as it has one screening task.
   test file renamed away) and returns them as findings for the agent; it
   catches these shapes only. A removed `Test` function that a test of the
   same name in the diff replaces, or that a comment added in the diff
-  names, is no finding. Since roadmap 336 it reads the diff whole, up
+  names, is no finding. A session's hand-in asks the same question before the
+  push, from the same diff, so the session answers it while it holds its
+  context. The gate still asks every head, since not each one passed a
+  hand-in. What a stage found when it sent a card back stands in the card's
+  life and in its digest. Since roadmap 336 it reads the diff whole, up
   to 8 MiB in a minute. No gate reads a longer diff: the policy gate then
   requires a human's approval with a finding that names the changed lines
   and the bound, which the comment and the card carry.
