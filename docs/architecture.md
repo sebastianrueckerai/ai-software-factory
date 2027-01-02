@@ -534,7 +534,10 @@ database could give the number of a deleted account to a new one, and an old
 bearer would name the new account. A restart of the container alone keeps the
 secret.
 
-This is proven on a one-node trial and on the local base. Three limits stay.
+One-node trials proved this: a login stopped with its account, and a bearer
+from before a new pod of Forgejo got 401. On the local base the runs got their
+accounts and lost them at their end, and the signing secret changed with the
+new pod. Nobody tried an old bearer there. Three limits stay.
 While factoryd is down, no account is deleted until it is back. An account that
 somebody else made with such a name stays, and an alert asks a human to look at
 it. Two build machines at once and the Hetzner network are not proven.
