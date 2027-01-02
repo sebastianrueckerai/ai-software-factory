@@ -1,6 +1,6 @@
 # The evidence: every claim with its file, its test and its run
 
-One row per guarantee the landing page makes, and three for the CI that builds the factory itself. Written 21 October 2026.
+One row per guarantee the landing page makes, and four for the CI that builds the factory itself. Written 21 October 2026.
 
 The columns: Enforced by names the code that holds the guarantee. Tested by names the test that exercises it. Proven by names a real run and where its record lives. Until a run exists, the column says not yet.
 
@@ -117,6 +117,7 @@ Every session runs in a throwaway pod with its own identity, and the network is 
 | Main's check, which runs merged code, has a gVisor pod with no login of the factory's own, only the job token that Forgejo makes for it | `internal/chain/chain_ci.go`, `.forgejo/workflows/ci.yml` | `internal/chain/maincheck_test.go` (TestMainsCheckGetsTheInfraFilesAndNoLogin) | Main's runs of `check` in its own pod, 26 to 33 minutes each |
 | Main's images are signed by a key that never leaves OpenBao, and the roller accepts them only from the one job `images` | `internal/chain/chain_logins.go`, `infra:k8s/platform/openbao/config.sh`, `internal/registry/registry.go` | `internal/chain/mainimages_test.go`, `internal/registry/registry_test.go`, `internal/roll/rolltask_judge_test.go` | Main's runs of `images`, 7 to 8 minutes each, and the roll commit `roll ab3bf47` |
 | A job that only names a label of main's CI gets no login and no build machine | `internal/chain/chain_ci.go` (ofMain) | `internal/chain/mainimages_test.go` (TestAnotherJobThatNamesTheImagesLabelGetsNoLogin), `internal/chain/maincheck_test.go` (TestAnotherJobThatNamesMainsLabelGetsAPullRequestsPod) | A trial cluster: a pull request, a branch, another workflow file, another job name and a dispatch each got an ordinary pod |
+| Each run that writes the image store has a Forgejo account of its own, which factoryd deletes after the run. No build machine gets a login of the store, and a new pod of Forgejo refuses every older login ticket | `internal/chain/run_accounts.go`, `internal/forge/admin.go` (AdminPurgeRunAccount), `.forgejo/workflows/ci.yml`, `.forgejo/workflows/project-image.yml`, `infra:factory/templates/ts-go/.forgejo/workflows/ci.yml`, `infra:k8s/platform/forgejo/helmrelease.yaml` (initPreScript) | `internal/chain/run_accounts_test.go`, `internal/forge/admin_test.go`, `internal/upkeep/upstream_copy_pod_test.go`, `internal/upkeep/scan_run_test.go`, `scripts/scripts_test.go` (TestMainBuildsPushesAndSignsEveryImage, TestAProjectsImageIsBuiltPushedAndSigned) | A one-node trial: the disk and the memory of the build machines held no token of the store, and six images were pushed and signed with equal digests. The trial and the local base: every kind of run got its account and lost it within seconds of its end, and a ticket from before a new pod of Forgejo got 401. Not proven: two build machines at once and the Hetzner network |
 
 ## 11. Three layers: the factory, your process, your prompts
 
@@ -138,4 +139,4 @@ The pages read the same ledger the board reads.
 | The metrics and costs pages read the same ledger as the board | `internal/console/metrics.go`, `internal/metrics/metrics.go` | `internal/console/metrics_test.go`, `internal/metrics/spend_test.go` | Scenes 26 to 28: the pages beside the board |
 | Costs are booked per card and per call, with a dated window | `internal/gateway/server.go`, `internal/factoryd/store.go`, `internal/console/ledger.go` | `internal/console/chat_pages_parity_test.go`, `acceptance/costs_date_window_test.go` | Stage 18: cost per card 0.019 to 1.24 EUR |
 
-Rows that say not yet: the criteria gate, the blind tests, the stale-plan refusal, cheat detection, the no-verdict finding, outsider screening, routines, the missing-cap stop, the model attempt on an ask and template seeding. Ten of forty-three guarantees wait for their run.
+Rows that say not yet: the criteria gate, the blind tests, the stale-plan refusal, cheat detection, the no-verdict finding, outsider screening, routines, the missing-cap stop, the model attempt on an ask and template seeding. Ten of the forty-seven guarantees wait for their run.

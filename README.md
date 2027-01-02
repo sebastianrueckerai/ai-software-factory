@@ -38,7 +38,7 @@ The reference cluster runs on three Hetzner Cloud servers with S3 storage. On it
 - the factory fixed five of its own open defects;
 - one spec card became ten planned cards and a deployed link shortener.
 
-[docs/evidence.md](docs/evidence.md) lists every guarantee with the code that holds it, the test that exercises it and the run that shows it. Ten of the 46 guarantees still wait for a recorded run.
+[docs/evidence.md](docs/evidence.md) lists every guarantee with the code that holds it, the test that exercises it and the run that shows it. Ten of the 47 guarantees still wait for a recorded run.
 
 ## Run it
 

@@ -506,6 +506,39 @@ Forgejo ships a container registry, S3-backed. We use it for our own images
 (factoryd, gateway, sandbox image, demo app). Escape hatch: Harbor, the
 enterprise registry with vulnerability scanning, is a later drop-in if needed.
 
+**Who writes the store.** The store is this registry with Forgejo's other
+packages. CI and factoryd's own pods write it through no standing account.
+factoryd makes one Forgejo account for each run that writes the store, the
+run's store account, and names it `run-<unix time>-<8 hex digits>`. The
+account joins one team, which writes the packages of one organisation and has
+no other right.
+
+| run | team | writes the packages of |
+|---|---|---|
+| the jobs `images` and `project-image` (7.1) | `factory-package-push` | `sf` |
+| the job `image` of a project (7.1) | `ci` | the project's organisation |
+| factoryd's copy pod and its database pod, which stores the list of known vulnerabilities | `upstream-copy` | `upstream` |
+
+factoryd writes the account's name on the run's namespace before it makes the
+account. Once the namespace goes, the next poll of the CI spawner deletes the
+account, and the polls come every 10 seconds. The delete is a purge, which also
+removes what the account owns. So factoryd deletes only an account that has the
+name and the email of a store account, is no site admin, is in one organisation
+at most and owns none. Forgejo reads the account on every request, so every
+login made from it stops with it.
+
+Forgejo signs a bearer, the ticket that each push or pull shows, with a secret
+in its configuration. An init container deletes that secret, so each new pod
+makes another one and refuses every older bearer. Without this a restored
+database could give the number of a deleted account to a new one, and an old
+bearer would name the new account. A restart of the container alone keeps the
+secret.
+
+This is proven on a one-node trial and on the local base. Three limits stay.
+While factoryd is down, no account is deleted until it is back. An account that
+somebody else made with such a name stays, and an alert asks a human to look at
+it. Two build machines at once and the Hetzner network are not proven.
+
 ### 3.3 The seed bundle
 
 Re-seeding restores from three sources. Git holds all configuration. S3 holds
@@ -1591,9 +1624,12 @@ app registered live after roll 44aa5cc:
 
 - **Its own Forgejo organisation**. Registration creates the
   organisation `<name>` with the repository `<name>/<name>`, its packages
-  and its teams. A user `ci-<name>` in the organisation's team `ci` holds
-  package write in that organisation only, and its token is the project's
-  registry login. The review found the Critical that forced this: on `auto`,
+  and its teams. The organisation's team `ci` holds package write in that
+  organisation only. A run of the project's `image` job writes through a
+  store account of its own in that team (3.2). The user `ci-<name>` is in
+  the team too, but its one token only reads packages, and the cluster pulls
+  the project's images with it. The review found the Critical that forced
+  this: on `auto`,
   agent code would have run in main CI on the privileged runner that sf had then, as node
   root, with a PAT that writes every sf package. Forgejo 15 scopes package
   write per organisation, not per package, so the bound is the
@@ -1603,7 +1639,7 @@ app registered live after roll 44aa5cc:
 - **Its CI on the factory's ephemeral runners.** The spawner (7.1) serves a
   project's pull request and `main` jobs, one pod per job, with a runner that
   it registers in the project's repository.
-- **Its credentials.** Registration mints `pull` and `registry` for
+- **Its credentials.** Registration mints `pull` for
   `ci-<name>`, `git-<name>` (Flux's read token, limited to the repository)
   for `factory-projects`, and `project-<name>` for `factory-merge`, whose
   merge and trust checks on the project use that token. A project's
@@ -5621,8 +5657,8 @@ past factoryd's 1 MiB read cap, and the pull request's security scan
 flagged seeded secret names. Since Stage 10 the roller reads the
 registry as a user of its own, `factory-registry-read`, whose one team
 grants package read on no repository and whose token carries
-`read:package` only (Task 86); the `forgejo-registry` pull secret, whose
-token can write packages, stays for pulling images into task namespaces.
+`read:package` only (Task 86). The `forgejo-registry` pull secret, which pulls
+images into task namespaces, carries the same token.
 Live: the token reads a manifest, and an upload answers 401.
 
 **The watch after a roll.** When every changed image runs, factoryd watches the
@@ -6736,7 +6772,7 @@ files end with the pod.
 
 | job | what its pod gets | what it reaches besides the usual |
 |---|---|---|
-| `image` | a token of the store for `ci-<name>`, which writes the packages of that project's organisation alone | the build VM and the store |
+| `image` | the login of the run's store account (3.2), which writes the packages of that project's organisation alone | the build VM and the store |
 | `staging`, `promote`, `revert` | a token towards factoryd that lies in this pod's Secret alone | factoryd on 8080 |
 | `smoke` | the values of staging's secrets, and their masks | the project's staging namespace |
 
@@ -6745,6 +6781,9 @@ no action host and no npm, and the template's five jobs run no action, whose
 code comes from outside. While a login cannot be made, the job waits and no
 pod is made without it. The same job name in a pull request, on another
 branch or in another workflow file gets an ordinary pod.
+
+The pod of `image` keeps its login from the build VM. `buildctl` runs with an
+empty login folder, the VM returns the image as files, and the pod pushes it.
 
 **The smoke pod** (roadmap 162, Stage 17). Staging admits only the project's
 smoke pods on 8080, labelled `factory.ai/ci-role: smoke`, and `pr-untrusted`
@@ -6836,8 +6875,10 @@ egress proxy is the named upgrade.
 
 `buildctl` in the runner pod drives the remote daemon. BuildKit fetches
 registry tokens through the client session, so a build job's runner pod also
-reaches `auth.docker.io`. The layers come from `registry-1.docker.io` to the
-VM, and the runner does not reach it. Nothing a PR build produces is pushed:
+reaches `auth.docker.io`. The VM can ask `buildctl` for every login that it
+finds, so each build job runs it with an empty login folder. The layers come
+from `registry-1.docker.io` to the VM, and the runner does not reach it.
+Nothing a PR build produces is pushed:
 the output goes to `/dev/null`, and publishing stays with main's job
 `images`.
 
@@ -6944,9 +6985,12 @@ infra repository's `factory/` folder into the pod as files. The pod requests
 from the push to the end of the image job.
 
 The job `images` runs in a pod with one build machine, a VM. It builds the
-six images, pushes them and signs them. factoryd makes two logins for this one
-run. A token of the store writes the packages of `sf`, and factoryd revokes it
-after the run. A token of OpenBao asks for signatures with the transit key
+six images, pushes them and signs them. The VM gets no login. It returns each
+image to the pod as files. The pod pushes the image, and the job stops before
+it signs when the digest of the push differs from the digest of the build.
+factoryd makes two logins for this one run. The login of the run's store account writes the
+packages of `sf` and ends when factoryd deletes the account (3.2). A token of
+OpenBao asks for signatures with the transit key
 `factory-images` (4.3). It signs at most 13 times, lives at most 75 minutes,
 and factoryd ends it with the job. The roller accepts main's images only when
 this job built them and that key signed them, so the code repository holds no
@@ -6959,7 +7003,9 @@ pod reaches an outside host.
 
 - **`project-image`** builds one sandbox image of a project. factoryd
   dispatches it on the code repository's `main`. Its pod gets a build VM and
-  the same two kinds of login as `images`, but its signing token signs with the
+  the same two kinds of login as `images`, and the VM gets neither. The pod
+  reads the private base image and gives it to the VM as files. Its signing
+  token signs with the
   key `project-images` alone, at most 3 times. The command
   `factoryd signed-images` proves that this key signed every project image that
   the policy in force pins, each under its own name.
@@ -6968,7 +7014,8 @@ pod reaches an outside host.
 
 The lists of outside images and files have no CI job after a merge. factoryd's
 own copy pod copies them into the store after a merge changes one of them, and
-once at factoryd's start. It posts the commit status `factory/upstream`.
+once at factoryd's start. Each copy has a store account of its own (3.2). factoryd
+posts the commit status `factory/upstream`.
 
 No repository of the factory or of a project holds a standing Actions secret
 that the factory set, and no workflow of theirs or of the template names one.
@@ -7235,6 +7282,7 @@ since Stage 6, but neither has run under load.
 | Storage strategy | Local disks, CNPG replication, S3 artifacts | Decided |
 | Secrets backend | OpenBao | Decided |
 | Image registry | Forgejo registry, Harbor as upgrade | Decided |
+| Store logins | One Forgejo account for each run that writes the store, in one team of one organisation, deleted by factoryd after the run. The job's pod pushes, and no build VM gets a login. Each new pod of Forgejo signs with a new secret | Built |
 | Object storage | Hetzner Object Storage, SeaweedFS/Garage as self-host fallback | Decided |
 | Observability | SigNoz, Grafana stack as OTel-compatible fallback. k8s-infra in its own privileged namespace, agent logs excluded, retention 7 days hot and 30 in total with S3 cold storage, alert rules and dashboards as code | Built |
 | Instrumentation | OTel traces, metrics and logs from factoryd, the gateway and the worker. Audit rows as scrubbed log records, Postgres authoritative. One redact package. CI, build VM and roll metrics. Bounds in policy | Built |
@@ -7391,7 +7439,8 @@ works `factory` and `demo-app`.
 | Fork PR | A pull request from `factory-agent`'s fork into `sf`; Forgejo gives its CI jobs a read-only token and no secrets |
 | Job token | The token Forgejo Actions hands each CI job; writable on a same-repository PR, read-only on a fork PR |
 | factory-ci | The Forgejo account that registers the ephemeral runners of the factory's own repositories and reads collaborator permissions |
-| Build VM | A throwaway Hetzner Cloud server in the CI project that runs `buildkitd` for one PR build job, reached over mutual TLS, holding no credential, deleted after the job |
+| Build VM | A throwaway Hetzner Cloud server in the CI project that runs `buildkitd` for one build job, reached over mutual TLS, holding no credential, deleted after the job |
+| Store account | The Forgejo account that factoryd makes for one run that writes the store, in one team of one organisation, deleted after the run |
 | Build cache | The in-cluster `registry:3` that `main` CI writes and that pull request jobs read with GET and HEAD only. It holds the image layer caches, which reach the build VM through the runner pod, and main's Go build cache |
 | factory-merge | The Forgejo bot that merges an agent pull request after a whitelisted human approved it. It cannot push |
 | Approvers | The policy's list of Forgejo users who may authorise spend in the console |
